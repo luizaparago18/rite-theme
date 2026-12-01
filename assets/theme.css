@@ -1017,3 +1017,18 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 .kit-contents { margin-top: var(--space-3); }
 .kit-contents__heading { font-size: 18px; margin-bottom: 10px; }
+
+/* ==========================================================================
+   KIT PERSONALIZÁVEL — sections/main-product-kit-custom.liquid
+   Reaproveita .kit-choice-*, .kit-picker*, .pdp__swatch-* e .pdp-accordion*.
+   Aqui só o que é específico dos campos "escolha seus produtos".
+   ========================================================================== */
+
+.kit-build__heading { font-size: 18px; margin-bottom: var(--space-2); }
+.kit-slot-list { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-3); }
+.kit-slot__colors { margin-top: 12px; }
+.kit-slot__colors[hidden] { display: none; }
+
+.kit-choice-option.is-soldout { opacity: 0.45; cursor: not-allowed; }
+
+.kit-contents__subheading { font-size: 13px; font-weight: 600; margin: var(--space-3) 0 6px; }
