@@ -1144,3 +1144,18 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    ========================================================================== */
 .shopify-section:has(.community-grid),
 .shopify-section:has(.community-grid) > * { background: #f2f1ee; }
+
+/* ==========================================================================
+   HOVER NAS FOTOS DE PRODUTO — a 2ª foto aparece com fade quando o mouse passa
+   (só em dispositivos com mouse; no celular nada muda)
+   ========================================================================== */
+.product-card__badge { z-index: 1; }
+.product-card__image-wrap .product-card__hover-image {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .35s ease; pointer-events: none;
+}
+.product-card--soldout .product-card__image-wrap .product-card__hover-image { opacity: 0; }
+@media (hover: hover) {
+  .product-card__image-wrap:hover .product-card__hover-image { opacity: 1; }
+  .product-card--soldout .product-card__image-wrap:hover .product-card__hover-image { opacity: 0.5; }
+}
