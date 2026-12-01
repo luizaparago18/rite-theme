@@ -116,8 +116,11 @@
             {%- comment -%} Contador de frete grátis: acima de R$149 no pedido {%- endcomment -%}
             {%- assign shipping_threshold = 14900 -%}
             {%- if cart.total_price >= shipping_threshold -%}
-              <div class="cart-summary__gift cart-summary__gift--unlocked">
-                <span>Boa notícia: seu pedido já tem frete grátis! 🖤</span>
+              <div class="cart-summary__gift">
+                <p class="cart-summary__gift-text"><strong>Boa notícia:</strong> seu pedido já tem frete grátis! 🖤</p>
+                <div class="cart-summary__gift-bar">
+                  <div class="cart-summary__gift-fill" style="width: 100%;"></div>
+                </div>
               </div>
             {%- else -%}
               {%- assign shipping_remaining = shipping_threshold | minus: cart.total_price -%}
