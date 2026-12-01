@@ -1079,3 +1079,15 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     font-size: min(12px, calc((100cqw - 24px) / 35));
   }
 }
+
+/* ==========================================================================
+   TAG "ESPECIAL DE NATAL" — snippets/holiday-tag.liquid
+   Aparece em todo produto com a tag "natal" no Shopify.
+   ========================================================================== */
+.holiday-tag {
+  display: inline-block; background: #fff5d1; color: var(--color-black);
+  border: 1px solid #f1dd9a; font-family: var(--font-body); font-size: 11px; font-weight: 600;
+  line-height: 1.4; text-transform: lowercase; padding: 3px 10px; border-radius: var(--radius-sm);
+}
+.holiday-tag--card { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.holiday-tag--pdp { margin-bottom: 10px; }
