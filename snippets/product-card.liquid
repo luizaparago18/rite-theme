@@ -18,6 +18,8 @@
         <span class="product-card__badge{% if badge_accent %} product-card__badge--accent{% endif %}">{{ badge }}</span>
       {% endif %}
 
+      {% render 'holiday-tag', product: product, modifier: 'card' %}
+
       {% if product.featured_image %}
         <img src="{{ product.featured_image | image_url: width: 500 }}" alt="{{ product.featured_image.alt | escape }}" loading="lazy" width="500" height="{{ product.featured_image.height }}">
       {% else %}
