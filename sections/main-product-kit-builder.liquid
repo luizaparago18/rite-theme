@@ -1,6 +1,6 @@
 {% comment %}
   ============================================================
-  main-product-kit-custom.liquid
+  main-product-kit-builder.liquid
 
   Modelo de página pra KITS PERSONALIZÁVEIS: o kit é vendido por um preço
   fechado (um produto só no Shopify), mas a pessoa monta o conteúdo
@@ -15,8 +15,10 @@
     Não há limite de slots (4, 5, 6...).
   - Se o produto escolhido tiver a opção "Cor", aparecem as bolinhas de cor
     dele logo abaixo, só enquanto ele estiver selecionado.
-  - Produtos FIXOS do kit (sempre incluídos) continuam em custom.kit_components,
-    com seletor de cor quando tiverem.
+  - O metafield custom.kit_components ("O que vem neste kit?") alimenta SÓ a
+    lista de descrições "o que encontro neste kit?". Ele não cria seletor de cor.
+    Pode listar ali todos os produtos do kit, inclusive os que também são opção
+    de slot. Pra um produto fixo com cor, crie um slot com esse produto só.
   - Tudo o que a pessoa escolhe vai como propriedade da linha do pedido
     ("Escolha 1 - Escolha seu óleo: Óleo Capilar Luminous 30ml",
     "Cor 1 - Óleo...: Nude"...). Não cria itens separados no carrinho.
@@ -254,66 +256,6 @@
               </div>
             {%- endif -%}
 
-            {%- comment -%} PRODUTOS FIXOS DO KIT — seletor de cor quando tiverem a opção "Cor" {%- endcomment -%}
-            {%- if kit_components.size > 0 -%}
-              <div class="kit-picker-list">
-                {%- for component in kit_components -%}
-                  {%- assign kit_color_option = nil -%}
-                  {%- for opt in component.options_with_values -%}
-                    {%- assign opt_name_lower = opt.name | downcase | strip -%}
-                    {%- if opt_name_lower == 'cor' -%}
-                      {%- assign kit_color_option = opt -%}
-                    {%- endif -%}
-                  {%- endfor -%}
-
-                  {%- if kit_color_option -%}
-                    {%- assign has_swatch = false -%}
-                    {%- for value in kit_color_option.values -%}
-                      {%- if value.swatch.color != blank or value.swatch.image != blank -%}
-                        {%- assign has_swatch = true -%}
-                      {%- endif -%}
-                    {%- endfor -%}
-
-                    <div class="kit-picker">
-                      <p class="kit-picker__label">
-                        {{ component.title }}{% if has_swatch %}: <span data-swatch-selected-label>{{ kit_color_option.selected_value }}</span>{% endif %}
-                      </p>
-
-                      {%- if has_swatch -%}
-                        <div class="pdp__swatch-group" data-swatch-group>
-                          {%- for value in kit_color_option.values -%}
-                            <label
-                              class="pdp__swatch{% if kit_color_option.selected_value == value %} is-selected{% endif %}"
-                              style="--swatch-color: {{ value.swatch.color | default: '#e5e1da' }};"
-                              title="{{ value | escape }}"
-                            >
-                              <input
-                                type="radio"
-                                name="properties[Cor - {{ component.title | escape }}]"
-                                value="{{ value | escape }}"
-                                data-swatch-input
-                                {% if kit_color_option.selected_value == value %}checked{% endif %}
-                              >
-                              <span
-                                class="pdp__swatch-circle"
-                                {% if value.swatch.image %}style="background-image:url({{ value.swatch.image | image_url: width: 60 }});"{% endif %}
-                              ></span>
-                            </label>
-                          {%- endfor -%}
-                        </div>
-                      {%- else -%}
-                        <select class="pdp__variant-select" name="properties[Cor - {{ component.title | escape }}]">
-                          {%- for value in kit_color_option.values -%}
-                            <option value="{{ value | escape }}" {% if kit_color_option.selected_value == value %}selected{% endif %}>{{ value }}</option>
-                          {%- endfor -%}
-                        </select>
-                      {%- endif -%}
-                    </div>
-                  {%- endif -%}
-                {%- endfor -%}
-              </div>
-            {%- endif -%}
-
             {%- comment -%} Troca o painel de cor quando muda a escolha do slot, e destaca a opção marcada. Isolado. {%- endcomment -%}
             <script>
               (function () {
@@ -391,8 +333,18 @@
           })();
         </script>
 
-        {%- comment -%} O QUE ENCONTRO NESTE KIT — produtos fixos + as opções de cada slot, em dropdowns {%- endcomment -%}
+        {%- comment -%}
+          O QUE ENCONTRO NESTE KIT — descrição breve de cada produto, em dropdowns.
+          A lista vem de custom.kit_components. As opções de slot que NÃO estiverem
+          listadas lá aparecem sozinhas, agrupadas pelo título do slot; as que já
+          estiverem listadas não repetem.
+        {%- endcomment -%}
         {%- if kit_components.size > 0 or kit_slots.size > 0 -%}
+          {%- assign listed_ids = ',' -%}
+          {%- for component in kit_components -%}
+            {%- assign listed_ids = listed_ids | append: component.id | append: ',' -%}
+          {%- endfor -%}
+
           <div class="kit-contents">
             <h2 class="kit-contents__heading font-heading">o que encontro neste kit?</h2>
 
@@ -415,22 +367,34 @@
             {%- endif -%}
 
             {%- for slot in kit_slots -%}
+              {%- assign slot_num = forloop.index -%}
               {%- assign slot_products = slot.produtos.value -%}
-              {%- if slot_products.size > 0 -%}
-                <p class="kit-contents__subheading">{{ forloop.index }}. {{ slot.titulo.value | default: 'Escolha seu produto' }}</p>
+              {%- assign unlisted = 0 -%}
+              {%- for choice in slot_products -%}
+                {%- assign needle = ',' | append: choice.id | append: ',' -%}
+                {%- unless listed_ids contains needle -%}
+                  {%- assign unlisted = unlisted | plus: 1 -%}
+                {%- endunless -%}
+              {%- endfor -%}
+
+              {%- if unlisted > 0 -%}
+                <p class="kit-contents__subheading">{{ slot_num }}. {{ slot.titulo.value | default: 'Escolha seu produto' }}</p>
                 <div class="pdp-accordion-list">
                   {%- for choice in slot_products -%}
-                    {%- capture choice_diferenciais -%}{{ choice.metafields.custom.diferenciais.value }}{%- endcapture -%}
-                    <details class="pdp-accordion">
-                      <summary>{{ choice.title }}</summary>
-                      <div class="pdp__description">
-                        {%- if choice_diferenciais != blank -%}
-                          {{ choice.metafields.custom.diferenciais | metafield_tag }}
-                        {%- else -%}
-                          {{ choice.description }}
-                        {%- endif -%}
-                      </div>
-                    </details>
+                    {%- assign needle = ',' | append: choice.id | append: ',' -%}
+                    {%- unless listed_ids contains needle -%}
+                      {%- capture choice_diferenciais -%}{{ choice.metafields.custom.diferenciais.value }}{%- endcapture -%}
+                      <details class="pdp-accordion">
+                        <summary>{{ choice.title }}</summary>
+                        <div class="pdp__description">
+                          {%- if choice_diferenciais != blank -%}
+                            {{ choice.metafields.custom.diferenciais | metafield_tag }}
+                          {%- else -%}
+                            {{ choice.description }}
+                          {%- endif -%}
+                        </div>
+                      </details>
+                    {%- endunless -%}
                   {%- endfor -%}
                 </div>
               {%- endif -%}
