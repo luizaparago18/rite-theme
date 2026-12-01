@@ -1089,8 +1089,14 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   border: 1px solid #f1dd9a; font-family: var(--font-body); font-size: 11px; font-weight: 600;
   line-height: 1.4; text-transform: lowercase; padding: 3px 10px; border-radius: var(--radius-sm);
 }
-.holiday-tag--card { position: absolute; top: 10px; right: 10px; z-index: 1; }
-.holiday-tag--pdp { margin-bottom: 10px; }
+/* grupo de tags: nos cards ficam no canto da foto, uma embaixo da outra; nas páginas, lado a lado */
+.holiday-tags { display: flex; gap: 6px; }
+.holiday-tags--card { position: absolute; top: 10px; right: 10px; z-index: 1; flex-direction: column; align-items: flex-end; }
+.holiday-tags--pdp { flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+/* tag do brinde: amarelo rite, mais escuro que a tag de campanha (#fff5d1) */
+.holiday-tag--gift { background: #ffc600; border-color: #ffc600; }
+/* nos cards pequenos ("outras indicações") as tags não cabem */
+.product-card--compact .holiday-tags { display: none; }
 
 /* ==========================================================================
    CARDS ALINHADOS — título, preço e botão nivelados em todos os cards da linha
@@ -1198,3 +1204,23 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 /* ---------- ícones sociais do rodapé: pretos, viram amarelo rite ---------- */
 .site-footer__social a { transition: background .15s ease, color .15s ease; }
 .site-footer__social a:hover { background: var(--color-yellow); color: var(--color-black); }
+
+/* ==========================================================================
+   BOLINHA DE COR ESGOTADA — 🚫 por cima da cor (clareada) e tag "esgotado" no hover
+   Só marca a cor quando NENHUMA variante com ela está disponível. Continua clicável.
+   ========================================================================== */
+.pdp__swatch.is-soldout::before {
+  content: '🚫'; position: absolute; inset: 3px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; line-height: 1; z-index: 1; pointer-events: none;
+}
+.pdp__swatch.is-soldout::after {
+  content: attr(data-tooltip); position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+  background: var(--color-black); color: var(--color-white);
+  font-family: var(--font-body); font-size: 11px; font-weight: 500; line-height: 1.4;
+  padding: 3px 9px; border-radius: 8px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 3;
+}
+.pdp__swatch.is-soldout:hover::after,
+.pdp__swatch.is-soldout:focus-within::after { opacity: 1; }
