@@ -1,3 +1,12 @@
+{%- comment -%} Visão filtrada pela tag "natal" (ex: /collections/all/natal): título próprio {%- endcomment -%}
+{%- assign is_natal_view = false -%}
+{%- for current_tag in current_tags -%}
+  {%- assign current_tag_normalized = current_tag | downcase | strip -%}
+  {%- if current_tag_normalized == 'natal' -%}
+    {%- assign is_natal_view = true -%}
+  {%- endif -%}
+{%- endfor -%}
+
 <section style="padding: var(--space-6) 0 var(--space-4); text-align:center; background: var(--color-cream);">
   <div class="container">
     {% if section.settings.banner_image %}
@@ -13,9 +22,9 @@
       <div class="rite-placeholder" style="max-width:100%; aspect-ratio:3/1; border-radius: var(--radius-lg); margin-bottom: var(--space-4);">Banner da coleção<br>em produção</div>
     {% endif %}
 
-    <p class="hero__eyebrow" style="color:var(--color-black);">{{ collection.title }}</p>
+    <p class="hero__eyebrow" style="color:var(--color-black);">{% if is_natal_view %}especial de natal 🎁{% else %}{{ collection.title }}{% endif %}</p>
     <h1 class="font-heading" style="font-size:clamp(28px,4vw,42px); margin-bottom:8px;">
-      {{ section.settings.phrase | default: collection.title }}
+      {% if is_natal_view %}natal rite{% else %}{{ section.settings.phrase | default: collection.title }}{% endif %}
     </h1>
     {% if collection.description != blank %}
       <div style="max-width:520px; margin:0 auto; color:var(--color-gray); font-size:14px;">{{ collection.description }}</div>
@@ -29,7 +38,7 @@
     <a href="/collections/cabelo" class="tag-pill {% if collection.handle == 'cabelo' %}tag-pill--active{% endif %}">cabelo</a>
     <a href="/collections/suplementos" class="tag-pill {% if collection.handle == 'suplementos' %}tag-pill--active{% endif %}">suplementos</a>
     <a href="/collections/kits" class="tag-pill {% if collection.handle == 'kits' %}tag-pill--active{% endif %}">kits</a>
-    <a href="{{ routes.all_products_collection_url }}" class="tag-pill {% if collection.handle == 'all' %}tag-pill--active{% endif %}">todos</a>
+    <a href="{{ routes.all_products_collection_url }}" class="tag-pill {% if collection.handle == 'all' and is_natal_view == false %}tag-pill--active{% endif %}">todos</a>
   </div>
 </div>
 
@@ -67,4 +76,3 @@
   ]
 }
 {% endschema %}
-
