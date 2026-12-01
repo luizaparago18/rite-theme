@@ -172,15 +172,25 @@
                       {%- if has_swatch -%}
                         <div class="pdp__swatch-group" data-swatch-group>
                           {%- for value in kit_color_option.values -%}
+                            {%- comment -%} Bolinha esgotada = nenhuma variante com essa cor está disponível {%- endcomment -%}
+                            {%- assign swatch_sold_out = true -%}
+                            {%- assign swatch_option_index = kit_color_option.position | minus: 1 -%}
+                            {%- assign swatch_value_name = value | append: '' -%}
+                            {%- for swatch_variant in component.variants -%}
+                              {%- if swatch_variant.available and swatch_variant.options[swatch_option_index] == swatch_value_name -%}
+                                {%- assign swatch_sold_out = false -%}
+                              {%- endif -%}
+                            {%- endfor -%}
                             <label
-                              class="pdp__swatch{% if kit_color_option.selected_value == value %} is-selected{% endif %}"
+                              class="pdp__swatch{% if kit_color_option.selected_value == value %} is-selected{% endif %}{% if swatch_sold_out %} is-soldout{% endif %}"
                               style="--swatch-color: {{ value.swatch.color | default: '#e5e1da' }};"
-                              title="{{ value | escape }}"
+                              {% if swatch_sold_out %}data-tooltip="esgotado"{% else %}title="{{ value | escape }}"{% endif %}
                             >
                               <input
                                 type="radio"
                                 name="properties[Cor - {{ component.title | escape }}]"
                                 value="{{ value | escape }}"
+                                aria-label="{{ value | escape }}{% if swatch_sold_out %} (esgotado){% endif %}"
                                 data-swatch-input
                                 {% if kit_color_option.selected_value == value %}checked{% endif %}
                               >
