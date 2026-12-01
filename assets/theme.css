@@ -1206,14 +1206,16 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .site-footer__social a:hover { background: var(--color-yellow); color: var(--color-black); }
 
 /* ==========================================================================
-   BOLINHA DE COR ESGOTADA — 🚫 por cima da cor (clareada) e tag "esgotado" no hover
+   BOLINHA DE COR ESGOTADA — bolinha apagada com um corte diagonal e tag "esgotado" no hover
    Só marca a cor quando NENHUMA variante com ela está disponível. Continua clicável.
    ========================================================================== */
 .pdp__swatch.is-soldout::before {
-  content: '🚫'; position: absolute; inset: 3px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 16px; line-height: 1; z-index: 1; pointer-events: none;
+  content: ''; position: absolute; inset: 3px; border-radius: 50%; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to bottom right,
+      transparent calc(50% - 0.75px), var(--color-black) calc(50% - 0.75px),
+      var(--color-black) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+    rgba(255, 255, 255, 0.6);
 }
 .pdp__swatch.is-soldout::after {
   content: attr(data-tooltip); position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
