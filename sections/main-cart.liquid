@@ -111,13 +111,13 @@
               <span>subtotal</span>
               <strong>{{ cart.total_price | money }}</strong>
             </div>
-            <p class="cart-summary__note">🎟️ Os cupons, códigos promocionais e o valor do frete são calculados na etapa de pagamento (checkout).</p>
+            <p class="cart-summary__note">Os cupons, códigos promocionais e o valor do frete são calculados na etapa de pagamento (checkout).</p>
 
             {%- comment -%} Contador de frete grátis: acima de R$149 no pedido {%- endcomment -%}
             {%- assign shipping_threshold = 14900 -%}
             {%- if cart.total_price >= shipping_threshold -%}
               <div class="cart-summary__gift">
-                <p class="cart-summary__gift-text"><strong>Boa notícia:</strong> seu pedido já tem frete grátis! 🖤</p>
+                <p class="cart-summary__gift-text"><strong>Boa notícia:</strong> seu pedido já tem frete grátis! 🚚🖤</p>
                 <div class="cart-summary__gift-bar">
                   <div class="cart-summary__gift-fill" style="width: 100%;"></div>
                 </div>
