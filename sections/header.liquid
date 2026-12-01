@@ -11,7 +11,7 @@
         <li><a href="{{ routes.root_url }}">início</a></li>
         {%- comment -%} Link temporário de campanha (ex: natal rite), em destaque logo depois de "início". Liga/desliga e troca texto/endereço em Personalizar > Cabeçalho. {%- endcomment -%}
         {%- if section.settings.show_holiday_link and section.settings.holiday_link_label != blank -%}
-          <li><a href="{{ section.settings.holiday_link_url | default: '/collections/all/natal' }}" class="site-header__nav-special">{{ section.settings.holiday_link_label }}</a></li>
+          <li><a href="{{ section.settings.holiday_link_url | default: '/collections/all/natal' }}" class="site-header__nav-special">{{ section.settings.holiday_link_label }}{% if section.settings.holiday_link_emoji != blank %} {{ section.settings.holiday_link_emoji }}{% endif %}</a></li>
         {%- endif -%}
         <li><a href="/collections/pele">pele</a></li>
         <li><a href="/collections/cabelo">cabelo</a></li>
@@ -41,6 +41,7 @@
     { "type": "text", "id": "logo_text", "label": "Texto do logo", "default": "rite" },
     { "type": "checkbox", "id": "show_holiday_link", "label": "Mostrar link de campanha no menu", "default": true },
     { "type": "text", "id": "holiday_link_label", "label": "Texto do link de campanha", "default": "natal rite" },
+    { "type": "text", "id": "holiday_link_emoji", "label": "Emoji ao lado do texto (opcional)", "default": "🎁" },
     { "type": "text", "id": "holiday_link_url", "label": "Endereço do link de campanha", "default": "/collections/all/natal" }
   ]
 }
