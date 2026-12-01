@@ -133,8 +133,8 @@
         <h1 class="pdp__title font-heading">{{ product.title }}</h1>
 
         <div class="pdp__price">
-          {% if product.compare_at_price > product.price %}<s>{{ product.compare_at_price | money }}</s>{% endif %}
-          {{ product.price | money }}
+          {% render 'price-display', product: product %}
+          {% render 'installments', price: product.selected_or_first_available_variant.price %}
         </div>
 
         {%- capture kit_slogan -%}{{ product.metafields.custom.slogan.value }}{%- endcapture -%}
