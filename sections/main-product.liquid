@@ -63,7 +63,8 @@
 
       {%- comment -%} 2. PREÇO {%- endcomment -%}
       <p class="pdp__price">
-        {% if product.compare_at_price > product.price %}<s>{{ product.compare_at_price | money }}</s>{{ product.price | money }}{% else %}{{ product.price | money | default: 'R$ 00,00' }}{% endif %}
+        {% render 'price-display', product: product %}
+        {% render 'installments', price: product.selected_or_first_available_variant.price %}
       </p>
 
       {%- comment -%} SLOGAN — frase curta de cada produto, entre o preço e o box de cor/compra {%- endcomment -%}
