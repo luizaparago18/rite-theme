@@ -1,0 +1,26 @@
+{% comment %}
+  Snippet: installments
+  Uso: {% render 'installments', price: product.price %}
+
+  Mostra "ou 6x de R$ XX sem juros no cartão" logo abaixo do preço.
+
+  Ajuste aqui se o gateway mudar as regras:
+  - max_installments: máximo de parcelas sem juros
+  - min_installment: valor mínimo de cada parcela, em CENTAVOS (500 = R$ 5,00).
+    Se o preço dividido pelo máximo ficar abaixo disso, mostra menos parcelas
+    (ou nada, se não der pra parcelar em pelo menos 2x).
+{% endcomment %}
+
+{%- assign max_installments = 6 -%}
+{%- assign min_installment = 500 -%}
+
+{%- assign total = price | default: 0 -%}
+{%- assign n = total | divided_by: min_installment -%}
+{%- if n > max_installments -%}
+  {%- assign n = max_installments -%}
+{%- endif -%}
+
+{%- if n >= 2 -%}
+  {%- assign installment_value = total | times: 1.0 | divided_by: n | round -%}
+  <span class="pdp__installments">ou <strong>{{ n }}x de {{ installment_value | money }}</strong> sem juros no cartão</span>
+{%- endif -%}
