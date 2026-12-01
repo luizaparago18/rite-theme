@@ -1,3 +1,31 @@
+{% comment %}
+  ============================================================
+  main-product-kit-custom.liquid
+
+  Modelo de página pra KITS PERSONALIZÁVEIS: o kit é vendido por um preço
+  fechado (um produto só no Shopify), mas a pessoa monta o conteúdo
+  escolhendo, em vários campos ("slots"), qual produto entra em cada um.
+
+  Como funciona:
+  - Cada "slot" é uma entrada do metaobjeto "Slot de kit", com:
+      titulo   (texto)            -> ex: "Escolha seu óleo"
+      produtos (lista de produto) -> as opções entre as quais a pessoa escolhe
+  - O produto-kit referencia os slots no metafield custom.kit_slots
+    (lista de referência de metaobjeto), na ordem que devem aparecer.
+    Não há limite de slots (4, 5, 6...).
+  - Se o produto escolhido tiver a opção "Cor", aparecem as bolinhas de cor
+    dele logo abaixo, só enquanto ele estiver selecionado.
+  - Produtos FIXOS do kit (sempre incluídos) continuam em custom.kit_components,
+    com seletor de cor quando tiverem.
+  - Tudo o que a pessoa escolhe vai como propriedade da linha do pedido
+    ("Escolha 1 - Escolha seu óleo: Óleo Capilar Luminous 30ml",
+    "Cor 1 - Óleo...: Nude"...). Não cria itens separados no carrinho.
+
+  Template: product.kit-personalizavel.json (em "Modelo de tema" do produto,
+  escolher "kit-personalizavel").
+  ============================================================
+{% endcomment %}
+
 <section class="pdp pdp--kit pdp--kit-custom">
   <div class="container">
     <div class="pdp__grid">
@@ -429,13 +457,13 @@
 
 {% schema %}
 {
-  "name": "Produto Kit Personalizável",
+  "name": "Kit personalizável",
   "settings": [],
   "blocks": [
     { "type": "@app" }
   ],
   "presets": [
-    { "name": "Produto Kit Personalizável" }
+    { "name": "Kit personalizável" }
   ]
 }
 {% endschema %}
