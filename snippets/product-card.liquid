@@ -27,14 +27,7 @@
 
     <p class="product-card__title">{{ product.title | default: 'Nome do produto' }}</p>
 
-    <p class="product-card__price">
-      {% if product.compare_at_price > product.price %}
-        <s>{{ product.compare_at_price | money }}</s>
-        <span class="price--sale">{{ product.price | money }}</span>
-      {% else %}
-        <span>{{ product.price | money | default: 'R$ 00,00' }}</span>
-      {% endif %}
-    </p>
+    <p class="product-card__price">{% render 'price-display', product: product %}</p>
   </a>
 
   {% if product.available %}
