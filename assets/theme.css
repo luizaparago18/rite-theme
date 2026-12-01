@@ -1136,3 +1136,11 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     border-bottom: 1px solid rgba(45,42,38,0.06);
   }
 }
+
+/* ==========================================================================
+   SEÇÃO "NOSSA COMUNIDADE" — fundo cinza clarinho
+   Pega a seção pela grade de fotos dela (.community-grid), então não depende
+   do nome da seção no editor.
+   ========================================================================== */
+.shopify-section:has(.community-grid),
+.shopify-section:has(.community-grid) > * { background: #f2f1ee; }
