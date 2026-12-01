@@ -125,6 +125,7 @@
 
       {%- comment -%} COLUNA DE INFO {%- endcomment -%}
       <div class="pdp__info">
+        {% render 'holiday-tag', product: product, modifier: 'pdp' %}
         <h1 class="pdp__title font-heading">{{ product.title }}</h1>
 
         <div class="pdp__price">
