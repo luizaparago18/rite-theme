@@ -1111,9 +1111,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    ========================================================================== */
 .price-display-block { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .price-display__savings {
-  display: inline-block; background: #fff5d1; color: var(--color-black); border: 1px solid #f1dd9a;
+  display: inline-block; background: #ecebe7; color: var(--color-black);
   font-family: var(--font-body); font-size: 11px; font-weight: 500; line-height: 1.4;
-  padding: 3px 10px; border-radius: var(--radius-sm);
+  padding: 4px 10px; border-radius: var(--radius-sm);
 }
 .product-card--compact .price-display__savings { display: none; }
 .product-grid:not(.product-grid--compact):has(.price-display__savings) .product-card:not(.product-card--compact) .product-card__price { min-height: 58px; }
+
+/* "à vista" ao lado do preço atual (páginas de produto e de kit) */
+.price-display .price-display__cash { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--color-gray); }
