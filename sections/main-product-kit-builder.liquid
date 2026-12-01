@@ -42,10 +42,10 @@
                 {% for media in product.media %}
                   <button class="pdp__thumb{% if forloop.first %} is-active{% endif %}" data-pdp-thumb type="button">
                     {% if media.media_type == 'video' %}
-                      <img src="{{ media.preview_image | image_url: width: 150 }}" alt="" loading="lazy">
+                      <img src="{{ media.preview_image | image_url: width: 150 }}" alt="" width="150" height="150" loading="lazy">
                       <span class="pdp__thumb-play">▶</span>
                     {% else %}
-                      <img src="{{ media | image_url: width: 150 }}" alt="{{ media.alt | escape }}" loading="lazy">
+                      <img src="{{ media | image_url: width: 150 }}" alt="{{ media.alt | escape }}" width="150" height="150" loading="lazy">
                     {% endif %}
                   </button>
                 {% endfor %}
@@ -65,7 +65,7 @@
                       <source src="{{ media.sources[1].url | default: media.sources[0].url }}" type="video/mp4">
                     </video>
                   {% else %}
-                    <img src="{{ media | image_url: width: 800 }}" alt="{{ media.alt | escape }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                    <img src="{{ media | image_url: width: 800 }}" alt="{{ media.alt | escape }}" width="800" height="{{ 800 | divided_by: media.aspect_ratio | round }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
                 {% endcase %}
               </div>
             {% else %}
@@ -181,7 +181,7 @@
                               {% unless choice.available %}disabled{% endunless %}
                             >
                             {%- if choice.featured_image -%}
-                              <img src="{{ choice.featured_image | image_url: width: 120 }}" alt="" loading="lazy">
+                              <img src="{{ choice.featured_image | image_url: width: 120 }}" alt="" width="120" height="120" loading="lazy">
                             {%- endif -%}
                             <span>{{ choice.title }}{% unless choice.available %} (esgotado){% endunless %}</span>
                           </label>
