@@ -1138,14 +1138,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 /* ==========================================================================
-   SEÇÃO "NOSSA COMUNIDADE" — fundo cinza clarinho
-   Pega a seção pela grade de fotos dela (.community-grid), então não depende
-   do nome da seção no editor.
-   ========================================================================== */
-.shopify-section:has(.community-grid),
-.shopify-section:has(.community-grid) > * { background: #f2f1ee; }
-
-/* ==========================================================================
    HOVER NAS FOTOS DE PRODUTO — a 2ª foto aparece com fade quando o mouse passa
    (só em dispositivos com mouse; no celular nada muda)
    ========================================================================== */
@@ -1159,3 +1151,50 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   .product-card__image-wrap:hover .product-card__hover-image { opacity: 1; }
   .product-card--soldout .product-card__image-wrap:hover .product-card__hover-image { opacity: 0.5; }
 }
+
+/* ==========================================================================
+   HOVER DOS BOTÕES — só com as cores da Rite
+   #f5f5f3 (off-white) · #2d2a26 (preto) · #ffc600 (amarelo) · #ffeaa1 · #fff5d1
+
+   Regra geral: em fundo claro, o botão preto vira amarelo rite; em fundo amarelo,
+   vira off-white (pra não sumir); em fundo preto, o botão amarelo clareia pra #ffeaa1.
+   Botões desativados (esgotado) não reagem.
+   ========================================================================== */
+
+/* ---------- botões padrão (.btn): adicionar ao carrinho, finalizar compra, etc. ---------- */
+.btn { transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease; }
+.btn:disabled:hover, .btn[disabled]:hover { transform: none; }
+
+.btn--primary:not(:disabled):hover { background: var(--color-yellow); border-color: var(--color-yellow); color: var(--color-black); }
+.btn--accent:not(:disabled):hover { background: var(--color-black); border-color: var(--color-black); color: var(--color-yellow); }
+.btn--outline:not(:disabled):hover { background: var(--color-yellow); border-color: var(--color-black); color: var(--color-black); }
+
+/* ---------- botões sobre fundo amarelo: off-white, pra se destacar ---------- */
+.related-products-shape .btn:not(:disabled):hover,
+.newsletter .btn:not(:disabled):hover { background: #f5f5f3; border-color: var(--color-black); color: var(--color-black); }
+.newsletter__form button { transition: background .15s ease, color .15s ease; }
+.newsletter__form button:hover { background: #f5f5f3; color: var(--color-black); }
+.newsletter__coupon { transition: background .15s ease; }
+.newsletter__coupon:hover { background: #fff5d1; }
+
+/* ---------- botões amarelos sobre fundo preto: amarelo mais claro ---------- */
+.teaser-form button, .gummies-final-card__btn { transition: background .15s ease, border-color .15s ease; }
+.teaser-form button:hover, .gummies-final-card__btn:hover { background: #ffeaa1; border-color: #ffeaa1; }
+
+/* ---------- pílulas, opções e quantidade ---------- */
+.tag-pill:not(.tag-pill--active):hover { background: #ffeaa1; border-color: var(--color-black); }
+.pdp__purchase-option:not(:has(input:checked)):hover { background: #ffeaa1; border-color: var(--color-black); }
+.pdp__qty-btn:hover { background: #ffeaa1; }
+.pagination a { transition: background .15s ease, border-color .15s ease; }
+.pagination a:hover { background: #ffeaa1; border-color: var(--color-black); }
+
+/* ---------- setas (galeria, vídeos, hero) ---------- */
+.pdp__gallery-arrow:hover, .pdp-ugc-arrow:hover { background: var(--color-yellow); }
+.hero__arrow:hover { background: var(--color-yellow); border-color: var(--color-yellow); color: var(--color-black); }
+
+/* ---------- botão do Rite Club no carrinho (fundo claro) ---------- */
+.cart-summary__club:hover { background: #ffeaa1; filter: none; }
+
+/* ---------- ícones sociais do rodapé: pretos, viram amarelo rite ---------- */
+.site-footer__social a { transition: background .15s ease, color .15s ease; }
+.site-footer__social a:hover { background: var(--color-yellow); color: var(--color-black); }
