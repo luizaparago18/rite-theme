@@ -1100,5 +1100,20 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    ========================================================================== */
 .product-card:not(.product-card--compact) .product-card__link { flex: 1 1 auto; }
 .product-card:not(.product-card--compact) .product-card__price {
-  margin-top: auto; min-height: 26px; display: flex; align-items: center;
+  margin-top: auto; min-height: 26px; display: flex; align-items: flex-start;
 }
+
+/* ==========================================================================
+   "VOCÊ ECONOMIZA R$ XX" — abaixo do preço, quando o produto tem desconto
+   (snippets/price-display.liquid). Nos grids que têm pelo menos um produto com
+   desconto, todos os preços reservam essa linha, pra os botões e os preços
+   continuarem alinhados entre os cards.
+   ========================================================================== */
+.price-display-block { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.price-display__savings {
+  display: inline-block; background: #fff5d1; color: var(--color-black); border: 1px solid #f1dd9a;
+  font-family: var(--font-body); font-size: 11px; font-weight: 500; line-height: 1.4;
+  padding: 3px 10px; border-radius: var(--radius-sm);
+}
+.product-card--compact .price-display__savings { display: none; }
+.product-grid:not(.product-grid--compact):has(.price-display__savings) .product-card:not(.product-card--compact) .product-card__price { min-height: 58px; }
