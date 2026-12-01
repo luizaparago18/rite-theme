@@ -1091,3 +1091,14 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .holiday-tag--card { position: absolute; top: 10px; right: 10px; z-index: 1; }
 .holiday-tag--pdp { margin-bottom: 10px; }
+
+/* ==========================================================================
+   CARDS ALINHADOS — título, preço e botão nivelados em todos os cards da linha
+   Os cards esticam até a altura do mais alto da linha; o título fica no topo,
+   e o preço e o botão ficam sempre no pé do card, independente de o nome
+   ter 1, 2 ou mais linhas. Não afeta os cards compactos ("outras indicações").
+   ========================================================================== */
+.product-card:not(.product-card--compact) .product-card__link { flex: 1 1 auto; }
+.product-card:not(.product-card--compact) .product-card__price {
+  margin-top: auto; min-height: 26px; display: flex; align-items: center;
+}
