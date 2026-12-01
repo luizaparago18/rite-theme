@@ -5,11 +5,42 @@
       <h1 class="font-heading cart-page__title">revise antes de seguir</h1>
     </div>
 
+    {%- comment -%}
+      Economia total (preço de comparação + descontos automáticos), sem contar brindes.
+      original_sum - savings_sum = subtotal.
+    {%- endcomment -%}
+    {%- assign original_sum = 0 -%}
+    {%- assign savings_sum = 0 -%}
+    {%- for item in cart.items -%}
+      {%- if item.final_line_price > 0 -%}
+        {%- assign ref = item.original_price -%}
+        {%- if item.variant.compare_at_price > ref -%}
+          {%- assign ref = item.variant.compare_at_price -%}
+        {%- endif -%}
+        {%- assign line_ref = ref | times: item.quantity -%}
+        {%- assign original_sum = original_sum | plus: line_ref -%}
+        {%- assign line_save = line_ref | minus: item.final_line_price -%}
+        {%- assign savings_sum = savings_sum | plus: line_save -%}
+      {%- endif -%}
+    {%- endfor -%}
+
     <div class="container">
       {% form 'cart', cart %}
         <div class="cart-page__grid">
           <div class="cart-items-card">
             {% for item in cart.items %}
+              {%- comment -%}
+                Brinde = produto com a tag "brinde" OU linha com valor final zero.
+                ref_price = preço de referência (o maior entre o preço original e o de comparação).
+              {%- endcomment -%}
+              {%- assign is_gift = false -%}
+              {%- if item.final_line_price == 0 or item.product.tags contains 'brinde' -%}
+                {%- assign is_gift = true -%}
+              {%- endif -%}
+              {%- assign ref_price = item.original_price -%}
+              {%- if item.variant.compare_at_price > ref_price -%}
+                {%- assign ref_price = item.variant.compare_at_price -%}
+              {%- endif -%}
               <div class="cart-item">
                 <div class="cart-item__image">
                   {% if item.image %}
@@ -17,8 +48,8 @@
                   {% endif %}
                 </div>
                 <div>
-                  <p class="cart-item__title">{{ item.product.title }}</p>
-                  {% if item.product.has_only_default_variant == false %}
+                  <p class="cart-item__title">{{ item.product.title }}{% if is_gift %}<span class="cart-item__tag">brinde</span>{% endif %}</p>
+                  {% if item.product.has_only_default_variant == false and is_gift == false %}
                     <select class="cart-item__variant-select" data-cart-variant-select data-line="{{ forloop.index }}" data-quantity="{{ item.quantity }}">
                       {% for variant in item.product.variants %}
                         <option value="{{ variant.id }}" {% if variant.id == item.variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
@@ -28,9 +59,27 @@
                     </select>
                   {% endif %}
                   <div class="cart-item__price-row">
-                    <span>{{ item.final_price | money }}</span>
+                    {%- if item.final_price == 0 -%}
+                      <span class="price-display">
+                        {%- if ref_price > 0 -%}<s class="price-display__old">{{ ref_price | money }}</s>{%- endif -%}
+                        <span class="price-display__now">grátis</span>
+                      </span>
+                    {%- elsif ref_price > item.final_price -%}
+                      {%- assign cart_pct = ref_price | minus: item.final_price | times: 100.0 | divided_by: ref_price | round -%}
+                      <span class="price-display">
+                        <s class="price-display__old">{{ ref_price | money }}</s>
+                        <span class="price-display__now">{{ item.final_price | money }}</span>
+                        <span class="price-display__tag">-{{ cart_pct }}%</span>
+                      </span>
+                    {%- else -%}
+                      <span>{{ item.final_price | money }}</span>
+                    {%- endif -%}
                     <span>×</span>
-                    <input type="number" class="cart-item__qty-input" name="updates[{{ forloop.index0 }}]" value="{{ item.quantity }}" min="0" data-cart-qty-input data-line="{{ forloop.index }}">
+                    {%- if is_gift -%}
+                      <span>{{ item.quantity }}</span>
+                    {%- else -%}
+                      <input type="number" class="cart-item__qty-input" name="updates[{{ forloop.index0 }}]" value="{{ item.quantity }}" min="0" data-cart-qty-input data-line="{{ forloop.index }}">
+                    {%- endif -%}
                   </div>
                 </div>
                 {%- comment -%}
@@ -48,11 +97,39 @@
 
           <div class="cart-summary">
             <p class="cart-summary__title">resumo</p>
+            {%- if savings_sum > 0 -%}
+              <div class="cart-summary__row">
+                <span>preço original</span>
+                <span>{{ original_sum | money }}</span>
+              </div>
+              <div class="cart-summary__row">
+                <span>desconto</span>
+                <span>-{{ savings_sum | money }}</span>
+              </div>
+            {%- endif -%}
             <div class="cart-summary__row">
               <span>subtotal</span>
               <strong>{{ cart.total_price | money }}</strong>
             </div>
-            <p class="cart-summary__note">Frete e descontos calculados no checkout.</p>
+            <p class="cart-summary__note">Cupons e códigos promocionais e o frete são calculados somente no checkout.</p>
+
+            {%- comment -%} Contador de frete grátis: acima de R$149 no pedido {%- endcomment -%}
+            {%- assign shipping_threshold = 14900 -%}
+            {%- if cart.total_price >= shipping_threshold -%}
+              <div class="cart-summary__gift cart-summary__gift--unlocked">
+                <span>🚚</span>
+                <span>Você atingiu o valor mínimo para frete grátis!</span>
+              </div>
+            {%- else -%}
+              {%- assign shipping_remaining = shipping_threshold | minus: cart.total_price -%}
+              {%- assign shipping_percent = cart.total_price | times: 100 | divided_by: shipping_threshold -%}
+              <div class="cart-summary__gift">
+                <p class="cart-summary__gift-text">Faltam <strong>{{ shipping_remaining | money }}</strong> pra você ganhar frete grátis 🚚</p>
+                <div class="cart-summary__gift-bar">
+                  <div class="cart-summary__gift-fill" style="width: {{ shipping_percent }}%;"></div>
+                </div>
+              </div>
+            {%- endif -%}
 
             {%- comment -%} Barra de progresso pro brinde: acima de R$229 no pedido, ganha uma necessaire {%- endcomment -%}
             {%- assign gift_threshold = 22900 -%}
