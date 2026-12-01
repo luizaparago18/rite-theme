@@ -9,14 +9,14 @@
     <nav aria-label="Navegação principal" id="site-nav">
       <ul class="site-header__nav" data-mobile-nav>
         <li><a href="{{ routes.root_url }}">início</a></li>
+        {%- comment -%} Link temporário de campanha (ex: natal rite), em destaque logo depois de "início". Liga/desliga e troca texto/endereço em Personalizar > Cabeçalho. {%- endcomment -%}
+        {%- if section.settings.show_holiday_link and section.settings.holiday_link_label != blank -%}
+          <li><a href="{{ section.settings.holiday_link_url | default: '/collections/all/natal' }}" class="site-header__nav-special">{{ section.settings.holiday_link_label }}</a></li>
+        {%- endif -%}
         <li><a href="/collections/pele">pele</a></li>
         <li><a href="/collections/cabelo">cabelo</a></li>
         <li><a href="/collections/suplementos">suplementos</a></li>
         <li><a href="/collections/kits">kits</a></li>
-        {%- comment -%} Link temporário de campanha (ex: natal rite). Liga/desliga e troca texto/endereço em Personalizar > Cabeçalho. {%- endcomment -%}
-        {%- if section.settings.show_holiday_link and section.settings.holiday_link_label != blank -%}
-          <li><a href="{{ section.settings.holiday_link_url | default: '/collections/all/natal' }}">{{ section.settings.holiday_link_label }}</a></li>
-        {%- endif -%}
         <li><a href="/pages/rite-clube">rite clube</a></li>
         <li><a href="/pages/quem-somos">quem somos</a></li>
         <li><a href="{{ blog.url | default: '/blogs/blog-da-rite' }}">blog</a></li>
