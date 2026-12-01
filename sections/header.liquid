@@ -13,6 +13,10 @@
         <li><a href="/collections/cabelo">cabelo</a></li>
         <li><a href="/collections/suplementos">suplementos</a></li>
         <li><a href="/collections/kits">kits</a></li>
+        {%- comment -%} Link temporário de campanha (ex: natal rite). Liga/desliga e troca texto/endereço em Personalizar > Cabeçalho. {%- endcomment -%}
+        {%- if section.settings.show_holiday_link and section.settings.holiday_link_label != blank -%}
+          <li><a href="{{ section.settings.holiday_link_url | default: '/collections/all/natal' }}">{{ section.settings.holiday_link_label }}</a></li>
+        {%- endif -%}
         <li><a href="/pages/rite-clube">rite clube</a></li>
         <li><a href="/pages/quem-somos">quem somos</a></li>
         <li><a href="{{ blog.url | default: '/blogs/blog-da-rite' }}">blog</a></li>
@@ -31,5 +35,13 @@
 </header>
 
 {% schema %}
-{ "name": "Cabeçalho", "settings": [ { "type": "text", "id": "logo_text", "label": "Texto do logo", "default": "rite" } ] }
+{
+  "name": "Cabeçalho",
+  "settings": [
+    { "type": "text", "id": "logo_text", "label": "Texto do logo", "default": "rite" },
+    { "type": "checkbox", "id": "show_holiday_link", "label": "Mostrar link de campanha no menu", "default": true },
+    { "type": "text", "id": "holiday_link_label", "label": "Texto do link de campanha", "default": "natal rite" },
+    { "type": "text", "id": "holiday_link_url", "label": "Endereço do link de campanha", "default": "/collections/all/natal" }
+  ]
+}
 {% endschema %}
