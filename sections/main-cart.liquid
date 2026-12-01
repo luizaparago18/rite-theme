@@ -117,43 +117,26 @@
             {%- assign shipping_threshold = 14900 -%}
             {%- if cart.total_price >= shipping_threshold -%}
               <div class="cart-summary__gift cart-summary__gift--unlocked">
-                <span>🚚</span>
-                <span>Você atingiu o valor mínimo para frete grátis!</span>
+                <span>Boa notícia: seu pedido já tem frete grátis! 💛</span>
               </div>
             {%- else -%}
               {%- assign shipping_remaining = shipping_threshold | minus: cart.total_price -%}
               {%- assign shipping_percent = cart.total_price | times: 100 | divided_by: shipping_threshold -%}
               <div class="cart-summary__gift">
-                <p class="cart-summary__gift-text">Faltam <strong>{{ shipping_remaining | money }}</strong> pra você ganhar frete grátis 🚚</p>
+                <p class="cart-summary__gift-text">Faltam só <strong>{{ shipping_remaining | money }}</strong> para o seu pedido ter frete grátis! 💛</p>
                 <div class="cart-summary__gift-bar">
                   <div class="cart-summary__gift-fill" style="width: {{ shipping_percent }}%;"></div>
                 </div>
               </div>
             {%- endif -%}
 
-            {%- comment -%} Barra de progresso pro brinde: acima de R$229 no pedido, ganha uma necessaire {%- endcomment -%}
-            {%- assign gift_threshold = 22900 -%}
-            {%- if cart.total_price >= gift_threshold -%}
-              <div class="cart-summary__gift cart-summary__gift--unlocked">
-                <span>🎁</span>
-                <span>Você já garantiu sua necessaire de brinde!</span>
-              </div>
-            {%- else -%}
-              {%- assign gift_remaining = gift_threshold | minus: cart.total_price -%}
-              {%- assign gift_percent = cart.total_price | times: 100 | divided_by: gift_threshold -%}
-              <div class="cart-summary__gift">
-                <p class="cart-summary__gift-text">Faltam <strong>{{ gift_remaining | money }}</strong> pra ganhar uma necessaire de brinde 🎁</p>
-                <div class="cart-summary__gift-bar">
-                  <div class="cart-summary__gift-fill" style="width: {{ gift_percent }}%;"></div>
-                </div>
-              </div>
-            {%- endif -%}
-
-            <div class="cart-summary__brilhos">
-              <span>✨</span>
-              <span>essa compra também rende Brilhos pro seu Rite Clube</span>
-            </div>
             <button type="submit" name="checkout" class="btn btn--primary btn--full" style="text-transform:lowercase;">finalizar compra</button>
+
+            {%- comment -%}
+              Opção secundária, abaixo do botão de finalizar: abre a página do Rite Clube em outra aba,
+              pra a pessoa não sair do carrinho. Se a inscrição ficar em outro endereço, troque o href.
+            {%- endcomment -%}
+            <a href="/pages/rite-clube" class="cart-summary__club" target="_blank" rel="noopener">Faça parte do Rite Club e ganhe Brilhos com essa compra! ✨</a>
           </div>
         </div>
       {% endform %}
