@@ -1062,10 +1062,20 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 /* ---------- Carrinho: botão secundário do Rite Club (abaixo de "finalizar compra") ---------- */
+.cart-summary { container-type: inline-size; }
 .cart-summary__club {
   display: block; margin-top: 10px; padding: 12px 16px; text-align: center; text-decoration: none;
-  background: #feeaa1; color: var(--color-black); font-family: var(--font-body);
-  font-size: 13px; font-weight: 500; line-height: 1.35; border-radius: var(--radius-button);
+  background: #fff5d1; color: var(--color-black); font-family: var(--font-body);
+  font-size: 12px; font-weight: 500; line-height: 1.35; border-radius: var(--radius-button);
   transition: filter .15s ease;
 }
-.cart-summary__club:hover { filter: brightness(0.96); }
+.cart-summary__club:hover { filter: brightness(0.97); }
+
+/* Quando o resumo é largo o bastante (desktop), a frase cabe numa linha só: a fonte
+   se ajusta à largura do resumo (até 12px). Em telas estreitas ela quebra linha normal. */
+@container (min-width: 380px) {
+  .cart-summary__club {
+    white-space: nowrap; padding-left: 12px; padding-right: 12px;
+    font-size: min(12px, calc((100cqw - 24px) / 35));
+  }
+}
