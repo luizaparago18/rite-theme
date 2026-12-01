@@ -1,0 +1,26 @@
+{% comment %}
+  Snippet: price-display
+  Uso: {% render 'price-display', product: product %}
+
+  Mostra o preço do produto. Quando há preço de comparação maior que o preço
+  atual, mostra o preço anterior riscado, o preço atual e uma tag com a
+  porcentagem de desconto (ex: -30%). Usa a variante padrão do produto (a
+  primeira disponível), pra preço e comparação sempre vierem da mesma variante.
+{% endcomment %}
+
+{%- assign pd_variant = product.selected_or_first_available_variant -%}
+{%- assign pd_now = pd_variant.price | default: 0 -%}
+{%- assign pd_old = pd_variant.compare_at_price | default: 0 -%}
+
+<span class="price-display">
+  {%- if pd_old > pd_now and pd_now > 0 -%}
+    {%- assign pd_pct = pd_old | minus: pd_now | times: 100.0 | divided_by: pd_old | round -%}
+    <s class="price-display__old">{{ pd_old | money }}</s>
+    <span class="price-display__now">{{ pd_now | money }}</span>
+    {%- if pd_pct > 0 -%}
+      <span class="price-display__tag">-{{ pd_pct }}%</span>
+    {%- endif -%}
+  {%- else -%}
+    <span class="price-display__now">{{ pd_now | money }}</span>
+  {%- endif -%}
+</span>
