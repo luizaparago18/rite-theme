@@ -1120,3 +1120,19 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 /* "à vista" ao lado do preço atual (páginas de produto e de kit) */
 .price-display .price-display__cash { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--color-gray); }
+
+/* ==========================================================================
+   LINK DE CAMPANHA NO MENU (ex: "natal rite") — só esse item fica em destaque
+   ========================================================================== */
+.site-header__nav a.site-header__nav-special {
+  display: inline-block; background: #581221; color: #ffd86e;
+  padding: 6px 14px; border-radius: 999px; line-height: 1.2;
+}
+.site-header__nav a.site-header__nav-special:hover { color: #ffd86e; filter: brightness(1.2); }
+@media (max-width: 900px) {
+  /* no menu aberto do celular vira uma faixa na largura toda */
+  .site-header__nav.is-open a.site-header__nav-special {
+    display: block; border-radius: 0; padding: 16px 24px; line-height: normal;
+    border-bottom: 1px solid rgba(45,42,38,0.06);
+  }
+}
