@@ -63,7 +63,7 @@
 
       {%- comment -%} 2. PREÇO {%- endcomment -%}
       <p class="pdp__price">
-        {% render 'price-display', product: product %}
+        {% render 'price-display', product: product, cash_label: true %}
         {% render 'installments', price: product.selected_or_first_available_variant.price %}
       </p>
 
