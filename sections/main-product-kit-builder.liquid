@@ -134,7 +134,7 @@
         <h1 class="pdp__title font-heading">{{ product.title }}</h1>
 
         <div class="pdp__price">
-          {% render 'price-display', product: product %}
+          {% render 'price-display', product: product, cash_label: true %}
           {% render 'installments', price: product.selected_or_first_available_variant.price %}
         </div>
 
