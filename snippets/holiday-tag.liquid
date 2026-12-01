@@ -1,0 +1,31 @@
+{% comment %}
+  Snippet: holiday-tag
+  Uso: {% render 'holiday-tag', product: product, modifier: 'card' %}
+       {% render 'holiday-tag', product: product, modifier: 'pdp' %}
+
+  Mostra uma tag de campanha sazonal conforme as tags do produto no Shopify
+  (Produtos > o produto > Tags). Não diferencia maiúsculas de minúsculas:
+    natal           ->  especial de natal 🎁
+    verao ou verão  ->  especial de verão ☀️
+  Se o produto tiver as duas, aparece só a de natal.
+  Pra tirar a tag no fim da campanha, é só remover a etiqueta do produto.
+
+  modifier: "card" = no canto da foto (cards)  |  "pdp" = acima do título (páginas de produto)
+{% endcomment %}
+
+{%- assign has_natal = false -%}
+{%- assign has_verao = false -%}
+{%- for product_tag in product.tags -%}
+  {%- assign product_tag_normalized = product_tag | downcase | strip -%}
+  {%- if product_tag_normalized == 'natal' -%}
+    {%- assign has_natal = true -%}
+  {%- elsif product_tag_normalized == 'verao' or product_tag_normalized == 'verão' -%}
+    {%- assign has_verao = true -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if has_natal -%}
+  <span class="holiday-tag{% if modifier != blank %} holiday-tag--{{ modifier }}{% endif %}">especial de natal 🎁</span>
+{%- elsif has_verao -%}
+  <span class="holiday-tag{% if modifier != blank %} holiday-tag--{{ modifier }}{% endif %}">especial de verão ☀️</span>
+{%- endif -%}
