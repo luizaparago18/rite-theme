@@ -16,9 +16,10 @@
   - Se o produto escolhido tiver a opção "Cor", aparecem as bolinhas de cor
     dele logo abaixo, só enquanto ele estiver selecionado.
   - O metafield custom.kit_components ("O que vem neste kit?") alimenta SÓ a
-    lista de descrições "o que encontro neste kit?". Ele não cria seletor de cor.
-    Pode listar ali todos os produtos do kit, inclusive os que também são opção
-    de slot. Pra um produto fixo com cor, crie um slot com esse produto só.
+    lista de descrições "o que encontro neste kit?", e a lista mostra exatamente
+    o que estiver nele, na ordem em que estiver. Os slots NÃO adicionam nada
+    nessa lista. Ele também não cria seletor de cor. Pra um produto fixo com
+    cor, crie um slot com esse produto só.
   - Tudo o que a pessoa escolhe vai como propriedade da linha do pedido
     ("Escolha 1 - Escolha seu óleo: Óleo Capilar Luminous 30ml",
     "Cor 1 - Óleo...: Nude"...). Não cria itens separados no carrinho.
@@ -335,70 +336,27 @@
 
         {%- comment -%}
           O QUE ENCONTRO NESTE KIT — descrição breve de cada produto, em dropdowns.
-          A lista vem de custom.kit_components. As opções de slot que NÃO estiverem
-          listadas lá aparecem sozinhas, agrupadas pelo título do slot; as que já
-          estiverem listadas não repetem.
+          Mostra exatamente os produtos de custom.kit_components, na ordem do metafield.
+          Os slots (campos "escolha seus produtos") não entram aqui.
         {%- endcomment -%}
-        {%- if kit_components.size > 0 or kit_slots.size > 0 -%}
-          {%- assign listed_ids = ',' -%}
-          {%- for component in kit_components -%}
-            {%- assign listed_ids = listed_ids | append: component.id | append: ',' -%}
-          {%- endfor -%}
-
+        {%- if kit_components.size > 0 -%}
           <div class="kit-contents">
             <h2 class="kit-contents__heading font-heading">o que encontro neste kit?</h2>
-
-            {%- if kit_components.size > 0 -%}
-              <div class="pdp-accordion-list">
-                {%- for component in kit_components -%}
-                  {%- capture component_diferenciais -%}{{ component.metafields.custom.diferenciais.value }}{%- endcapture -%}
-                  <details class="pdp-accordion">
-                    <summary>{{ component.title }}</summary>
-                    <div class="pdp__description">
-                      {%- if component_diferenciais != blank -%}
-                        {{ component.metafields.custom.diferenciais | metafield_tag }}
-                      {%- else -%}
-                        {{ component.description }}
-                      {%- endif -%}
-                    </div>
-                  </details>
-                {%- endfor -%}
-              </div>
-            {%- endif -%}
-
-            {%- for slot in kit_slots -%}
-              {%- assign slot_num = forloop.index -%}
-              {%- assign slot_products = slot.produtos.value -%}
-              {%- assign unlisted = 0 -%}
-              {%- for choice in slot_products -%}
-                {%- assign needle = ',' | append: choice.id | append: ',' -%}
-                {%- unless listed_ids contains needle -%}
-                  {%- assign unlisted = unlisted | plus: 1 -%}
-                {%- endunless -%}
+            <div class="pdp-accordion-list">
+              {%- for component in kit_components -%}
+                {%- capture component_diferenciais -%}{{ component.metafields.custom.diferenciais.value }}{%- endcapture -%}
+                <details class="pdp-accordion">
+                  <summary>{{ component.title }}</summary>
+                  <div class="pdp__description">
+                    {%- if component_diferenciais != blank -%}
+                      {{ component.metafields.custom.diferenciais | metafield_tag }}
+                    {%- else -%}
+                      {{ component.description }}
+                    {%- endif -%}
+                  </div>
+                </details>
               {%- endfor -%}
-
-              {%- if unlisted > 0 -%}
-                <p class="kit-contents__subheading">{{ slot_num }}. {{ slot.titulo.value | default: 'Escolha seu produto' }}</p>
-                <div class="pdp-accordion-list">
-                  {%- for choice in slot_products -%}
-                    {%- assign needle = ',' | append: choice.id | append: ',' -%}
-                    {%- unless listed_ids contains needle -%}
-                      {%- capture choice_diferenciais -%}{{ choice.metafields.custom.diferenciais.value }}{%- endcapture -%}
-                      <details class="pdp-accordion">
-                        <summary>{{ choice.title }}</summary>
-                        <div class="pdp__description">
-                          {%- if choice_diferenciais != blank -%}
-                            {{ choice.metafields.custom.diferenciais | metafield_tag }}
-                          {%- else -%}
-                            {{ choice.description }}
-                          {%- endif -%}
-                        </div>
-                      </details>
-                    {%- endunless -%}
-                  {%- endfor -%}
-                </div>
-              {%- endif -%}
-            {%- endfor -%}
+            </div>
           </div>
         {%- endif -%}
 
