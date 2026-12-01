@@ -3,29 +3,51 @@
   Uso: {% render 'holiday-tag', product: product, modifier: 'card' %}
        {% render 'holiday-tag', product: product, modifier: 'pdp' %}
 
-  Mostra uma tag de campanha sazonal conforme as tags do produto no Shopify
+  Mostra as tags de campanha do produto, conforme as tags cadastradas no Shopify
   (Produtos > o produto > Tags). Não diferencia maiúsculas de minúsculas:
-    natal           ->  especial de natal 🎁
-    verao ou verão  ->  especial de verão ☀️
-  Se o produto tiver as duas, aparece só a de natal.
-  Pra tirar a tag no fim da campanha, é só remover a etiqueta do produto.
+    natal                       ->  especial de natal 🎄   (amarelo claro)
+    verao ou verão              ->  especial de verão ☀️   (amarelo claro)
+    brinde-exclusivo            ->  com brinde exclusivo 🎁 (amarelo rite, mais escuro)
+  Se o produto tiver natal e verão, aparece só a de natal. A de brinde aparece
+  junto com qualquer uma delas (ou sozinha).
 
-  modifier: "card" = no canto da foto (cards)  |  "pdp" = acima do título (páginas de produto)
+  ATENÇÃO: não use a tag "brinde" pra isso. A tag "brinde" é a que marca o
+  PRODUTO que é o brinde (aparece como "brinde" no carrinho).
+
+  modifier: "card" = no canto da foto, uma tag embaixo da outra (cards)
+            "pdp"  = acima do título, lado a lado (páginas de produto)
 {% endcomment %}
 
 {%- assign has_natal = false -%}
 {%- assign has_verao = false -%}
+{%- assign has_gift = false -%}
 {%- for product_tag in product.tags -%}
   {%- assign product_tag_normalized = product_tag | downcase | strip -%}
+  {%- assign product_tag_handle = product_tag | handleize -%}
   {%- if product_tag_normalized == 'natal' -%}
     {%- assign has_natal = true -%}
   {%- elsif product_tag_normalized == 'verao' or product_tag_normalized == 'verão' -%}
     {%- assign has_verao = true -%}
   {%- endif -%}
+  {%- if product_tag_handle == 'brinde-exclusivo' -%}
+    {%- assign has_gift = true -%}
+  {%- endif -%}
 {%- endfor -%}
 
+{%- assign season_label = '' -%}
 {%- if has_natal -%}
-  <span class="holiday-tag{% if modifier != blank %} holiday-tag--{{ modifier }}{% endif %}">especial de natal 🎁</span>
+  {%- assign season_label = 'especial de natal 🎄' -%}
 {%- elsif has_verao -%}
-  <span class="holiday-tag{% if modifier != blank %} holiday-tag--{{ modifier }}{% endif %}">especial de verão ☀️</span>
+  {%- assign season_label = 'especial de verão ☀️' -%}
+{%- endif -%}
+
+{%- if season_label != blank or has_gift -%}
+  <span class="holiday-tags{% if modifier != blank %} holiday-tags--{{ modifier }}{% endif %}">
+    {%- if season_label != blank -%}
+      <span class="holiday-tag">{{ season_label }}</span>
+    {%- endif -%}
+    {%- if has_gift -%}
+      <span class="holiday-tag holiday-tag--gift">com brinde exclusivo 🎁</span>
+    {%- endif -%}
+  </span>
 {%- endif -%}
