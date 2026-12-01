@@ -1,10 +1,12 @@
 {% comment %}
   Snippet: price-display
   Uso: {% render 'price-display', product: product %}
+       {% render 'price-display', product: product, cash_label: true %}   (páginas de produto e de kit)
 
   Mostra o preço do produto. Quando há preço de comparação maior que o preço
   atual, mostra o preço anterior riscado, o preço atual, uma tag com a
-  porcentagem de desconto (ex: -30%) e, embaixo, "você economiza R$ XX".
+  porcentagem de desconto (ex: -10%) e, embaixo, "você economiza R$ XX".
+  Com cash_label: true, escreve "à vista" ao lado do preço atual.
   Usa a variante padrão do produto (a primeira disponível), pra preço e
   comparação sempre vierem da mesma variante.
 {% endcomment %}
@@ -19,11 +21,13 @@
       {%- assign pd_pct = pd_old | minus: pd_now | times: 100.0 | divided_by: pd_old | round -%}
       <s class="price-display__old">{{ pd_old | money }}</s>
       <span class="price-display__now">{{ pd_now | money }}</span>
+      {%- if cash_label -%}<span class="price-display__cash">à vista</span>{%- endif -%}
       {%- if pd_pct > 0 -%}
         <span class="price-display__tag">-{{ pd_pct }}%</span>
       {%- endif -%}
     {%- else -%}
       <span class="price-display__now">{{ pd_now | money }}</span>
+      {%- if cash_label -%}<span class="price-display__cash">à vista</span>{%- endif -%}
     {%- endif -%}
   </span>
   {%- if pd_old > pd_now and pd_now > 0 -%}
