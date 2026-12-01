@@ -22,6 +22,11 @@
 
       {% if product.featured_image %}
         <img src="{{ product.featured_image | image_url: width: 500 }}" alt="{{ product.featured_image.alt | escape }}" loading="lazy" width="500" height="{{ product.featured_image.height }}">
+        {%- comment -%} 2ª foto do produto: aparece com fade quando o mouse passa por cima {%- endcomment -%}
+        {%- assign hover_image = product.images[1] -%}
+        {%- if hover_image -%}
+          <img class="product-card__hover-image" src="{{ hover_image | image_url: width: 500 }}" alt="" aria-hidden="true" loading="lazy" width="500" height="{{ hover_image.height }}">
+        {%- endif -%}
       {% else %}
         <div class="product-card__placeholder">Foto do produto<br>em produção</div>
       {% endif %}
