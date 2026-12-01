@@ -22,5 +22,5 @@
 
 {%- if n >= 2 -%}
   {%- assign installment_value = total | times: 1.0 | divided_by: n | round -%}
-  <span class="pdp__installments">ou <strong>{{ n }}x de {{ installment_value | money }}</strong> sem juros no cartão</span>
+  <span class="pdp__installments">ou em até <strong>{{ n }}x de {{ installment_value | money }}</strong> sem juros no cartão</span>
 {%- endif -%}
