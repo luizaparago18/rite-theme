@@ -1238,3 +1238,28 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 /* ---------- tags de campanha nos cards: um pouco menores, pra cobrir menos da foto ---------- */
 .holiday-tags--card { top: 8px; right: 8px; gap: 4px; }
 .holiday-tags--card .holiday-tag { font-size: 10px; padding: 2px 8px; }
+
+/* ---------- Brinde no carrinho: "subproduto" ligado ao kit por um conector, alinhado ao texto do kit ---------- */
+.cart-item:has(+ .cart-item--gift) { border-bottom: none; padding-bottom: 6px; }
+.cart-item--gift {
+  position: relative;
+  background: #fff5d1; border-radius: var(--radius-sm); border-bottom: none;
+  padding: 10px var(--space-2); margin: 0 0 var(--space-2) calc(76px + var(--space-2) + 22px);
+  grid-template-columns: 52px 1fr auto;
+}
+/* conector em "L" saindo do kit */
+.cart-item--gift::before {
+  content: ''; position: absolute; left: -22px; top: -14px; width: 22px; height: calc(50% + 14px);
+  border-left: 2px solid var(--color-yellow); border-bottom: 2px solid var(--color-yellow);
+  border-bottom-left-radius: 10px; pointer-events: none;
+}
+.cart-item--gift:first-child { padding-top: 10px; }
+.cart-item--gift:last-child { padding-bottom: 10px; }
+.cart-item--gift .cart-item__image { width: 52px; height: 52px; background: var(--color-white); }
+.cart-item--gift .cart-item__title { font-size: 14px; }
+.cart-item--gift .price-display__now { font-weight: 700; }
+.cart-item__gift-note { font-size: 12px; color: var(--color-gray); margin: -2px 0 4px; }
+@media (max-width: 640px) {
+  .cart-item--gift { margin-left: 28px; }
+  .cart-item--gift::before { left: -16px; width: 16px; }
+}
