@@ -1287,3 +1287,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .pdp .btn--primary:disabled:hover,
 .pdp .btn--primary[disabled]:hover { background: #591220; border-color: #591220; color: #fff5d1; transform: none; }
+
+/* ---------- Tag vermelha "ESGOTADO" acima do nome do produto na PDP ---------- */
+.pdp__soldout-tag {
+  display: inline-block; margin-bottom: 10px;
+  background: #c62828; color: #fff; font-family: var(--font-body);
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  line-height: 1; padding: 6px 12px; border-radius: 999px;
+}
+.pdp__soldout-tag[hidden] { display: none; }
