@@ -1263,3 +1263,10 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   .cart-item--gift { margin-left: 28px; }
   .cart-item--gift::before { left: -16px; width: 16px; }
 }
+
+/* brinde: etiqueta bem visível */
+.cart-item--gift .cart-item__tag {
+  background: var(--color-yellow); color: var(--color-black);
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 999px;
+}
