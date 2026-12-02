@@ -107,8 +107,8 @@
                   {% endif %}
                 </div>
                 <div>
-                  <p class="cart-item__title">{{ item.product.title }}{% if is_gift %}<span class="cart-item__tag">🎁 brinde</span>{% endif %}</p>
-                  {%- if is_gift and gift_kit_title != blank -%}<p class="cart-item__gift-note">de presente no kit {{ gift_kit_title }}</p>{%- endif -%}
+                  <p class="cart-item__title">{% if is_gift %}<span class="cart-item__tag">🎁 brinde</span>{% endif %}{{ item.product.title }}</p>
+                  {%- if is_gift -%}<p class="cart-item__gift-note">{% if gift_kit_title != blank %}de presente com o {{ gift_kit_title }}{% else %}de presente{% endif %} · {{ item.quantity }} un.</p>{%- endif -%}
                   {% if item.product.has_only_default_variant == false and is_gift == false %}
                     <select class="cart-item__variant-select" data-cart-variant-select data-line="{{ line_no }}" data-quantity="{{ item.quantity }}">
                       {% for variant in item.product.variants %}
@@ -177,7 +177,7 @@
             {%- assign shipping_threshold = 14900 -%}
             {%- if cart.total_price >= shipping_threshold -%}
               <div class="cart-summary__gift">
-                <p class="cart-summary__gift-text"><strong>Boa notícia:</strong> seu pedido já tem frete grátis! 🚚🖤</p>
+                <p class="cart-summary__gift-text">🚚 <strong>Boa notícia:</strong> seu pedido já tem frete grátis! 🖤</p>
                 <div class="cart-summary__gift-bar">
                   <div class="cart-summary__gift-fill" style="width: 100%;"></div>
                 </div>
