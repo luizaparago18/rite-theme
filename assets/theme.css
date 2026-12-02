@@ -1217,36 +1217,24 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
       var(--color-black) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
     rgba(255, 255, 255, 0.6);
 }
-.pdp__swatch.is-soldout::after {
+.pdp__swatch[data-tooltip]::after {
   content: attr(data-tooltip); position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
   background: var(--color-black); color: var(--color-white);
   font-family: var(--font-body); font-size: 11px; font-weight: 500; line-height: 1.4;
   padding: 3px 9px; border-radius: 8px; white-space: nowrap;
   opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 3;
 }
-.pdp__swatch.is-soldout:hover::after,
-.pdp__swatch.is-soldout:focus-within::after { opacity: 1; }
+@media (hover: hover) {
+  .pdp__swatch[data-tooltip]:hover::after,
+  .pdp__swatch[data-tooltip]:focus-within::after { opacity: 1; }
+}
+
+/* ---------- Bolinha escolhida em evidência: maior; as outras ficam mais apagadas ---------- */
+.pdp__swatch { transition: opacity .15s ease; }
+.pdp__swatch-group:has(.pdp__swatch.is-selected) .pdp__swatch:not(.is-selected) { opacity: .5; }
+.pdp__swatch-group:has(.pdp__swatch.is-selected) .pdp__swatch:not(.is-selected):hover { opacity: 1; }
+.pdp__swatch.is-selected .pdp__swatch-circle { transform: scale(1.18); }
 
 /* ---------- tags de campanha nos cards: um pouco menores, pra cobrir menos da foto ---------- */
 .holiday-tags--card { top: 8px; right: 8px; gap: 4px; }
 .holiday-tags--card .holiday-tag { font-size: 10px; padding: 2px 8px; }
-
-/* ---------- Tagzinhas com os nomes das variantes (aparecem no hover das bolinhas) ---------- */
-.pdp__swatch-group { position: relative; }
-.pdp__swatch-names {
-  position: absolute; top: 100%; left: 0; z-index: 6; margin-top: 6px;
-  display: none; flex-wrap: wrap; gap: 6px; max-width: 100%;
-  padding: 8px; background: var(--color-white, #fff); border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(45, 42, 38, 0.14);
-  pointer-events: none;
-}
-.pdp__swatch-name {
-  font-size: 12px; line-height: 1; padding: 6px 11px; border-radius: 999px;
-  background: #f5f5f3; color: #2d2a26; opacity: .4; white-space: nowrap;
-  transition: opacity .15s ease;
-}
-.pdp__swatch-name.is-selected { opacity: 1; background: #2d2a26; color: #ffeaa1; font-weight: 600; }
-@media (hover: hover) {
-  .pdp__swatch-group:hover .pdp__swatch-names,
-  .pdp__swatch-group:focus-within .pdp__swatch-names { display: flex; }
-}
