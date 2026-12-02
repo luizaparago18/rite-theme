@@ -1,4 +1,12 @@
-<div class="press-bar">
+{%- assign pb_scheme = section.settings.scheme | default: 'natal' -%}
+{%- if pb_scheme == 'natal' -%}
+<style>
+  .press-bar.press-bar--natal { background: #581221; }
+  .press-bar.press-bar--natal .press-bar__track { color: #ffd86e; }
+</style>
+{%- endif -%}
+
+<div class="press-bar{% if pb_scheme == 'natal' %} press-bar--natal{% endif %}">
   <div class="press-bar__track">
     {% assign phrases = section.settings.phrases | default: 'seu ritual diário · beleza que cuida · autocuidado sem excesso · proteção de verdade' | split: '·' %}
     {% for i in (1..3) %}
@@ -11,6 +19,17 @@
 {
   "name": "Faixa de dizeres",
   "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Cores da faixa",
+      "default": "natal",
+      "options": [
+        { "value": "natal", "label": "Natal (fundo vinho, texto amarelo claro)" },
+        { "value": "default", "label": "Padrão (fundo amarelo rite, texto preto)" }
+      ],
+      "info": "Para voltar ao normal depois do Natal, escolha Padrão."
+    },
     { "type": "text", "id": "phrases", "label": "Frases (separadas por ·)", "default": "seu ritual diário · beleza que cuida · autocuidado sem excesso · proteção de verdade" }
   ],
   "presets": [ { "name": "Faixa de dizeres" } ]
