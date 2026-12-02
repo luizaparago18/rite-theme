@@ -288,6 +288,7 @@
           "shape": "rounded",
           "background": "#ffeaa1",
           "note": "*além dos descontos automáticos já aplicados no site.",
+          "coupon_gap": 0,
           "item1_icon": "truck",
           "item1_style": "normal",
           "item1_text": "<strong>frete grátis</strong> em compras acima de <strong>R$ 149</strong>",
