@@ -5,23 +5,58 @@
   (ex: FRETE GRÁTIS ACIMA DE R$149 · EM ATÉ 6X SEM JUROS NO CARTÃO).
   Cada frase vira um item, com o mesmo espaço entre todos eles (frase, bolinha,
   frase...), e o texto roda em loop contínuo, sem salto no recomeço.
+
+  Destaques dentro do texto:
+    **palavra**  -> negrito
+    [palavra]    -> cor de destaque (escolhida no campo "Cor do destaque")
+  Dá para combinar: [**palavra**] fica em negrito e colorido.
 {% endcomment %}
 
 {%- assign msg = section.settings.message | default: 'FRETE GRÁTIS ACIMA DE R$149 · EM ATÉ 6X SEM JUROS NO CARTÃO' -%}
 {%- assign msg = msg | replace: '•', '·' | replace: '|', '·' -%}
 {%- assign phrases = msg | split: '·' -%}
 
+{%- comment -%} Converte **negrito** e [cor] de cada frase em HTML (o texto é escapado antes, então é seguro). {%- endcomment -%}
+{%- capture html_list -%}
+  {%- for phrase in phrases -%}
+    {%- assign safe = phrase | strip | escape -%}
+    {%- assign bold_parts = safe | split: '**' -%}
+    {%- capture bolded -%}
+      {%- for part in bold_parts -%}
+        {%- assign is_bold = forloop.index0 | modulo: 2 -%}
+        {%- if is_bold == 1 -%}<strong>{{ part }}</strong>{%- else -%}{{ part }}{%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign color_parts = bolded | split: '[' -%}
+    {%- capture colored -%}
+      {%- for part in color_parts -%}
+        {%- if forloop.first -%}{{ part }}
+        {%- else -%}
+          {%- assign pieces = part | split: ']' -%}
+          {%- if part contains ']' -%}<span class="announcement-bar__hl">{{ pieces[0] }}</span>{{ pieces[1] }}{%- else -%}{{ part }}{%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {{ colored }}¦
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign phrases_html = html_list | split: '¦' -%}
+{%- assign ab_duration = section.settings.speed | default: 90 -%}
+{%- assign ab_color = section.settings.highlight_color | default: '#ffc600' -%}
+
 <style>
-  .announcement-bar { --ab-gap: 40px; }
+  .announcement-bar { --ab-gap: 40px; --ab-duration: {{ ab_duration }}s; --ab-hl: {{ ab_color }}; }
   .announcement-bar .announcement-bar__track {
     display: flex; width: max-content; gap: 0; white-space: nowrap;
-    animation: rite-marquee 30s linear infinite;
+    animation: rite-marquee var(--ab-duration) linear infinite;
   }
   .announcement-bar__group {
     display: flex; align-items: center; flex-shrink: 0;
     gap: var(--ab-gap); padding-right: var(--ab-gap);
   }
   .announcement-bar__group span { white-space: nowrap; }
+  .announcement-bar__group strong { font-weight: 700; }
+  .announcement-bar__group .announcement-bar__hl { color: var(--ab-hl); }
   .announcement-bar__dot {
     width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0;
     background: currentColor; opacity: 0.6;
@@ -43,7 +78,8 @@
     {%- for copy in (1..2) -%}
       <div class="announcement-bar__group"{% if copy == 2 %} aria-hidden="true"{% endif %}>
         {%- for rep in (1..5) -%}
-          {%- for phrase in phrases -%}
+          {%- for phrase in phrases_html -%}
+            {%- if phrase == blank -%}{%- continue -%}{%- endif -%}
             <span>{{ phrase | strip }}</span>
             <i class="announcement-bar__dot" aria-hidden="true"></i>
           {%- endfor -%}
@@ -61,7 +97,21 @@
       "type": "text",
       "id": "message",
       "label": "Mensagem (separe as frases com ·)",
+      "info": "Negrito: **palavra**. Cor de destaque: [palavra].",
       "default": "FRETE GRÁTIS ACIMA DE R$149 · EM ATÉ 6X SEM JUROS NO CARTÃO"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Cor do destaque (palavras entre [colchetes])",
+      "default": "#ffc600"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Velocidade (maior = mais devagar)",
+      "info": "Segundos para uma volta completa.",
+      "min": 40, "max": 240, "step": 10, "default": 90
     }
   ],
   "presets": [ { "name": "Barra de aviso" } ]
