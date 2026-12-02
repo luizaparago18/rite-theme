@@ -32,6 +32,13 @@
       "hero-banner": {
         "type": "hero-banner",
         "blocks": {
+          "slide_Ttf3Fx": {
+            "type": "slide",
+            "settings": {
+              "image": "shopify://shop_images/banner-natal-desk.png",
+              "link": "shopify://collections/kits-de-natal"
+            }
+          },
           "slide_xNgaLU": {
             "type": "slide",
             "settings": {
@@ -58,6 +65,7 @@
           }
         },
         "block_order": [
+          "slide_Ttf3Fx",
           "slide_xNgaLU",
           "slide_AkPrga",
           "slide_yUVLzi"
