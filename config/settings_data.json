@@ -287,7 +287,7 @@
         "settings": {
           "shape": "wave",
           "background": "#ffeaa1",
-          "note": "*cupom válido para além dos descontos automáticos já aplicados no site.",
+          "note": "*cupom cumulativo somente com descontos automáticos do site",
           "coupon_gap": 2,
           "icon_size": 52,
           "item1_icon": "truck",
@@ -295,21 +295,25 @@
           "item1_body": "<p><strong>frete grátis</strong> acima de R$ 149</p>",
           "item1_coupon": "",
           "item1_after": "",
+          "item1_note": "",
           "item2_icon": "coupon",
           "item2_style": "wine",
           "item2_body": "<p><strong>15% off* </strong>com o cupom</p>",
           "item2_coupon": "NATALRITE",
           "item2_after": "para usar nas suas compras de Natal",
+          "item2_note": "",
           "item3_icon": "card",
           "item3_style": "normal",
           "item3_body": "<p>parcele em até <strong>6x sem juros</strong> no cartão</p>",
           "item3_coupon": "",
           "item3_after": "",
+          "item3_note": "*além dos descontos automáticos já aplicados no site.",
           "item4_icon": "none",
           "item4_style": "normal",
           "item4_body": "",
           "item4_coupon": "",
-          "item4_after": ""
+          "item4_after": "",
+          "item4_note": ""
         }
       }
     },
