@@ -1282,11 +1282,11 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 /* ---------- Botão "esgotado" na PDP: vinho, para ficar claro que o produto não está disponível ---------- */
 .pdp .btn--primary:disabled,
 .pdp .btn--primary[disabled] {
-  background: #591220; border-color: #591220; color: #fff5d1;
+  background: #c62828; border-color: #c62828; color: #fff5d1;
   cursor: not-allowed; opacity: 1;
 }
 .pdp .btn--primary:disabled:hover,
-.pdp .btn--primary[disabled]:hover { background: #591220; border-color: #591220; color: #fff5d1; transform: none; }
+.pdp .btn--primary[disabled]:hover { background: #c62828; border-color: #c62828; color: #fff5d1; transform: none; }
 
 /* ---------- Tag vermelha "ESGOTADO" acima do nome do produto na PDP ---------- */
 .pdp__soldout-tag {
