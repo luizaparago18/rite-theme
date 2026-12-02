@@ -288,7 +288,7 @@
           "shape": "wave",
           "background": "#ffeaa1",
           "note": "*cupom válido para além dos descontos automáticos já aplicados no site.",
-          "coupon_gap": 0,
+          "coupon_gap": 2,
           "icon_size": 52,
           "item1_icon": "truck",
           "item1_style": "normal",
