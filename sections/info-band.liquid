@@ -1,4 +1,4 @@
-<!-- info-band v8 -->
+<!-- info-band v9 -->
 {%- comment -%}
   Faixa de benefícios (perene). Até 4 itens, cada um com ícone, texto e (opcional) cupom copiável.
   Tudo se edita em Personalizar > Faixa de benefícios: cores, aviso, ícones e dizeres.
@@ -42,7 +42,11 @@
   #rite-band-{{ section.id }} .rite-band__text p { margin: 0 0 4px; }
   #rite-band-{{ section.id }} .rite-band__text p:last-child { margin-bottom: 0; }
   #rite-band-{{ section.id }} .rite-band__text strong, #rite-band-{{ section.id }} .rite-band__text b { font-weight: 700; }
-  #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .03em; line-height: 1.2; padding: 0 3px; margin: 0 var(--band-coupon-gap); border-radius: 5px; border-width: 1.5px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .03em; line-height: 1.2; padding: 0 3px; margin: 0 var(--band-coupon-gap); border-radius: 5px; vertical-align: baseline; border-width: 1.5px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  #rite-band-{{ section.id }} .rite-band__code--tight { margin-right: 0; }
+  #rite-band-{{ section.id }} .rite-band__content { min-width: 0; }
+  #rite-band-{{ section.id }} .rite-band__item-note { margin: 5px 0 0; font-family: 'Poppins', sans-serif; font-size: 11px; line-height: 1.35; color: #706C66; }
+  #rite-band-{{ section.id }} .rite-band__item--wine .rite-band__item-note { color: #fff5d1; opacity: .8; }
   #rite-band-{{ section.id }} .rite-band__code:hover { background: var(--band-accent); color: var(--band-bg); }
   #rite-band-{{ section.id }} .rite-band__note { max-width: 1280px; margin: 12px auto 0; text-align: center; font-family: 'Poppins', sans-serif; font-size: 11px; color: #706C66; }
   #rite-band-{{ section.id }} .rite-band__item--wine,
@@ -56,7 +60,7 @@
   #rite-band-{{ section.id }} .rite-band__item--wine,
   #rite-band-{{ section.id }} .rite-band__item--yellow,
   #rite-band-{{ section.id }} .rite-band__item--wine + .rite-band__item,
-  #rite-band-{{ section.id }} .rite-band__item--yellow + .rite-band__item { border-left: 0; }
+  #rite-band-{{ section.id }} .rite-band__item--yellow + .rite-band__item { border-left: 0; border-top: 0; }
   @media (max-width: 900px) {
     #rite-band-{{ section.id }} { padding: 26px 20px; }
     #rite-band-{{ section.id }}.rite-band--rounded { width: calc(100% - 32px); border-radius: 40px; }
@@ -66,7 +70,12 @@
     #rite-band-{{ section.id }} .rite-band__item { justify-content: flex-start; padding: 10px 0; }
     #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--band-accent) 18%, transparent); }
     #rite-band-{{ section.id }} .rite-band__note { text-align: left; }
-    #rite-band-{{ section.id }} .rite-band__item--wine, #rite-band-{{ section.id }} .rite-band__item--yellow { border-top: 0 !important; margin: 4px 0; }
+    #rite-band-{{ section.id }} .rite-band__item--wine,
+    #rite-band-{{ section.id }} .rite-band__item--yellow { margin: 4px 0; padding: 12px 22px 12px 12px; }
+    #rite-band-{{ section.id }} .rite-band__item--wine + .rite-band__item,
+    #rite-band-{{ section.id }} .rite-band__item--yellow + .rite-band__item { border-top: 0 !important; }
+    #rite-band-{{ section.id }} .rite-band__item { gap: 14px; }
+    #rite-band-{{ section.id }} .rite-band__text { font-size: 14px; }
   }
 </style>
 
@@ -105,12 +114,24 @@
             </svg>
           </span>
         {%- endif -%}
-        <div class="rite-band__text">
-          {%- assign txt = item_text | strip -%}
-          {%- if item_coupon != blank -%}
-            {%- if txt contains '</p>' -%}{{- txt | remove_last: '</p>' -}}{%- else -%}{{- txt -}}{%- endif %} <button type="button" class="rite-band__code" data-rite-copy="{{ item_coupon | escape }}" aria-label="Copiar cupom {{ item_coupon | escape }}">{{ item_coupon | escape }}</button>{{ item_after | escape }}{%- if txt contains '</p>' -%}</p>{%- endif -%}
-          {%- else -%}
-            {{- txt -}}
+        <div class="rite-band__content">
+          <div class="rite-band__text">
+            {%- assign txt = item_text | strip -%}
+            {%- if item_coupon != blank -%}
+              {%- assign after_clean = item_after | strip -%}
+              {%- assign after_first = after_clean | slice: 0, 1 -%}
+              {%- assign tight = false -%}
+              {%- if after_first != blank and '*.,;:!?)%' contains after_first -%}{%- assign tight = true -%}{%- endif -%}
+              {%- if txt contains '</p>' -%}{{- txt | remove_last: '</p>' -}}{%- else -%}{{- txt -}}{%- endif -%}
+              <button type="button" class="rite-band__code{% if tight %} rite-band__code--tight{% endif %}" data-rite-copy="{{ item_coupon | escape }}" aria-label="Copiar cupom {{ item_coupon | escape }}">{{ item_coupon | escape }}</button>{{ after_clean | escape }}
+              {%- if txt contains '</p>' -%}</p>{%- endif -%}
+            {%- else -%}
+              {{- txt -}}
+            {%- endif -%}
+          </div>
+          {%- assign n_key = 'item' | append: i | append: '_note' -%}
+          {%- if section.settings[n_key] != blank -%}
+            <p class="rite-band__item-note">{{ section.settings[n_key] | escape }}</p>
           {%- endif -%}
         </div>
       </div>
@@ -196,19 +217,18 @@
     {
       "type": "text",
       "id": "note",
-      "label": "Aviso embaixo (opcional)",
-      "default": "*além dos descontos automáticos já aplicados no site."
+      "label": "Aviso geral embaixo da faixa (opcional)"
     },
     {
       "type": "range",
       "id": "coupon_gap",
-      "label": "Espaço ao redor do cupom",
-      "info": "Distância entre o cupom e as palavras antes e depois dele (px).",
+      "label": "Espaço antes e depois do cupom",
+      "info": "Vale para os dois lados do cupom: entre ele e a frase anterior e entre ele e a frase seguinte (px).",
       "min": 0,
       "max": 16,
       "step": 1,
       "unit": "px",
-      "default": 4
+      "default": 6
     },
     {
       "type": "range",
@@ -329,6 +349,12 @@
       "info": "Ex.: * para ligar ao aviso de baixo."
     },
     {
+      "type": "text",
+      "id": "item1_note",
+      "label": "Aviso embaixo deste item (opcional)",
+      "info": "Texto pequeno que fica abaixo só deste item, como o aviso do cupom."
+    },
+    {
       "type": "header",
       "content": "Item 2"
     },
@@ -434,6 +460,12 @@
       "id": "item2_after",
       "label": "Texto logo depois do cupom (opcional)",
       "info": "Ex.: * para ligar ao aviso de baixo."
+    },
+    {
+      "type": "text",
+      "id": "item2_note",
+      "label": "Aviso embaixo deste item (opcional)",
+      "info": "Texto pequeno que fica abaixo só deste item, como o aviso do cupom."
     },
     {
       "type": "header",
@@ -545,6 +577,13 @@
       "default": "*"
     },
     {
+      "type": "text",
+      "id": "item3_note",
+      "label": "Aviso embaixo deste item (opcional)",
+      "info": "Texto pequeno que fica abaixo só deste item, como o aviso do cupom.",
+      "default": "*além dos descontos automáticos já aplicados no site."
+    },
+    {
       "type": "header",
       "content": "Item 4 (deixe o texto vazio para esconder)"
     },
@@ -649,6 +688,12 @@
       "id": "item4_after",
       "label": "Texto logo depois do cupom (opcional)",
       "info": "Ex.: * para ligar ao aviso de baixo."
+    },
+    {
+      "type": "text",
+      "id": "item4_note",
+      "label": "Aviso embaixo deste item (opcional)",
+      "info": "Texto pequeno que fica abaixo só deste item, como o aviso do cupom."
     }
   ]
 }
