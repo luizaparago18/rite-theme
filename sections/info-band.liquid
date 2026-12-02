@@ -1,3 +1,4 @@
+<!-- info-band v3 -->
 {%- comment -%}
   Faixa de benefícios (perene). Até 4 itens, cada um com ícone, texto e (opcional) cupom copiável.
   Tudo se edita em Personalizar > Faixa de benefícios: cores, aviso, ícones e dizeres.
@@ -5,6 +6,14 @@
   Funciona como seção fixa na página ({% section 'info-band' %}), sem precisar adicionar pelo editor.
 {%- endcomment -%}
 
+{%- assign band_bg = section.settings.background | default: '#fff3b0' -%}
+{%- if band_bg == '#581221' -%}
+  {%- assign band_text = '#fff5d1' -%}
+  {%- assign band_accent = '#ffd86e' -%}
+{%- else -%}
+  {%- assign band_text = '#2d2a26' -%}
+  {%- assign band_accent = '#581221' -%}
+{%- endif -%}
 {%- assign item_count = 0 -%}
 {%- for i in (1..4) -%}
   {%- assign t_key = 'item' | append: i | append: '_text' -%}
@@ -12,7 +21,7 @@
 {%- endfor -%}
 
 <style>
-  #rite-band-{{ section.id }} { --band-bg: {{ section.settings.background }}; --band-text: {{ section.settings.text_color }}; --band-accent: {{ section.settings.accent_color }}; --band-cols: {{ item_count | at_least: 1 }}; }
+  #rite-band-{{ section.id }} { --band-bg: {{ band_bg }}; --band-text: {{ band_text }}; --band-accent: {{ band_accent }}; --band-cols: {{ item_count | at_least: 1 }}; }
   #rite-band-{{ section.id }} { position: relative; background: var(--band-bg); padding: 30px 24px; }
   #rite-band-{{ section.id }}.rite-band--wave { margin: 26px 0; }
   #rite-band-{{ section.id }}.rite-band--wave::before,
@@ -23,26 +32,39 @@
   }
   #rite-band-{{ section.id }}.rite-band--wave::before { top: -19px; }
   #rite-band-{{ section.id }}.rite-band--wave::after { bottom: -19px; transform: scaleY(-1); }
-  #rite-band-{{ section.id }}.rite-band--rounded { width: min(1232px, calc(100% - 48px)); margin: 26px auto; border-radius: 40px; }
+  #rite-band-{{ section.id }}.rite-band--rounded { width: min(1232px, calc(100% - 48px)); margin: 26px auto; border-radius: 80px; }
   #rite-band-{{ section.id }} .rite-band__inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--band-cols), 1fr); align-items: center; }
-  #rite-band-{{ section.id }} .rite-band__item { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 6px 20px; text-align: left; }
+  #rite-band-{{ section.id }} .rite-band__item { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 22px; text-align: left; }
   #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 1px solid color-mix(in srgb, var(--band-accent) 20%, transparent); }
-  #rite-band-{{ section.id }} .rite-band__icon { flex-shrink: 0; width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; color: var(--band-accent); }
-  #rite-band-{{ section.id }} .rite-band__icon svg { width: 32px; height: 32px; stroke-width: 1.5; }
+  #rite-band-{{ section.id }} .rite-band__icon { flex-shrink: 0; width: 84px; height: 84px; border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; color: var(--band-accent); }
+  #rite-band-{{ section.id }} .rite-band__icon svg { width: 46px; height: 46px; stroke-width: 1.4; }
   #rite-band-{{ section.id }} .rite-band__text { font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 1.35; color: var(--band-text); margin: 0; }
   #rite-band-{{ section.id }} .rite-band__text strong, #rite-band-{{ section.id }} .rite-band__text b { font-weight: 700; }
-  #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .03em; line-height: 1.2; padding: 0 5px; margin: 0 4px 0 2px; border-radius: 6px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .03em; line-height: 1.2; padding: 0 3px; margin: 0 4px 0 2px; border-radius: 5px; border-width: 1.5px; cursor: pointer; transition: background .15s ease, color .15s ease; }
   #rite-band-{{ section.id }} .rite-band__code:hover { background: var(--band-accent); color: var(--band-bg); }
   #rite-band-{{ section.id }} .rite-band__note { max-width: 1280px; margin: 12px auto 0; text-align: center; font-family: 'Poppins', sans-serif; font-size: 11px; color: #706C66; }
+  #rite-band-{{ section.id }} .rite-band__item--wine,
+  #rite-band-{{ section.id }} .rite-band__item--yellow { border-radius: 999px; padding: 12px 30px 12px 14px; }
+  #rite-band-{{ section.id }} .rite-band__item--wine { background: #581221; --band-text: #fff5d1; --band-accent: #ffd86e; }
+  #rite-band-{{ section.id }} .rite-band__item--wine .rite-band__icon { background: #ffd86e; color: #581221; }
+  #rite-band-{{ section.id }} .rite-band__item--wine .rite-band__code:hover { background: #ffd86e; color: #581221; }
+  #rite-band-{{ section.id }} .rite-band__item--wine .rite-band__text strong { color: #ffd86e; }
+  #rite-band-{{ section.id }} .rite-band__item--yellow { background: #ffc600; --band-text: #2d2a26; --band-accent: #581221; }
+  #rite-band-{{ section.id }} .rite-band__item--yellow .rite-band__icon { background: #fff3b0; }
+  #rite-band-{{ section.id }} .rite-band__item--wine,
+  #rite-band-{{ section.id }} .rite-band__item--yellow,
+  #rite-band-{{ section.id }} .rite-band__item--wine + .rite-band__item,
+  #rite-band-{{ section.id }} .rite-band__item--yellow + .rite-band__item { border-left: 0; }
   @media (max-width: 900px) {
     #rite-band-{{ section.id }} { padding: 26px 20px; }
-    #rite-band-{{ section.id }}.rite-band--rounded { width: calc(100% - 32px); border-radius: 28px; }
-    #rite-band-{{ section.id }} .rite-band__icon { width: 54px; height: 54px; }
-    #rite-band-{{ section.id }} .rite-band__icon svg { width: 28px; height: 28px; }
+    #rite-band-{{ section.id }}.rite-band--rounded { width: calc(100% - 32px); border-radius: 40px; }
+    #rite-band-{{ section.id }} .rite-band__icon { width: 68px; height: 68px; }
+    #rite-band-{{ section.id }} .rite-band__icon svg { width: 38px; height: 38px; }
     #rite-band-{{ section.id }} .rite-band__inner { grid-template-columns: 1fr; gap: 4px; }
     #rite-band-{{ section.id }} .rite-band__item { justify-content: flex-start; padding: 10px 0; }
     #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--band-accent) 18%, transparent); }
     #rite-band-{{ section.id }} .rite-band__note { text-align: left; }
+    #rite-band-{{ section.id }} .rite-band__item--wine, #rite-band-{{ section.id }} .rite-band__item--yellow { border-top: 0 !important; margin: 4px 0; }
   }
 </style>
 
@@ -58,7 +80,8 @@
       {%- assign item_coupon = section.settings[c_key] -%}
       {%- assign item_after = section.settings[a_key] -%}
       {%- if item_text == blank -%}{%- continue -%}{%- endif -%}
-      <div class="rite-band__item">
+      {%- assign s_key = 'item' | append: i | append: '_style' -%}
+      <div class="rite-band__item{% if section.settings[s_key] == 'wine' %} rite-band__item--wine{% elsif section.settings[s_key] == 'yellow' %} rite-band__item--yellow{% endif %}">
         {%- if item_icon != 'none' -%}
           <span class="rite-band__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -116,30 +139,53 @@
       "type": "select",
       "id": "shape",
       "label": "Formato da faixa",
-      "default": "wave",
+      "default": "rounded",
       "options": [
-        { "value": "wave", "label": "Onda (bordas onduladas)" },
-        { "value": "rounded", "label": "Arredondada (cantos bem redondos)" },
-        { "value": "straight", "label": "Reta" }
+        {
+          "value": "rounded",
+          "label": "Arredondada (cantos bem redondos)"
+        },
+        {
+          "value": "wave",
+          "label": "Onda (bordas onduladas)"
+        },
+        {
+          "value": "straight",
+          "label": "Reta"
+        }
       ]
     },
     {
-      "type": "color",
+      "type": "select",
       "id": "background",
-      "label": "Cor de fundo",
-      "default": "#fff3b0"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Cor do texto",
-      "default": "#2d2a26"
-    },
-    {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Cor dos ícones e do cupom",
-      "default": "#581221"
+      "label": "Cor de fundo da faixa",
+      "default": "#fff3b0",
+      "options": [
+        {
+          "value": "#fff3b0",
+          "label": "Amarelo manteiga"
+        },
+        {
+          "value": "#fff5d1",
+          "label": "Creme rite"
+        },
+        {
+          "value": "#ffeaa1",
+          "label": "Amarelo claro rite"
+        },
+        {
+          "value": "#ffc600",
+          "label": "Amarelo rite"
+        },
+        {
+          "value": "#f5f5f3",
+          "label": "Cinza claro rite"
+        },
+        {
+          "value": "#581221",
+          "label": "Vinho (natal)"
+        }
+      ]
     },
     {
       "type": "text",
@@ -212,6 +258,26 @@
         {
           "value": "none",
           "label": "Sem ícone"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "item1_style",
+      "label": "Destaque do item",
+      "default": "normal",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal (sem fundo)"
+        },
+        {
+          "value": "wine",
+          "label": "Fundo vinho (natal)"
+        },
+        {
+          "value": "yellow",
+          "label": "Fundo amarelo rite"
         }
       ]
     },
@@ -302,6 +368,26 @@
       ]
     },
     {
+      "type": "select",
+      "id": "item2_style",
+      "label": "Destaque do item",
+      "default": "normal",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal (sem fundo)"
+        },
+        {
+          "value": "wine",
+          "label": "Fundo vinho (natal)"
+        },
+        {
+          "value": "yellow",
+          "label": "Fundo amarelo rite"
+        }
+      ]
+    },
+    {
       "type": "inline_richtext",
       "id": "item2_text",
       "label": "Texto",
@@ -384,6 +470,26 @@
         {
           "value": "none",
           "label": "Sem ícone"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "item3_style",
+      "label": "Destaque do item",
+      "default": "normal",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal (sem fundo)"
+        },
+        {
+          "value": "wine",
+          "label": "Fundo vinho (natal)"
+        },
+        {
+          "value": "yellow",
+          "label": "Fundo amarelo rite"
         }
       ]
     },
@@ -472,6 +578,26 @@
         {
           "value": "none",
           "label": "Sem ícone"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "item4_style",
+      "label": "Destaque do item",
+      "default": "normal",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal (sem fundo)"
+        },
+        {
+          "value": "wine",
+          "label": "Fundo vinho (natal)"
+        },
+        {
+          "value": "yellow",
+          "label": "Fundo amarelo rite"
         }
       ]
     },
