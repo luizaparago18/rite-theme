@@ -1,4 +1,4 @@
-<!-- info-band v6 -->
+<!-- info-band v8 -->
 {%- comment -%}
   Faixa de benefícios (perene). Até 4 itens, cada um com ícone, texto e (opcional) cupom copiável.
   Tudo se edita em Personalizar > Faixa de benefícios: cores, aviso, ícones e dizeres.
@@ -16,12 +16,12 @@
 {%- endif -%}
 {%- assign item_count = 0 -%}
 {%- for i in (1..4) -%}
-  {%- assign t_key = 'item' | append: i | append: '_text' -%}
+  {%- assign t_key = 'item' | append: i | append: '_body' -%}
   {%- if section.settings[t_key] != blank -%}{%- assign item_count = item_count | plus: 1 -%}{%- endif -%}
 {%- endfor -%}
 
 <style>
-  #rite-band-{{ section.id }} { --band-bg: {{ band_bg }}; --band-text: {{ band_text }}; --band-accent: {{ band_accent }}; --band-cols: {{ item_count | at_least: 1 }}; --band-coupon-gap: {{ section.settings.coupon_gap | default: 4 }}px; }
+  #rite-band-{{ section.id }} { --band-bg: {{ band_bg }}; --band-text: {{ band_text }}; --band-accent: {{ band_accent }}; --band-cols: {{ item_count | at_least: 1 }}; --band-coupon-gap: {{ section.settings.coupon_gap | default: 4 }}px; --band-icon: {{ section.settings.icon_size | default: 92 }}px; }
   #rite-band-{{ section.id }} { position: relative; background: var(--band-bg); padding: 30px 24px; }
   #rite-band-{{ section.id }}.rite-band--wave { margin: 26px 0; }
   #rite-band-{{ section.id }}.rite-band--wave::before,
@@ -36,9 +36,11 @@
   #rite-band-{{ section.id }} .rite-band__inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--band-cols), 1fr); align-items: center; }
   #rite-band-{{ section.id }} .rite-band__item { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 22px; text-align: left; }
   #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 1px solid color-mix(in srgb, var(--band-accent) 20%, transparent); }
-  #rite-band-{{ section.id }} .rite-band__icon { flex-shrink: 0; width: 92px; height: 92px; border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; color: var(--band-accent); }
-  #rite-band-{{ section.id }} .rite-band__icon svg { width: 52px; height: 52px; stroke-width: 1.4; }
+  #rite-band-{{ section.id }} .rite-band__icon { flex-shrink: 0; width: var(--band-icon); height: var(--band-icon); border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; color: var(--band-accent); }
+  #rite-band-{{ section.id }} .rite-band__icon svg { width: calc(var(--band-icon) * .56); height: calc(var(--band-icon) * .56); stroke-width: 1.4; }
   #rite-band-{{ section.id }} .rite-band__text { font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 1.35; color: var(--band-text); margin: 0; }
+  #rite-band-{{ section.id }} .rite-band__text p { margin: 0 0 4px; }
+  #rite-band-{{ section.id }} .rite-band__text p:last-child { margin-bottom: 0; }
   #rite-band-{{ section.id }} .rite-band__text strong, #rite-band-{{ section.id }} .rite-band__text b { font-weight: 700; }
   #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .03em; line-height: 1.2; padding: 0 3px; margin: 0 var(--band-coupon-gap); border-radius: 5px; border-width: 1.5px; cursor: pointer; transition: background .15s ease, color .15s ease; }
   #rite-band-{{ section.id }} .rite-band__code:hover { background: var(--band-accent); color: var(--band-bg); }
@@ -58,8 +60,8 @@
   @media (max-width: 900px) {
     #rite-band-{{ section.id }} { padding: 26px 20px; }
     #rite-band-{{ section.id }}.rite-band--rounded { width: calc(100% - 32px); border-radius: 40px; }
-    #rite-band-{{ section.id }} .rite-band__icon { width: 72px; height: 72px; }
-    #rite-band-{{ section.id }} .rite-band__icon svg { width: 42px; height: 42px; }
+    #rite-band-{{ section.id }} .rite-band__icon { width: calc(var(--band-icon) * .8); height: calc(var(--band-icon) * .8); }
+    #rite-band-{{ section.id }} .rite-band__icon svg { width: calc(var(--band-icon) * .45); height: calc(var(--band-icon) * .45); }
     #rite-band-{{ section.id }} .rite-band__inner { grid-template-columns: 1fr; gap: 4px; }
     #rite-band-{{ section.id }} .rite-band__item { justify-content: flex-start; padding: 10px 0; }
     #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--band-accent) 18%, transparent); }
@@ -71,7 +73,7 @@
 <div id="rite-band-{{ section.id }}" class="rite-band rite-band--{{ section.settings.shape }}">
   <div class="rite-band__inner">
     {%- for i in (1..4) -%}
-      {%- assign t_key = 'item' | append: i | append: '_text' -%}
+      {%- assign t_key = 'item' | append: i | append: '_body' -%}
       {%- assign i_key = 'item' | append: i | append: '_icon' -%}
       {%- assign c_key = 'item' | append: i | append: '_coupon' -%}
       {%- assign a_key = 'item' | append: i | append: '_after' -%}
@@ -103,10 +105,14 @@
             </svg>
           </span>
         {%- endif -%}
-        <p class="rite-band__text">
-          {{- item_text -}}
-          {%- if item_coupon != blank %} <button type="button" class="rite-band__code" data-rite-copy="{{ item_coupon | escape }}" aria-label="Copiar cupom {{ item_coupon | escape }}">{{ item_coupon | escape }}</button>{{ item_after | escape }}{%- endif -%}
-        </p>
+        <div class="rite-band__text">
+          {%- assign txt = item_text | strip -%}
+          {%- if item_coupon != blank -%}
+            {%- if txt contains '</p>' -%}{{- txt | remove_last: '</p>' -}}{%- else -%}{{- txt -}}{%- endif %} <button type="button" class="rite-band__code" data-rite-copy="{{ item_coupon | escape }}" aria-label="Copiar cupom {{ item_coupon | escape }}">{{ item_coupon | escape }}</button>{{ item_after | escape }}{%- if txt contains '</p>' -%}</p>{%- endif -%}
+          {%- else -%}
+            {{- txt -}}
+          {%- endif -%}
+        </div>
       </div>
     {%- endfor -%}
   </div>
@@ -205,6 +211,17 @@
       "default": 4
     },
     {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Tamanho dos ícones",
+      "info": "Diâmetro do círculo do ícone (px). No celular fica 20% menor.",
+      "min": 40,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 92
+    },
+    {
       "type": "header",
       "content": "Item 1"
     },
@@ -293,10 +310,11 @@
       ]
     },
     {
-      "type": "inline_richtext",
-      "id": "item1_text",
+      "type": "richtext",
+      "id": "item1_body",
       "label": "Texto",
-      "default": "<strong>frete grátis</strong> acima de R$ 149"
+      "default": "<p><strong>frete grátis</strong> acima de R$ 149</p>",
+      "info": "Enter cria um novo parágrafo (pula linha). Maiúsculas e minúsculas aparecem como digitado."
     },
     {
       "type": "text",
@@ -399,10 +417,11 @@
       ]
     },
     {
-      "type": "inline_richtext",
-      "id": "item2_text",
+      "type": "richtext",
+      "id": "item2_body",
       "label": "Texto",
-      "default": "parcelamento em até <strong>6x sem juros</strong> no cartão"
+      "default": "<p>parcelamento em até <strong>6x sem juros</strong> no cartão</p>",
+      "info": "Enter cria um novo parágrafo (pula linha). Maiúsculas e minúsculas aparecem como digitado."
     },
     {
       "type": "text",
@@ -505,10 +524,11 @@
       ]
     },
     {
-      "type": "inline_richtext",
-      "id": "item3_text",
+      "type": "richtext",
+      "id": "item3_body",
       "label": "Texto",
-      "default": "<strong>15% off</strong> com o cupom"
+      "default": "<p><strong>15% off</strong> com o cupom</p>",
+      "info": "Enter cria um novo parágrafo (pula linha). Maiúsculas e minúsculas aparecem como digitado."
     },
     {
       "type": "text",
@@ -613,9 +633,10 @@
       ]
     },
     {
-      "type": "inline_richtext",
-      "id": "item4_text",
-      "label": "Texto"
+      "type": "richtext",
+      "id": "item4_body",
+      "label": "Texto",
+      "info": "Enter cria um novo parágrafo (pula linha). Maiúsculas e minúsculas aparecem como digitado."
     },
     {
       "type": "text",
