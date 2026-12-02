@@ -28,13 +28,62 @@
       {% form 'cart', cart %}
         <div class="cart-page__grid">
           <div class="cart-items-card">
-            {% for item in cart.items %}
+            {%- comment -%}
+              Ordem de exibição: cada brinde fica logo abaixo do kit a que pertence (propriedade _brinde_de).
+              Brinde sem kit no carrinho, ou sem vínculo, aparece como item comum.
+            {%- endcomment -%}
+            {%- assign kit_ids = '|' -%}
+            {%- for item in cart.items -%}
+              {%- if item.properties['_brinde_de'] == blank -%}
+                {%- assign kit_ids = kit_ids | append: item.product.id | append: '|' -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- assign order = '' -%}
+            {%- assign seen_kits = '|' -%}
+            {%- for item in cart.items -%}
+              {%- assign outer_i = forloop.index0 -%}
+              {%- assign g = item.properties['_brinde_de'] -%}
+              {%- assign linked = false -%}
+              {%- if g != blank -%}
+                {%- assign needle = '|' | append: g | append: '|' -%}
+                {%- if kit_ids contains needle -%}{%- assign linked = true -%}{%- endif -%}
+              {%- endif -%}
+              {%- unless linked -%}
+                {%- assign order = order | append: outer_i | append: ',' -%}
+                {%- assign pid = item.product.id | append: '' -%}
+                {%- assign pid_key = '|' | append: pid | append: '|' -%}
+                {%- unless seen_kits contains pid_key -%}
+                  {%- assign seen_kits = seen_kits | append: pid | append: '|' -%}
+                  {%- for gift in cart.items -%}
+                    {%- if gift.properties['_brinde_de'] == pid -%}
+                      {%- assign order = order | append: forloop.index0 | append: ',' -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endunless -%}
+              {%- endunless -%}
+            {%- endfor -%}
+            {%- assign order_list = order | split: ',' -%}
+
+            {% for idx_str in order_list %}
+              {%- assign idx = idx_str | plus: 0 -%}
+              {%- assign item = cart.items[idx] -%}
+              {%- assign line_no = idx | plus: 1 -%}
               {%- comment -%}
                 Brinde = produto com a tag "brinde" OU linha com valor final zero.
                 ref_price = preço de referência (o maior entre o preço original e o de comparação).
               {%- endcomment -%}
               {%- assign is_gift = false -%}
               {%- assign gift_of = item.properties['_brinde_de'] -%}
+              {%- assign gift_kit_title = '' -%}
+              {%- if gift_of != blank -%}
+                {%- for kit_item in cart.items -%}
+                  {%- assign kit_pid = kit_item.product.id | append: '' -%}
+                  {%- if kit_pid == gift_of and kit_item.properties['_brinde_de'] == blank -%}
+                    {%- assign gift_kit_title = kit_item.product.title -%}
+                    {%- break -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
               {%- if item.final_line_price == 0 or item.product.tags contains 'brinde' or gift_of != blank -%}
                 {%- assign is_gift = true -%}
               {%- endif -%}
@@ -42,16 +91,17 @@
               {%- if item.variant.compare_at_price > ref_price -%}
                 {%- assign ref_price = item.variant.compare_at_price -%}
               {%- endif -%}
-              <div class="cart-item">
+              <div class="cart-item{% if is_gift %} cart-item--gift{% endif %}">
                 <div class="cart-item__image">
                   {% if item.image %}
                     <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}" loading="lazy">
                   {% endif %}
                 </div>
                 <div>
-                  <p class="cart-item__title">{{ item.product.title }}{% if is_gift %}<span class="cart-item__tag">brinde</span>{% endif %}</p>
+                  <p class="cart-item__title">{{ item.product.title }}{% if is_gift %}<span class="cart-item__tag">🎁 brinde</span>{% endif %}</p>
+                  {%- if is_gift and gift_kit_title != blank -%}<p class="cart-item__gift-note">de presente no kit {{ gift_kit_title }}</p>{%- endif -%}
                   {% if item.product.has_only_default_variant == false and is_gift == false %}
-                    <select class="cart-item__variant-select" data-cart-variant-select data-line="{{ forloop.index }}" data-quantity="{{ item.quantity }}">
+                    <select class="cart-item__variant-select" data-cart-variant-select data-line="{{ line_no }}" data-quantity="{{ item.quantity }}">
                       {% for variant in item.product.variants %}
                         <option value="{{ variant.id }}" {% if variant.id == item.variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
                           {{ variant.title }}{% unless variant.available %} (esgotado){% endunless %}
@@ -79,7 +129,7 @@
                     {%- if is_gift -%}
                       <span>{{ item.quantity }}</span>
                     {%- else -%}
-                      <input type="number" class="cart-item__qty-input" name="updates[{{ forloop.index0 }}]" value="{{ item.quantity }}" min="0" data-cart-qty-input data-line="{{ forloop.index }}">
+                      <input type="number" class="cart-item__qty-input" name="updates[{{ idx }}]" value="{{ item.quantity }}" min="0" data-cart-qty-input data-line="{{ line_no }}">
                     {%- endif -%}
                   </div>
                 </div>
@@ -91,7 +141,7 @@
                   que o Shopify resolvia errado, gerando "Cart Error: Cannot find variant".
                   Um <a> isolado evita esse problema por completo.
                 {%- endcomment -%}
-                {%- if gift_of == blank -%}<a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" class="cart-item__remove">remover</a>{%- endif -%}
+                {%- if gift_of == blank -%}<a href="{{ routes.cart_change_url }}?line={{ line_no }}&quantity=0" class="cart-item__remove">remover</a>{%- endif -%}
               </div>
             {% endfor %}
           </div>
