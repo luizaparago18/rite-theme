@@ -285,9 +285,9 @@
       "info-band": {
         "type": "info-band",
         "settings": {
-          "shape": "straight",
+          "shape": "wave",
           "background": "#ffeaa1",
-          "note": "*além dos descontos automáticos já aplicados no site.",
+          "note": "*cupom válido para além dos descontos automáticos já aplicados no site.",
           "coupon_gap": 0,
           "icon_size": 52,
           "item1_icon": "truck",
@@ -302,9 +302,9 @@
           "item2_after": "",
           "item3_icon": "coupon",
           "item3_style": "normal",
-          "item3_body": "<p><strong>15% off</strong> com o cupom</p>",
+          "item3_body": "<p><strong>15% off* </strong>com o cupom</p>",
           "item3_coupon": "NATALRITE",
-          "item3_after": "",
+          "item3_after": "para fazer suas compras de Natal",
           "item4_icon": "none",
           "item4_style": "normal",
           "item4_body": "",
