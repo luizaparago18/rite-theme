@@ -280,6 +280,49 @@
         "settings": {
           "custom_liquid": ""
         }
+      },
+      "info-band": {
+        "type": "info-band",
+        "blocks": {
+          "item_CLenUN": {
+            "type": "item",
+            "settings": {
+              "icon": "truck",
+              "text": "<strong>frete grátis</strong> acima de R$ 149",
+              "coupon": "",
+              "after_coupon": ""
+            }
+          },
+          "item_kgKP3f": {
+            "type": "item",
+            "settings": {
+              "icon": "card",
+              "text": "parcelamento em <strong>até 6x sem juros no cartão</strong>",
+              "coupon": "",
+              "after_coupon": ""
+            }
+          },
+          "item_BX4CjN": {
+            "type": "item",
+            "settings": {
+              "icon": "coupon",
+              "text": "use o cupom",
+              "coupon": "NATALRITE",
+              "after_coupon": "para 15% off* nas suas compra de natal"
+            }
+          }
+        },
+        "block_order": [
+          "item_CLenUN",
+          "item_kgKP3f",
+          "item_BX4CjN"
+        ],
+        "settings": {
+          "background": "#fff3b0",
+          "text_color": "#2d2a26",
+          "accent_color": "#581221",
+          "note": "*além dos descontos automáticos já aplicados no site."
+        }
       }
     },
     "content_for_index": [],
