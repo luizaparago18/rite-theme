@@ -62,6 +62,15 @@
                 {%- endunless -%}
               {%- endunless -%}
             {%- endfor -%}
+            {%- comment -%} Rede de segurança: qualquer item que não entrou na ordem acima é listado no fim, nada some. {%- endcomment -%}
+            {%- assign order_check = ',' | append: order -%}
+            {%- for item in cart.items -%}
+              {%- assign check_key = ',' | append: forloop.index0 | append: ',' -%}
+              {%- unless order_check contains check_key -%}
+                {%- assign order = order | append: forloop.index0 | append: ',' -%}
+                {%- assign order_check = order_check | append: forloop.index0 | append: ',' -%}
+              {%- endunless -%}
+            {%- endfor -%}
             {%- assign order_list = order | split: ',' -%}
 
             {% for idx_str in order_list %}
@@ -286,33 +295,73 @@
 </script>
 
 {%- comment -%}
-  Sincroniza o brinde com o kit: a quantidade do brinde acompanha a do kit, e se o kit sai do
-  carrinho o brinde sai junto. Roda ao abrir o carrinho (e de novo após cada troca de quantidade,
-  porque a página recarrega). Isolado, não mexe no theme.js.
+  Brinde do kit, garantido pelo carrinho: qualquer kit que tenha o metacampo "Brinde" (custom.brinde)
+  recebe o brinde automaticamente, não importa por onde foi adicionado. Aqui também:
+  - a quantidade do brinde acompanha a do kit;
+  - se o kit sai do carrinho, o brinde sai junto.
+  Roda ao abrir o carrinho e de novo após cada troca de quantidade (a página recarrega).
+  Isolado, não mexe no theme.js.
 {%- endcomment -%}
 <script>
   (function () {
+    var KIT_GIFTS = {
+      {%- for item in cart.items -%}
+        {%- assign kit_gift = item.product.metafields.custom.brinde.value -%}
+        {%- if kit_gift and kit_gift.available and item.properties['_brinde_de'] == blank -%}
+          "{{ item.product.id }}": {{ kit_gift.selected_or_first_available_variant.id }},
+        {%- endif -%}
+      {%- endfor -%}
+    };
+
+    function giftOf(item) { return item.properties && item.properties['_brinde_de']; }
+
     fetch('/cart.js', { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (cart) {
-        var updates = {};
-        var changed = false;
+        var kitQty = {};
         cart.items.forEach(function (item) {
-          var from = item.properties && item.properties['_brinde_de'];
-          if (!from) return;
-          var kitQty = 0;
-          cart.items.forEach(function (other) {
-            var isGift = other.properties && other.properties['_brinde_de'];
-            if (!isGift && String(other.product_id) === String(from)) kitQty += other.quantity;
-          });
-          if (item.quantity !== kitQty) { updates[item.key] = kitQty; changed = true; }
+          if (!giftOf(item)) kitQty[String(item.product_id)] = (kitQty[String(item.product_id)] || 0) + item.quantity;
         });
-        if (!changed) return;
-        return fetch('/cart/update.js', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ updates: updates })
-        }).then(function () { window.location.reload(); });
+
+        var updates = {};
+        var hasUpdates = false;
+        var haveGift = {};
+        cart.items.forEach(function (item) {
+          var from = giftOf(item);
+          if (!from) return;
+          from = String(from);
+          haveGift[from] = true;
+          var want = kitQty[from] || 0;
+          if (item.quantity !== want) { updates[item.key] = want; hasUpdates = true; }
+        });
+
+        var adds = [];
+        Object.keys(KIT_GIFTS).forEach(function (pid) {
+          if (kitQty[pid] && !haveGift[pid]) {
+            adds.push({ id: KIT_GIFTS[pid], quantity: kitQty[pid], properties: { '_brinde_de': pid } });
+          }
+        });
+
+        if (!hasUpdates && !adds.length) return;
+
+        var chain = Promise.resolve(true);
+        if (adds.length) {
+          chain = fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ items: adds })
+          }).then(function (r) { return r.ok; });
+        }
+        return chain.then(function (addedOk) {
+          if (!hasUpdates) return addedOk;
+          return fetch('/cart/update.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ updates: updates })
+          }).then(function (r) { return r.ok || addedOk; });
+        }).then(function (changed) {
+          if (changed) window.location.reload();
+        });
       })
       .catch(function () {});
   })();
