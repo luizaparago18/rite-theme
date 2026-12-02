@@ -149,6 +149,8 @@
         <div class="pdp__purchase-card">
           {% form 'product', product %}
             <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+            {%- assign kit_gift = product.metafields.custom.brinde.value -%}
+            {%- if kit_gift and kit_gift.available -%}<input type="hidden" data-kit-gift data-gift-variant="{{ kit_gift.selected_or_first_available_variant.id }}" data-kit-id="{{ product.id }}">{%- endif -%}
 
             {%- comment -%} CAMPOS "ESCOLHA SEUS PRODUTOS" — um por slot {%- endcomment -%}
             {%- if kit_slots.size > 0 -%}
@@ -326,6 +328,48 @@
               </button>
             </div>
           {% endform %}
+        {%- comment -%}
+          Brinde do kit: se o produto tem o metacampo "Brinde" (custom.brinde), o botão adiciona o kit
+          e, em seguida, o brinde (preço R$ 0, tag "brinde") com a mesma quantidade, e leva ao carrinho.
+          Se o brinde falhar (ex.: sem estoque), o kit entra normalmente. Isolado, não mexe no theme.js.
+        {%- endcomment -%}
+        <script>
+          (function () {
+            document.querySelectorAll('[data-kit-gift]').forEach(function (marker) {
+              var form = marker.closest('form');
+              if (!form) return;
+              var sending = false;
+              form.addEventListener('submit', function (e) {
+                if (sending) return;
+                e.preventDefault();
+                sending = true;
+                var fd = new FormData(form);
+                var qty = parseInt(fd.get('quantity'), 10) || 1;
+                fetch('/cart/add.js', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                  .then(function (res) {
+                    if (!res.ok) throw new Error('kit');
+                    return fetch('/cart/add.js', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                      body: JSON.stringify({
+                        items: [{
+                          id: parseInt(marker.getAttribute('data-gift-variant'), 10),
+                          quantity: qty,
+                          properties: { '_brinde_de': marker.getAttribute('data-kit-id') }
+                        }]
+                      })
+                    }).catch(function () {});
+                  })
+                  .then(function () { window.location.href = '/cart'; })
+                  .catch(function () {
+                    // se o kit falhou, deixa o Shopify tratar do jeito normal (mostra o erro de estoque etc.)
+                    form.submit();
+                  });
+              });
+            });
+          })();
+        </script>
+
         </div>
 
         <script>
