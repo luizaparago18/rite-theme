@@ -288,7 +288,7 @@
           "shape": "wave",
           "background": "#ffeaa1",
           "note": "",
-          "coupon_gap": 2,
+          "coupon_gap": 4,
           "icon_size": 52,
           "item1_icon": "truck",
           "item1_style": "normal",
