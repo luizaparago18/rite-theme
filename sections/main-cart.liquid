@@ -107,8 +107,8 @@
                   {% endif %}
                 </div>
                 <div>
-                  <p class="cart-item__title">{% if is_gift %}<span class="cart-item__tag">🎁 brinde</span>{% endif %}{{ item.product.title }}</p>
-                  {%- if is_gift -%}<p class="cart-item__gift-note">{% if gift_kit_title != blank %}de presente com o {{ gift_kit_title }}{% else %}de presente{% endif %} · {{ item.quantity }} un.</p>{%- endif -%}
+                  <p class="cart-item__title">{% if is_gift %}<span class="cart-item__tag">🎁 brinde</span>{% endif %}{{ item.product.title }}{% if is_gift %}<span class="cart-item__gift-qty">× {{ item.quantity }}</span>{% endif %}</p>
+                  {%- if is_gift -%}<p class="cart-item__gift-note">{% if gift_kit_title != blank %}de presente com o {{ gift_kit_title }}{% else %}de presente{% endif %}</p>{%- endif -%}
                   {% if item.product.has_only_default_variant == false and is_gift == false %}
                     <select class="cart-item__variant-select" data-cart-variant-select data-line="{{ line_no }}" data-quantity="{{ item.quantity }}">
                       {% for variant in item.product.variants %}
