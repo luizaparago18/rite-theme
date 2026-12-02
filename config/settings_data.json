@@ -285,7 +285,7 @@
       "info-band": {
         "type": "info-band",
         "settings": {
-          "shape": "rounded",
+          "shape": "wave",
           "background": "#ffeaa1",
           "note": "*além dos descontos automáticos já aplicados no site.",
           "coupon_gap": 0,
