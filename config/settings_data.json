@@ -53,6 +53,7 @@
           },
           "slide_AkPrga": {
             "type": "slide",
+            "disabled": true,
             "settings": {
               "image": "shopify://shop_images/banne_2_desktop_0260f8a8-9e82-47b6-95d8-190fa863da19.png",
               "mobile_image": "shopify://shop_images/banne_2_mobile_3bac0fd6-b5b9-42e1-aff2-158fb48e1de5.png",
