@@ -1270,3 +1270,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   padding: 3px 10px; border-radius: 999px;
 }
+
+/* brinde: tag antes do nome, preço/quantidade escondidos (a informação vai na frase "de presente com o…") */
+.cart-item--gift .cart-item__tag { margin-left: 0; margin-right: 8px; }
+.cart-item--gift .cart-item__price-row { display: none; }
+.cart-item--gift .cart-item__gift-note { margin: 2px 0 0; font-size: 12px; }
