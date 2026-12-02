@@ -9,14 +9,19 @@
 
 <section style="padding: var(--space-6) 0 var(--space-4); text-align:center; background: var(--color-cream);">
   <div class="container">
-    {% if section.settings.banner_image %}
+    {%- comment -%} Na visão "natal" usa o banner de natal (se estiver preenchido); nas demais coleções, o banner normal. {%- endcomment -%}
+    {%- assign banner = section.settings.banner_image -%}
+    {%- if is_natal_view and section.settings.natal_banner_image != blank -%}
+      {%- assign banner = section.settings.natal_banner_image -%}
+    {%- endif -%}
+    {% if banner %}
       <div style="border-radius: var(--radius-lg); overflow:hidden; aspect-ratio: 3/1; margin-bottom: var(--space-4);">
-        <img src="{{ section.settings.banner_image | image_url: width: 1600 }}"
-             srcset="{{ section.settings.banner_image | image_url: width: 750 }} 750w,
-                     {{ section.settings.banner_image | image_url: width: 1100 }} 1100w,
-                     {{ section.settings.banner_image | image_url: width: 1600 }} 1600w"
+        <img src="{{ banner | image_url: width: 1600 }}"
+             srcset="{{ banner | image_url: width: 750 }} 750w,
+                     {{ banner | image_url: width: 1100 }} 1100w,
+                     {{ banner | image_url: width: 1600 }} 1600w"
              sizes="100vw"
-             alt="{{ section.settings.banner_image.alt | escape }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="eager">
+             alt="{{ banner.alt | escape }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="eager">
       </div>
     {% else %}
       <div class="rite-placeholder" style="max-width:100%; aspect-ratio:3/1; border-radius: var(--radius-lg); margin-bottom: var(--space-4);">Banner da coleção<br>em produção</div>
@@ -72,6 +77,7 @@
   "name": "Coleção",
   "settings": [
     { "type": "image_picker", "id": "banner_image", "label": "Imagem do banner (topo da página)" },
+    { "type": "image_picker", "id": "natal_banner_image", "label": "Banner só da página de natal (/collections/all/natal)" },
     { "type": "text", "id": "phrase", "label": "Frase do banner (opcional — se vazio, usa o nome da coleção)" }
   ]
 }
