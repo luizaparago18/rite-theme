@@ -286,7 +286,7 @@
         "type": "info-band",
         "settings": {
           "shape": "straight",
-          "background": "#ffeaa1",
+          "background": "#ffc600",
           "note": "",
           "coupon_gap": 4,
           "icon_size": 52,
