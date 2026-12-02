@@ -190,6 +190,11 @@
                             <span>{{ choice.title }}{% unless choice.available %} (esgotado){% endunless %}</span>
                           </label>
                         {%- endfor -%}
+                        <div class="pdp__swatch-names" aria-hidden="true">
+                          {%- for value in slot_color_option.values -%}
+                            <span class="pdp__swatch-name{% if slot_color_option.selected_value == value %} is-selected{% endif %}" data-swatch-name="{{ value | escape }}">{{ value }}</span>
+                          {%- endfor -%}
+                        </div>
                       </div>
 
                       {%- comment -%} Cor do produto escolhido (só aparece o painel do que estiver selecionado) {%- endcomment -%}
@@ -308,6 +313,9 @@
                       group.querySelectorAll('.pdp__swatch').forEach(function (swatch) {
                         swatch.classList.toggle('is-selected', swatch.contains(input) && input.checked);
                       });
+                group.querySelectorAll('[data-swatch-name]').forEach(function (n) {
+                  n.classList.toggle('is-selected', n.getAttribute('data-swatch-name') === input.value);
+                });
                       if (label) label.textContent = input.value;
                     });
                   });
