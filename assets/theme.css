@@ -1275,3 +1275,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .cart-item--gift .cart-item__tag { margin-left: 0; margin-right: 8px; }
 .cart-item--gift .cart-item__price-row { display: none; }
 .cart-item--gift .cart-item__gift-note { margin: 2px 0 0; font-size: 12px; }
+
+/* brinde: quantidade logo depois do nome, menor e sem negrito */
+.cart-item__gift-qty { margin-left: 6px; font-family: var(--font-body); font-size: 12px; font-weight: 400; color: var(--color-gray); }
