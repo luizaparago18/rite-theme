@@ -285,7 +285,7 @@
       "info-band": {
         "type": "info-band",
         "settings": {
-          "shape": "rounded",
+          "shape": "straight",
           "background": "#ffeaa1",
           "note": "",
           "coupon_gap": 4,
