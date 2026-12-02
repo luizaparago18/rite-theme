@@ -34,7 +34,8 @@
                 ref_price = preço de referência (o maior entre o preço original e o de comparação).
               {%- endcomment -%}
               {%- assign is_gift = false -%}
-              {%- if item.final_line_price == 0 or item.product.tags contains 'brinde' -%}
+              {%- assign gift_of = item.properties['_brinde_de'] -%}
+              {%- if item.final_line_price == 0 or item.product.tags contains 'brinde' or gift_of != blank -%}
                 {%- assign is_gift = true -%}
               {%- endif -%}
               {%- assign ref_price = item.original_price -%}
@@ -90,7 +91,7 @@
                   que o Shopify resolvia errado, gerando "Cart Error: Cannot find variant".
                   Um <a> isolado evita esse problema por completo.
                 {%- endcomment -%}
-                <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" class="cart-item__remove">remover</a>
+                {%- if gift_of == blank -%}<a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" class="cart-item__remove">remover</a>{%- endif -%}
               </div>
             {% endfor %}
           </div>
@@ -231,6 +232,39 @@
           });
       });
     });
+  })();
+</script>
+
+{%- comment -%}
+  Sincroniza o brinde com o kit: a quantidade do brinde acompanha a do kit, e se o kit sai do
+  carrinho o brinde sai junto. Roda ao abrir o carrinho (e de novo após cada troca de quantidade,
+  porque a página recarrega). Isolado, não mexe no theme.js.
+{%- endcomment -%}
+<script>
+  (function () {
+    fetch('/cart.js', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (cart) {
+        var updates = {};
+        var changed = false;
+        cart.items.forEach(function (item) {
+          var from = item.properties && item.properties['_brinde_de'];
+          if (!from) return;
+          var kitQty = 0;
+          cart.items.forEach(function (other) {
+            var isGift = other.properties && other.properties['_brinde_de'];
+            if (!isGift && String(other.product_id) === String(from)) kitQty += other.quantity;
+          });
+          if (item.quantity !== kitQty) { updates[item.key] = kitQty; changed = true; }
+        });
+        if (!changed) return;
+        return fetch('/cart/update.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ updates: updates })
+        }).then(function () { window.location.reload(); });
+      })
+      .catch(function () {});
   })();
 </script>
 
