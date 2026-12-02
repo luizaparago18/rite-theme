@@ -16,7 +16,9 @@
       "announcement-bar": {
         "type": "announcement-bar",
         "settings": {
-          "message": "FRETE GRÁTIS ACIMA DE R$149 · ATÉ 6X SEM JUROS NO CARTÃO · 15% off com o cupom \"natalrite\""
+          "message": "FRETE **GRÁTIS** ACIMA DE R$149 · ATÉ **6X SEM JUROS** NO CARTÃO · **15% off** com o cupom **[natalrite]**",
+          "highlight_color": "#ffc600",
+          "speed": 90
         }
       },
       "header": {
@@ -42,7 +44,6 @@
           },
           "slide_xNgaLU": {
             "type": "slide",
-            "disabled": true,
             "settings": {
               "image": "shopify://shop_images/banne_1_desktop.png",
               "mobile_image": "shopify://shop_images/banne_1_mobile_e153daa1-3606-4d6d-b12c-738a2c285bd4.png",
@@ -59,7 +60,6 @@
           },
           "slide_yUVLzi": {
             "type": "slide",
-            "disabled": true,
             "settings": {
               "image": "shopify://shop_images/banne_3_desktop.png",
               "mobile_image": "shopify://shop_images/banne_3_mobile.png",
