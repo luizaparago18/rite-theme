@@ -62,6 +62,7 @@
       {% if product.vendor != blank %}<p class="pdp__vendor">{{ product.vendor }}</p>{% endif %}
 
       {%- comment -%} 1. TÍTULO {%- endcomment -%}
+      <span class="pdp__soldout-tag" data-soldout-tag{% if product.selected_or_first_available_variant.available %} hidden{% endif %}>esgotado</span>
       <h1 class="pdp__title font-heading">{{ product.title | default: 'Nome do produto' }}</h1>
       {% if product.metafields.custom.subtitulo != blank %}<p style="color:var(--color-gray); margin-bottom:12px;">{{ product.metafields.custom.subtitulo }}</p>{% endif %}
 
@@ -272,6 +273,8 @@
             idInput.value = match.id;
 
             if (addBtn) addBtn.disabled = !match.available;
+            var soldTag = document.querySelector('[data-soldout-tag]');
+            if (soldTag) soldTag.hidden = !!match.available;
             if (addBtnText) addBtnText.textContent = match.available ? 'adicionar ao carrinho' : 'esgotado';
           }
 
