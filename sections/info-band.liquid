@@ -1,24 +1,44 @@
 {%- comment -%}
-  Faixa de benefícios (perene). Cada item tem um ícone, um texto e, se quiser, um cupom copiável.
-  Tudo se edita em Personalizar: cores, avisos, quantos itens (de 1 a 4), ícone e dizeres de cada um.
-  Dica: no campo de texto dá para usar negrito (selecionar a palavra e clicar no B).
+  Faixa de benefícios (perene). Até 4 itens, cada um com ícone, texto e (opcional) cupom copiável.
+  Tudo se edita em Personalizar > Faixa de benefícios: cores, aviso, ícones e dizeres.
+  Item com o texto vazio não aparece. Maiúsculas e minúsculas aparecem como você digitar. Dica: no campo de texto dá para usar negrito (B).
+  Funciona como seção fixa na página ({% section 'info-band' %}), sem precisar adicionar pelo editor.
 {%- endcomment -%}
 
+{%- assign item_count = 0 -%}
+{%- for i in (1..4) -%}
+  {%- assign t_key = 'item' | append: i | append: '_text' -%}
+  {%- if section.settings[t_key] != blank -%}{%- assign item_count = item_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+
 <style>
-  #rite-band-{{ section.id }} { --band-bg: {{ section.settings.background }}; --band-text: {{ section.settings.text_color }}; --band-accent: {{ section.settings.accent_color }}; --band-cols: {{ section.blocks.size | at_least: 1 | at_most: 4 }}; }
-  #rite-band-{{ section.id }} { background: var(--band-bg); padding: 22px 24px; }
+  #rite-band-{{ section.id }} { --band-bg: {{ section.settings.background }}; --band-text: {{ section.settings.text_color }}; --band-accent: {{ section.settings.accent_color }}; --band-cols: {{ item_count | at_least: 1 }}; }
+  #rite-band-{{ section.id }} { position: relative; background: var(--band-bg); padding: 30px 24px; }
+  #rite-band-{{ section.id }}.rite-band--wave { margin: 26px 0; }
+  #rite-band-{{ section.id }}.rite-band--wave::before,
+  #rite-band-{{ section.id }}.rite-band--wave::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 20px; background: var(--band-bg);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V10C100 0 200 20 300 10S500 0 600 10V20Z'/%3E%3C/svg%3E") repeat-x 0 0 / 600px 20px;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V10C100 0 200 20 300 10S500 0 600 10V20Z'/%3E%3C/svg%3E") repeat-x 0 0 / 600px 20px;
+  }
+  #rite-band-{{ section.id }}.rite-band--wave::before { top: -19px; }
+  #rite-band-{{ section.id }}.rite-band--wave::after { bottom: -19px; transform: scaleY(-1); }
+  #rite-band-{{ section.id }}.rite-band--rounded { width: min(1232px, calc(100% - 48px)); margin: 26px auto; border-radius: 40px; }
   #rite-band-{{ section.id }} .rite-band__inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--band-cols), 1fr); align-items: center; }
-  #rite-band-{{ section.id }} .rite-band__item { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 20px; text-align: left; }
+  #rite-band-{{ section.id }} .rite-band__item { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 6px 20px; text-align: left; }
   #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 1px solid color-mix(in srgb, var(--band-accent) 20%, transparent); }
-  #rite-band-{{ section.id }} .rite-band__icon { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; color: var(--band-accent); }
-  #rite-band-{{ section.id }} .rite-band__icon svg { width: 22px; height: 22px; }
-  #rite-band-{{ section.id }} .rite-band__text { font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 1.35; color: var(--band-text); margin: 0; text-transform: lowercase; }
+  #rite-band-{{ section.id }} .rite-band__icon { flex-shrink: 0; width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; color: var(--band-accent); }
+  #rite-band-{{ section.id }} .rite-band__icon svg { width: 32px; height: 32px; stroke-width: 1.5; }
+  #rite-band-{{ section.id }} .rite-band__text { font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 1.35; color: var(--band-text); margin: 0; }
   #rite-band-{{ section.id }} .rite-band__text strong, #rite-band-{{ section.id }} .rite-band__text b { font-weight: 700; }
-  #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .04em; padding: 1px 9px; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: background .15s ease, color .15s ease; }
+  #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .03em; line-height: 1.2; padding: 0 5px; margin: 0 4px 0 2px; border-radius: 6px; cursor: pointer; transition: background .15s ease, color .15s ease; }
   #rite-band-{{ section.id }} .rite-band__code:hover { background: var(--band-accent); color: var(--band-bg); }
   #rite-band-{{ section.id }} .rite-band__note { max-width: 1280px; margin: 12px auto 0; text-align: center; font-family: 'Poppins', sans-serif; font-size: 11px; color: #706C66; }
   @media (max-width: 900px) {
-    #rite-band-{{ section.id }} { padding: 18px 20px; }
+    #rite-band-{{ section.id }} { padding: 26px 20px; }
+    #rite-band-{{ section.id }}.rite-band--rounded { width: calc(100% - 32px); border-radius: 28px; }
+    #rite-band-{{ section.id }} .rite-band__icon { width: 54px; height: 54px; }
+    #rite-band-{{ section.id }} .rite-band__icon svg { width: 28px; height: 28px; }
     #rite-band-{{ section.id }} .rite-band__inner { grid-template-columns: 1fr; gap: 4px; }
     #rite-band-{{ section.id }} .rite-band__item { justify-content: flex-start; padding: 10px 0; }
     #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--band-accent) 18%, transparent); }
@@ -26,14 +46,23 @@
   }
 </style>
 
-<div id="rite-band-{{ section.id }}" class="rite-band">
+<div id="rite-band-{{ section.id }}" class="rite-band rite-band--{{ section.settings.shape }}">
   <div class="rite-band__inner">
-    {%- for block in section.blocks -%}
-      <div class="rite-band__item" {{ block.shopify_attributes }}>
-        {%- if block.settings.icon != 'none' -%}
+    {%- for i in (1..4) -%}
+      {%- assign t_key = 'item' | append: i | append: '_text' -%}
+      {%- assign i_key = 'item' | append: i | append: '_icon' -%}
+      {%- assign c_key = 'item' | append: i | append: '_coupon' -%}
+      {%- assign a_key = 'item' | append: i | append: '_after' -%}
+      {%- assign item_text = section.settings[t_key] -%}
+      {%- assign item_icon = section.settings[i_key] -%}
+      {%- assign item_coupon = section.settings[c_key] -%}
+      {%- assign item_after = section.settings[a_key] -%}
+      {%- if item_text == blank -%}{%- continue -%}{%- endif -%}
+      <div class="rite-band__item">
+        {%- if item_icon != 'none' -%}
           <span class="rite-band__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              {%- case block.settings.icon -%}
+              {%- case item_icon -%}
                 {%- when 'truck' -%}<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>
                 {%- when 'card' -%}<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/>
                 {%- when 'coupon' -%}<path d="M4 9a2 2 0 0 0 0 6v2.5A1.5 1.5 0 0 0 5.5 19h13a1.5 1.5 0 0 0 1.5-1.5V15a2 2 0 0 0 0-6V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5z"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="14.5" r=".6" fill="currentColor"/>
@@ -52,8 +81,8 @@
           </span>
         {%- endif -%}
         <p class="rite-band__text">
-          {{- block.settings.text -}}
-          {%- if block.settings.coupon != blank %} <button type="button" class="rite-band__code" data-rite-copy="{{ block.settings.coupon | escape }}" aria-label="Copiar cupom {{ block.settings.coupon | escape }}">{{ block.settings.coupon | escape }}</button>{{ block.settings.after_coupon }}{%- endif -%}
+          {{- item_text -}}
+          {%- if item_coupon != blank %} <button type="button" class="rite-band__code" data-rite-copy="{{ item_coupon | escape }}" aria-label="Copiar cupom {{ item_coupon | escape }}">{{ item_coupon | escape }}</button>{{ item_after | escape }}{%- endif -%}
         </p>
       </div>
     {%- endfor -%}
@@ -82,54 +111,387 @@
 {% schema %}
 {
   "name": "Faixa de benefícios",
-  "max_blocks": 4,
   "settings": [
-    { "type": "color", "id": "background", "label": "Cor de fundo", "default": "#fff3b0" },
-    { "type": "color", "id": "text_color", "label": "Cor do texto", "default": "#2d2a26" },
-    { "type": "color", "id": "accent_color", "label": "Cor dos ícones e do cupom", "default": "#581221" },
-    { "type": "text", "id": "note", "label": "Aviso embaixo (opcional)", "default": "*além dos descontos automáticos já aplicados no site." }
-  ],
-  "blocks": [
     {
-      "type": "item",
-      "name": "Item",
-      "settings": [
+      "type": "select",
+      "id": "shape",
+      "label": "Formato da faixa",
+      "default": "wave",
+      "options": [
+        { "value": "wave", "label": "Onda (bordas onduladas)" },
+        { "value": "rounded", "label": "Arredondada (cantos bem redondos)" },
+        { "value": "straight", "label": "Reta" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Cor de fundo",
+      "default": "#fff3b0"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Cor do texto",
+      "default": "#2d2a26"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Cor dos ícones e do cupom",
+      "default": "#581221"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Aviso embaixo (opcional)",
+      "default": "*além dos descontos automáticos já aplicados no site."
+    },
+    {
+      "type": "header",
+      "content": "Item 1"
+    },
+    {
+      "type": "select",
+      "id": "item1_icon",
+      "label": "Ícone",
+      "default": "truck",
+      "options": [
         {
-          "type": "select",
-          "id": "icon",
-          "label": "Ícone",
-          "default": "truck",
-          "options": [
-            { "value": "truck", "label": "Caminhão (frete)" },
-            { "value": "card", "label": "Cartão (parcelamento)" },
-            { "value": "coupon", "label": "Cupom" },
-            { "value": "gift", "label": "Presente" },
-            { "value": "heart", "label": "Coração" },
-            { "value": "star", "label": "Estrela" },
-            { "value": "sparkle", "label": "Brilho" },
-            { "value": "shield", "label": "Escudo (compra segura)" },
-            { "value": "return", "label": "Troca / devolução" },
-            { "value": "box", "label": "Caixa (embalagem)" },
-            { "value": "leaf", "label": "Folha" },
-            { "value": "lock", "label": "Cadeado" },
-            { "value": "clock", "label": "Relógio" },
-            { "value": "none", "label": "Sem ícone" }
-          ]
+          "value": "truck",
+          "label": "Caminhão (frete)"
         },
-        { "type": "inline_richtext", "id": "text", "label": "Texto", "default": "<strong>frete grátis</strong> acima de R$ 149" },
-        { "type": "text", "id": "coupon", "label": "Cupom (opcional)", "info": "Aparece como botão que copia o código ao clicar." },
-        { "type": "text", "id": "after_coupon", "label": "Texto logo depois do cupom (opcional)", "info": "Ex.: * para ligar ao aviso de baixo." }
+        {
+          "value": "card",
+          "label": "Cartão (parcelamento)"
+        },
+        {
+          "value": "coupon",
+          "label": "Cupom"
+        },
+        {
+          "value": "gift",
+          "label": "Presente"
+        },
+        {
+          "value": "heart",
+          "label": "Coração"
+        },
+        {
+          "value": "star",
+          "label": "Estrela"
+        },
+        {
+          "value": "sparkle",
+          "label": "Brilho"
+        },
+        {
+          "value": "shield",
+          "label": "Escudo (compra segura)"
+        },
+        {
+          "value": "return",
+          "label": "Troca / devolução"
+        },
+        {
+          "value": "box",
+          "label": "Caixa (embalagem)"
+        },
+        {
+          "value": "leaf",
+          "label": "Folha"
+        },
+        {
+          "value": "lock",
+          "label": "Cadeado"
+        },
+        {
+          "value": "clock",
+          "label": "Relógio"
+        },
+        {
+          "value": "none",
+          "label": "Sem ícone"
+        }
       ]
-    }
-  ],
-  "presets": [
+    },
     {
-      "name": "Faixa de benefícios",
-      "blocks": [
-        { "type": "item", "settings": { "icon": "truck", "text": "<strong>frete grátis</strong> acima de R$ 149" } },
-        { "type": "item", "settings": { "icon": "card", "text": "parcelamento em até <strong>6x sem juros</strong> no cartão" } },
-        { "type": "item", "settings": { "icon": "coupon", "text": "<strong>15% off</strong> com o cupom", "coupon": "NATALRITE", "after_coupon": "*" } }
+      "type": "inline_richtext",
+      "id": "item1_text",
+      "label": "Texto",
+      "default": "<strong>frete grátis</strong> acima de R$ 149"
+    },
+    {
+      "type": "text",
+      "id": "item1_coupon",
+      "label": "Cupom (opcional)",
+      "info": "Aparece como botão que copia o código ao clicar."
+    },
+    {
+      "type": "text",
+      "id": "item1_after",
+      "label": "Texto logo depois do cupom (opcional)",
+      "info": "Ex.: * para ligar ao aviso de baixo."
+    },
+    {
+      "type": "header",
+      "content": "Item 2"
+    },
+    {
+      "type": "select",
+      "id": "item2_icon",
+      "label": "Ícone",
+      "default": "card",
+      "options": [
+        {
+          "value": "truck",
+          "label": "Caminhão (frete)"
+        },
+        {
+          "value": "card",
+          "label": "Cartão (parcelamento)"
+        },
+        {
+          "value": "coupon",
+          "label": "Cupom"
+        },
+        {
+          "value": "gift",
+          "label": "Presente"
+        },
+        {
+          "value": "heart",
+          "label": "Coração"
+        },
+        {
+          "value": "star",
+          "label": "Estrela"
+        },
+        {
+          "value": "sparkle",
+          "label": "Brilho"
+        },
+        {
+          "value": "shield",
+          "label": "Escudo (compra segura)"
+        },
+        {
+          "value": "return",
+          "label": "Troca / devolução"
+        },
+        {
+          "value": "box",
+          "label": "Caixa (embalagem)"
+        },
+        {
+          "value": "leaf",
+          "label": "Folha"
+        },
+        {
+          "value": "lock",
+          "label": "Cadeado"
+        },
+        {
+          "value": "clock",
+          "label": "Relógio"
+        },
+        {
+          "value": "none",
+          "label": "Sem ícone"
+        }
       ]
+    },
+    {
+      "type": "inline_richtext",
+      "id": "item2_text",
+      "label": "Texto",
+      "default": "parcelamento em até <strong>6x sem juros</strong> no cartão"
+    },
+    {
+      "type": "text",
+      "id": "item2_coupon",
+      "label": "Cupom (opcional)",
+      "info": "Aparece como botão que copia o código ao clicar."
+    },
+    {
+      "type": "text",
+      "id": "item2_after",
+      "label": "Texto logo depois do cupom (opcional)",
+      "info": "Ex.: * para ligar ao aviso de baixo."
+    },
+    {
+      "type": "header",
+      "content": "Item 3"
+    },
+    {
+      "type": "select",
+      "id": "item3_icon",
+      "label": "Ícone",
+      "default": "coupon",
+      "options": [
+        {
+          "value": "truck",
+          "label": "Caminhão (frete)"
+        },
+        {
+          "value": "card",
+          "label": "Cartão (parcelamento)"
+        },
+        {
+          "value": "coupon",
+          "label": "Cupom"
+        },
+        {
+          "value": "gift",
+          "label": "Presente"
+        },
+        {
+          "value": "heart",
+          "label": "Coração"
+        },
+        {
+          "value": "star",
+          "label": "Estrela"
+        },
+        {
+          "value": "sparkle",
+          "label": "Brilho"
+        },
+        {
+          "value": "shield",
+          "label": "Escudo (compra segura)"
+        },
+        {
+          "value": "return",
+          "label": "Troca / devolução"
+        },
+        {
+          "value": "box",
+          "label": "Caixa (embalagem)"
+        },
+        {
+          "value": "leaf",
+          "label": "Folha"
+        },
+        {
+          "value": "lock",
+          "label": "Cadeado"
+        },
+        {
+          "value": "clock",
+          "label": "Relógio"
+        },
+        {
+          "value": "none",
+          "label": "Sem ícone"
+        }
+      ]
+    },
+    {
+      "type": "inline_richtext",
+      "id": "item3_text",
+      "label": "Texto",
+      "default": "<strong>15% off</strong> com o cupom"
+    },
+    {
+      "type": "text",
+      "id": "item3_coupon",
+      "label": "Cupom (opcional)",
+      "info": "Aparece como botão que copia o código ao clicar.",
+      "default": "NATALRITE"
+    },
+    {
+      "type": "text",
+      "id": "item3_after",
+      "label": "Texto logo depois do cupom (opcional)",
+      "info": "Ex.: * para ligar ao aviso de baixo.",
+      "default": "*"
+    },
+    {
+      "type": "header",
+      "content": "Item 4 (deixe o texto vazio para esconder)"
+    },
+    {
+      "type": "select",
+      "id": "item4_icon",
+      "label": "Ícone",
+      "default": "none",
+      "options": [
+        {
+          "value": "truck",
+          "label": "Caminhão (frete)"
+        },
+        {
+          "value": "card",
+          "label": "Cartão (parcelamento)"
+        },
+        {
+          "value": "coupon",
+          "label": "Cupom"
+        },
+        {
+          "value": "gift",
+          "label": "Presente"
+        },
+        {
+          "value": "heart",
+          "label": "Coração"
+        },
+        {
+          "value": "star",
+          "label": "Estrela"
+        },
+        {
+          "value": "sparkle",
+          "label": "Brilho"
+        },
+        {
+          "value": "shield",
+          "label": "Escudo (compra segura)"
+        },
+        {
+          "value": "return",
+          "label": "Troca / devolução"
+        },
+        {
+          "value": "box",
+          "label": "Caixa (embalagem)"
+        },
+        {
+          "value": "leaf",
+          "label": "Folha"
+        },
+        {
+          "value": "lock",
+          "label": "Cadeado"
+        },
+        {
+          "value": "clock",
+          "label": "Relógio"
+        },
+        {
+          "value": "none",
+          "label": "Sem ícone"
+        }
+      ]
+    },
+    {
+      "type": "inline_richtext",
+      "id": "item4_text",
+      "label": "Texto",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "item4_coupon",
+      "label": "Cupom (opcional)",
+      "info": "Aparece como botão que copia o código ao clicar."
+    },
+    {
+      "type": "text",
+      "id": "item4_after",
+      "label": "Texto logo depois do cupom (opcional)",
+      "info": "Ex.: * para ligar ao aviso de baixo."
     }
   ]
 }
