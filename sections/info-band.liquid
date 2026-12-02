@@ -1,0 +1,136 @@
+{%- comment -%}
+  Faixa de benefícios (perene). Cada item tem um ícone, um texto e, se quiser, um cupom copiável.
+  Tudo se edita em Personalizar: cores, avisos, quantos itens (de 1 a 4), ícone e dizeres de cada um.
+  Dica: no campo de texto dá para usar negrito (selecionar a palavra e clicar no B).
+{%- endcomment -%}
+
+<style>
+  #rite-band-{{ section.id }} { --band-bg: {{ section.settings.background }}; --band-text: {{ section.settings.text_color }}; --band-accent: {{ section.settings.accent_color }}; --band-cols: {{ section.blocks.size | at_least: 1 | at_most: 4 }}; }
+  #rite-band-{{ section.id }} { background: var(--band-bg); padding: 22px 24px; }
+  #rite-band-{{ section.id }} .rite-band__inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--band-cols), 1fr); align-items: center; }
+  #rite-band-{{ section.id }} .rite-band__item { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 20px; text-align: left; }
+  #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 1px solid color-mix(in srgb, var(--band-accent) 20%, transparent); }
+  #rite-band-{{ section.id }} .rite-band__icon { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; color: var(--band-accent); }
+  #rite-band-{{ section.id }} .rite-band__icon svg { width: 22px; height: 22px; }
+  #rite-band-{{ section.id }} .rite-band__text { font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 1.35; color: var(--band-text); margin: 0; text-transform: lowercase; }
+  #rite-band-{{ section.id }} .rite-band__text strong, #rite-band-{{ section.id }} .rite-band__text b { font-weight: 700; }
+  #rite-band-{{ section.id }} .rite-band__code { display: inline-block; border: 1.5px dashed var(--band-accent); color: var(--band-accent); background: transparent; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .04em; padding: 1px 9px; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: background .15s ease, color .15s ease; }
+  #rite-band-{{ section.id }} .rite-band__code:hover { background: var(--band-accent); color: var(--band-bg); }
+  #rite-band-{{ section.id }} .rite-band__note { max-width: 1280px; margin: 12px auto 0; text-align: center; font-family: 'Poppins', sans-serif; font-size: 11px; color: #706C66; }
+  @media (max-width: 900px) {
+    #rite-band-{{ section.id }} { padding: 18px 20px; }
+    #rite-band-{{ section.id }} .rite-band__inner { grid-template-columns: 1fr; gap: 4px; }
+    #rite-band-{{ section.id }} .rite-band__item { justify-content: flex-start; padding: 10px 0; }
+    #rite-band-{{ section.id }} .rite-band__item + .rite-band__item { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--band-accent) 18%, transparent); }
+    #rite-band-{{ section.id }} .rite-band__note { text-align: left; }
+  }
+</style>
+
+<div id="rite-band-{{ section.id }}" class="rite-band">
+  <div class="rite-band__inner">
+    {%- for block in section.blocks -%}
+      <div class="rite-band__item" {{ block.shopify_attributes }}>
+        {%- if block.settings.icon != 'none' -%}
+          <span class="rite-band__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              {%- case block.settings.icon -%}
+                {%- when 'truck' -%}<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>
+                {%- when 'card' -%}<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/>
+                {%- when 'coupon' -%}<path d="M4 9a2 2 0 0 0 0 6v2.5A1.5 1.5 0 0 0 5.5 19h13a1.5 1.5 0 0 0 1.5-1.5V15a2 2 0 0 0 0-6V6.5A1.5 1.5 0 0 0 18.5 5h-13A1.5 1.5 0 0 0 4 6.5z"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="14.5" r=".6" fill="currentColor"/>
+                {%- when 'gift' -%}<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3 9h18v3H3z"/><path d="M12 9v11"/><path d="M12 9c-1.5-3.5-5-4-5-1.8C7 8.6 9.5 9 12 9zM12 9c1.5-3.5 5-4 5-1.8C17 8.6 14.5 9 12 9z"/>
+                {%- when 'heart' -%}<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>
+                {%- when 'star' -%}<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>
+                {%- when 'sparkle' -%}<path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><path d="M12 8c.6 2.4 1.6 3.4 4 4-2.4.6-3.4 1.6-4 4-.6-2.4-1.6-3.4-4-4 2.4-.6 3.4-1.6 4-4z"/>
+                {%- when 'shield' -%}<path d="M12 3.5l7 2.8v5.4c0 4.3-3 7.4-7 8.8-4-1.4-7-4.5-7-8.8V6.3z"/><path d="M9 12l2.2 2.2L15.5 10"/>
+                {%- when 'return' -%}<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/>
+                {%- when 'box' -%}<path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5L12 11.5l8.5-4M12 11.5v9"/>
+                {%- when 'leaf' -%}<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c2-4 5-7 9-9"/>
+                {%- when 'lock' -%}<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+                {%- when 'clock' -%}<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+              {%- endcase -%}
+            </svg>
+          </span>
+        {%- endif -%}
+        <p class="rite-band__text">
+          {{- block.settings.text -}}
+          {%- if block.settings.coupon != blank %} <button type="button" class="rite-band__code" data-rite-copy="{{ block.settings.coupon | escape }}" aria-label="Copiar cupom {{ block.settings.coupon | escape }}">{{ block.settings.coupon | escape }}</button>{{ block.settings.after_coupon }}{%- endif -%}
+        </p>
+      </div>
+    {%- endfor -%}
+  </div>
+  {%- if section.settings.note != blank -%}
+    <p class="rite-band__note">{{ section.settings.note | escape }}</p>
+  {%- endif -%}
+</div>
+
+<script>
+  (function () {
+    document.querySelectorAll('#rite-band-{{ section.id }} [data-rite-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.getAttribute('data-rite-copy');
+        var original = btn.textContent;
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(code).then(function () {
+          btn.textContent = 'copiado!';
+          setTimeout(function () { btn.textContent = original; }, 1800);
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Faixa de benefícios",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "color", "id": "background", "label": "Cor de fundo", "default": "#fff3b0" },
+    { "type": "color", "id": "text_color", "label": "Cor do texto", "default": "#2d2a26" },
+    { "type": "color", "id": "accent_color", "label": "Cor dos ícones e do cupom", "default": "#581221" },
+    { "type": "text", "id": "note", "label": "Aviso embaixo (opcional)", "default": "*além dos descontos automáticos já aplicados no site." }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ícone",
+          "default": "truck",
+          "options": [
+            { "value": "truck", "label": "Caminhão (frete)" },
+            { "value": "card", "label": "Cartão (parcelamento)" },
+            { "value": "coupon", "label": "Cupom" },
+            { "value": "gift", "label": "Presente" },
+            { "value": "heart", "label": "Coração" },
+            { "value": "star", "label": "Estrela" },
+            { "value": "sparkle", "label": "Brilho" },
+            { "value": "shield", "label": "Escudo (compra segura)" },
+            { "value": "return", "label": "Troca / devolução" },
+            { "value": "box", "label": "Caixa (embalagem)" },
+            { "value": "leaf", "label": "Folha" },
+            { "value": "lock", "label": "Cadeado" },
+            { "value": "clock", "label": "Relógio" },
+            { "value": "none", "label": "Sem ícone" }
+          ]
+        },
+        { "type": "inline_richtext", "id": "text", "label": "Texto", "default": "<strong>frete grátis</strong> acima de R$ 149" },
+        { "type": "text", "id": "coupon", "label": "Cupom (opcional)", "info": "Aparece como botão que copia o código ao clicar." },
+        { "type": "text", "id": "after_coupon", "label": "Texto logo depois do cupom (opcional)", "info": "Ex.: * para ligar ao aviso de baixo." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Faixa de benefícios",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "truck", "text": "<strong>frete grátis</strong> acima de R$ 149" } },
+        { "type": "item", "settings": { "icon": "card", "text": "parcelamento em até <strong>6x sem juros</strong> no cartão" } },
+        { "type": "item", "settings": { "icon": "coupon", "text": "<strong>15% off</strong> com o cupom", "coupon": "NATALRITE", "after_coupon": "*" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
