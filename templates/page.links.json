@@ -48,7 +48,7 @@
           "type": "link",
           "settings": {
             "label": "altíssima proteção com toque seco",
-            "sub": "não craquela, não derrete: conheça nossos sticks fps ✨",
+            "sub": "não craquela, não derrete: sticks fps ✨",
             "url": "shopify://products/bastao-multifuncional-rite-fps-30",
             "icon": "stick",
             "style": "solid",
@@ -64,7 +64,7 @@
           "type": "link",
           "settings": {
             "label": "proteção térmica e zero frizz",
-            "sub": "cabelos brilhosos e protegidos: conheça nossos óleos ✨",
+            "sub": "cabelos brilhosos e protegidos com nossos óleos",
             "url": "shopify://collections/cabelo",
             "icon": "drop",
             "style": "solid",
@@ -211,7 +211,8 @@
         "products_limit": 3,
         "footer_text": "rite cosmetics · proteção e beleza que acompanham o seu ritmo",
         "utm": "utm_source=instagram&utm_medium=bio",
-        "desktop_layout": "split"
+        "desktop_layout": "split",
+        "extra_css": ""
       }
     }
   },
