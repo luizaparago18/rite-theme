@@ -17,6 +17,7 @@
           "type": "featured",
           "settings": {
             "image": "shopify://shop_images/live1212.webp",
+            "image_mobile": "shopify://shop_images/livemobile.webp",
             "badge": "siga a rite no tiktok",
             "badge_color": "natal",
             "title": "Live 12.12",
