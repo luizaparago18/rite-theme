@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "layout": "links",
   "sections": {
@@ -7,41 +16,178 @@
         "feat": {
           "type": "featured",
           "settings": {
-            "badge": "novo",
-            "title": "Beauty Gummies",
-            "text": "Cuidado de dentro para fora, em uma gummy por dia.",
-            "button_label": "conhecer",
-            "url": "/collections/all",
-            "bg": "ink"
+            "badge": "LIVE INÉDITA",
+            "title": "Live 12.12",
+            "text": "Siga a @ritecosmetics no TikTok para não perder a live 12.12 com descontos inéditos!",
+            "button_label": "seguir a rite",
+            "url": "https://www.tiktok.com/@ritecosmetics",
+            "bg": "ink",
+            "new_tab": false,
+            "start": "",
+            "end": ""
           }
         },
         "l1": {
           "type": "link",
-          "settings": { "label": "comprar no site", "sub": "tudo da Rite num só lugar", "url": "/collections/all", "icon": "bag", "style": "highlight", "pulse": true }
+          "settings": {
+            "label": "conheça nossos kits de natal 🎄🎁",
+            "sub": "escolha seus favoritos para presentear",
+            "url": "shopify://collections/kits-de-natal",
+            "icon": "gift",
+            "style": "solid",
+            "badge": "cupom: natalrite",
+            "pulse": true,
+            "new_tab": false,
+            "start": "",
+            "end": ""
+          }
         },
         "l2": {
           "type": "link",
-          "settings": { "label": "sticks de proteção", "sub": "FPS 80 e multifuncional", "url": "/collections/all", "icon": "stick", "style": "solid" }
+          "settings": {
+            "label": "altíssima proteção com toque seco",
+            "sub": "não craquela, não derrete: conheça nossos sticks fps ✨",
+            "url": "shopify://products/bastao-multifuncional-rite-fps-30",
+            "icon": "stick",
+            "style": "solid",
+            "badge": "",
+            "pulse": false,
+            "new_tab": false,
+            "start": "",
+            "end": ""
+          }
         },
         "l3": {
           "type": "link",
-          "settings": { "label": "óleos capilares", "sub": "Vitality e Luminous Energy", "url": "/collections/all", "icon": "drop", "style": "solid" }
+          "settings": {
+            "label": "proteção térmica e alinhamento dos fios",
+            "sub": "cabelos brilhosos e protegidos: conheça nossos óleos ✨",
+            "url": "shopify://collections/cabelo",
+            "icon": "drop",
+            "style": "solid",
+            "badge": "",
+            "pulse": false,
+            "new_tab": false,
+            "start": "",
+            "end": ""
+          }
         },
         "l4": {
           "type": "link",
-          "settings": { "label": "seja criadora Rite", "sub": "UGC playbook e como participar", "url": "/pages/ugc", "icon": "creator", "style": "outline" }
+          "settings": {
+            "label": "seja uma UGC creator da rite",
+            "sub": "quer testar nossos produtos? inscreva-se aqui!",
+            "url": "https://forms.gle/CPwQSmkDzgvxButb8",
+            "icon": "gummy",
+            "style": "outline",
+            "badge": "",
+            "pulse": false,
+            "new_tab": false,
+            "start": "",
+            "end": ""
+          }
         },
         "l5": {
           "type": "link",
-          "settings": { "label": "fale com a gente", "sub": "WhatsApp", "url": "https://wa.me/", "icon": "whatsapp", "style": "outline", "new_tab": true }
+          "settings": {
+            "label": "precisa de ajuda?",
+            "sub": "fale com a gente pelo whatsapp",
+            "url": "https://wa.me/21976204366",
+            "icon": "whatsapp",
+            "style": "outline",
+            "badge": "",
+            "pulse": false,
+            "new_tab": true,
+            "start": "",
+            "end": ""
+          }
         },
-        "s1": { "type": "social", "settings": { "icon": "instagram", "url": "https://www.instagram.com/", "label": "Instagram" } },
-        "s2": { "type": "social", "settings": { "icon": "tiktok", "url": "https://www.tiktok.com/", "label": "TikTok" } },
-        "s3": { "type": "social", "settings": { "icon": "mail", "url": "mailto:marketing@ritecosmetics.com", "label": "E-mail" } }
+        "link_LfDXGd": {
+          "type": "link",
+          "settings": {
+            "label": "tem uma proposta pra rite?",
+            "sub": "fale com o nosso time de marketing",
+            "url": "mailto:marketing@ritecosmetics.com",
+            "icon": "mail",
+            "style": "outline",
+            "badge": "",
+            "pulse": false,
+            "new_tab": true,
+            "start": "",
+            "end": ""
+          }
+        },
+        "s1": {
+          "type": "social",
+          "settings": {
+            "icon": "instagram",
+            "url": "https://www.instagram.com/ritecosmetics",
+            "label": "Instagram"
+          }
+        },
+        "s2": {
+          "type": "social",
+          "settings": {
+            "icon": "tiktok",
+            "url": "https://www.tiktok.com/@ritecosmetics",
+            "label": "TikTok"
+          }
+        },
+        "s3": {
+          "type": "social",
+          "settings": {
+            "icon": "mail",
+            "url": "mailto:sac@ritecosmetics.com",
+            "label": "E-mail"
+          }
+        }
       },
-      "block_order": ["feat", "l1", "l2", "l3", "l4", "l5", "s1", "s2", "s3"],
-      "settings": {}
+      "block_order": [
+        "feat",
+        "l1",
+        "l2",
+        "l3",
+        "l4",
+        "l5",
+        "link_LfDXGd",
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "settings": {
+        "theme": "sun",
+        "c_bg": "#ffc600",
+        "c_ink": "#2d2a26",
+        "c_btn": "#fbfaf8",
+        "c_btn_text": "#2d2a26",
+        "c_decor": "#ffeaa1",
+        "c_accent": "#ffc600",
+        "btn_shape": "pill",
+        "btn_shadow": "offset",
+        "btn_size": "cozy",
+        "show_decor": true,
+        "bg_overlay": 70,
+        "kicker": "cosmetics",
+        "headline": "rite",
+        "headline_scale": 100,
+        "subtitle": "acompanha o seu ritmo.",
+        "hero_style": "polaroid",
+        "hero_tilt": -5,
+        "hero_caption": "rite ✦ ritmo",
+        "sticker": "novo!",
+        "show_marquee": false,
+        "marquee_text": "frete grátis acima de R$ 199",
+        "show_products": false,
+        "collection": "",
+        "products_heading": "mais amadas",
+        "products_limit": 6,
+        "footer_text": "rite cosmetics · acompanha o seu ritmo",
+        "utm": "utm_source=instagram&utm_medium=bio",
+        "desktop_layout": "split"
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
