@@ -130,7 +130,20 @@
   @keyframes rl-wob { 0%,100%{ transform:rotate(14deg) scale(1);} 50%{ transform:rotate(8deg) scale(1.06);} }
 
   /* doodles */
-  #rl-{{ section.id }} .rl-dd { position:absolute; z-index:0; pointer-events:none; fill:var(--decor); stroke:none; }
+  #rl-{{ section.id }} .rl-dd { display:none; position:absolute; z-index:0; pointer-events:none; fill:var(--decor); stroke:none; }
+  #rl-{{ section.id }} .rl-bd { position:absolute; z-index:0; pointer-events:none; fill:var(--decor); stroke:none; animation:rl-fl 10s ease-in-out infinite; }
+  #rl-{{ section.id }} .rl-bd--2 { fill:var(--decor2); }
+  #rl-{{ section.id }} .rl-bd--ink { fill:var(--ink); }
+  #rl-{{ section.id }} .rl-bdd { display:none; }
+  #rl-{{ section.id }} .rl-bd1 { width:64px; left:-22px; top:70px; }
+  #rl-{{ section.id }} .rl-bd2 { width:34px; right:10px; top:150px; animation-delay:-2s; }
+  #rl-{{ section.id }} .rl-bd3 { width:46px; left:-14px; top:470px; animation-delay:-4s; }
+  #rl-{{ section.id }} .rl-bd4 { width:44px; right:-12px; top:30%; animation-delay:-6s; }
+  #rl-{{ section.id }} .rl-bd5 { width:58px; left:-24px; top:52%; animation-delay:-1s; }
+  #rl-{{ section.id }} .rl-bd6 { width:36px; right:-6px; top:68%; animation-delay:-3s; }
+  #rl-{{ section.id }} .rl-bd7 { width:50px; left:-12px; top:86%; animation-delay:-5s; }
+  #rl-{{ section.id }} .rl-bd8 { width:60px; right:-20px; bottom:3%; animation-delay:-7s; }
+  #rl-{{ section.id }}.rl--dots::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background-image:radial-gradient(circle, color-mix(in srgb, var(--decor) 80%, transparent) 2.4px, transparent 2.9px); background-size:22px 22px; background-position:11px 11px; }
   #rl-{{ section.id }} .rl-dd--ink { fill:var(--ink); }
   #rl-{{ section.id }} .rl-dd--2 { fill:var(--decor2); }
   #rl-{{ section.id }} .rl-dd1 { width:70px; left:-18px; top:0; animation:rl-fl 9s ease-in-out infinite; }
@@ -245,6 +258,14 @@
 
   /* desktop: 2 colunas (hero fixo à esquerda, links à direita) */
   @media (min-width:960px) {
+    #rl-{{ section.id }} .rl-dd { display:block; }
+    #rl-{{ section.id }} .rl-bd { display:none; }
+    #rl-{{ section.id }} .rl-bdd { display:block; }
+    #rl-{{ section.id }} .rl-bdd1 { width:120px; right:2.5%; top:6%; }
+    #rl-{{ section.id }} .rl-bdd2 { width:70px; right:1.2%; top:46%; animation-delay:-3s; }
+    #rl-{{ section.id }} .rl-bdd3 { width:54px; right:3%; top:78%; animation-delay:-6s; }
+    #rl-{{ section.id }} .rl-bdd4 { width:90px; left:1.5%; top:62%; animation-delay:-2s; }
+    #rl-{{ section.id }}.rl--dots::before { background-size:28px 28px; background-position:14px 14px; }
     #rl-{{ section.id }}.rl--split .rl-wrap { max-width:1240px; padding:0 56px; display:grid; grid-template-columns:1fr minmax(420px, 520px); gap:72px; align-items:start; min-height:100vh; min-height:100svh; }
     #rl-{{ section.id }}.rl--split .rl-hero { position:sticky; top:0; height:100vh; height:100svh; justify-content:center; padding:48px 0; }
     #rl-{{ section.id }}.rl--split .rl-title { font-size:calc(clamp(150px, 15vw, 250px) * var(--hs)); }
@@ -317,7 +338,7 @@
 {%- endif -%}
 </style>
 
-<section id="rl-{{ section.id }}" class="rl rl--{{ th }} rl--{{ section.settings.desktop_layout }} rl--{{ section.settings.btn_shape }} rl--sh-{{ section.settings.btn_shadow }} rl--{{ section.settings.btn_size }}">
+<section id="rl-{{ section.id }}" class="rl rl--{{ th }}{% if section.settings.show_dots %} rl--dots{% endif %} rl--{{ section.settings.desktop_layout }} rl--{{ section.settings.btn_shape }} rl--sh-{{ section.settings.btn_shadow }} rl--{{ section.settings.btn_size }}">
 
   {%- if section.settings.show_marquee and section.settings.marquee_text != blank -%}
     <div class="rl-mq" aria-hidden="true">
@@ -334,6 +355,29 @@
   {%- if section.settings.bg_image != blank -%}
     <div class="rl-bgimg" aria-hidden="true">
       <img src="{{ section.settings.bg_image | image_url: width: 1600 }}" alt="" loading="eager">
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.show_decor -%}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+      <symbol id="rl-s-fl-{{ section.id }}" viewBox="0 0 100 100"><g transform="translate(50 50)">{%- for a in (0..5) -%}<ellipse cx="0" cy="-27" rx="13" ry="22" transform="rotate({{ a | times: 60 }})"/>{%- endfor -%}<circle r="9" style="fill:var(--decor2)"/></g></symbol>
+      <symbol id="rl-s-sp-{{ section.id }}" viewBox="0 0 100 100"><path d="M50 4c4 26 20 42 46 46-26 4-42 20-46 46-4-26-20-42-46-46C30 46 46 30 50 4Z"/></symbol>
+      <symbol id="rl-s-ht-{{ section.id }}" viewBox="0 0 100 100"><path d="M50 92S8 66 8 36a22 22 0 0 1 42-9 22 22 0 0 1 42 9c0 30-42 56-42 56Z"/></symbol>
+      <symbol id="rl-s-sn-{{ section.id }}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="12"/>{%- for a in (0..7) -%}<rect x="47" y="6" width="6" height="24" rx="3" transform="rotate({{ a | times: 45 }} 50 50)"/>{%- endfor -%}</symbol>
+    </defs></svg>
+    <div class="rl-bgd" aria-hidden="true">
+      <svg class="rl-bd rl-bd1" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
+      <svg class="rl-bd rl-bd2 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
+      <svg class="rl-bd rl-bd3 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-ht-{{ section.id }}"/></svg>
+      <svg class="rl-bd rl-bd4" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
+      <svg class="rl-bd rl-bd5" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
+      <svg class="rl-bd rl-bd6 rl-bd--ink" viewBox="0 0 100 100"><use href="#rl-s-sn-{{ section.id }}"/></svg>
+      <svg class="rl-bd rl-bd7" viewBox="0 0 100 100"><use href="#rl-s-ht-{{ section.id }}"/></svg>
+      <svg class="rl-bd rl-bd8 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
+      <svg class="rl-bdd rl-bd rl-bdd1" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
+      <svg class="rl-bdd rl-bd rl-bdd2 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-ht-{{ section.id }}"/></svg>
+      <svg class="rl-bdd rl-bd rl-bdd3 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
+      <svg class="rl-bdd rl-bd rl-bdd4" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
     </div>
   {%- endif -%}
 
@@ -653,6 +697,7 @@
       ]
     },
     { "type": "checkbox", "id": "show_decor", "label": "Mostrar desenhos decorativos (flor, brilho, coração, sol)", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Mostrar padrão de bolinhas no fundo", "default": true },
     { "type": "image_picker", "id": "bg_image", "label": "Foto de fundo (opcional)" },
     { "type": "range", "id": "bg_overlay", "label": "Cobertura da cor sobre a foto de fundo", "min": 0, "max": 95, "step": 5, "unit": "%", "default": 70 },
 
