@@ -34,7 +34,7 @@
             "sub": "escolha seus favoritos para presentear",
             "url": "shopify://collections/kits-de-natal",
             "icon": "gift",
-            "style": "solid",
+            "style": "natal",
             "badge": "cupom: natalrite",
             "pulse": true,
             "new_tab": false,
