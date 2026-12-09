@@ -12,6 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:'Poppins',-apple-system,sans-serif;-webkit-font-smoothing:antialiased}</style>
+  {%- comment -%} Esconde pop-ups/formulários de apps (Klaviyo etc.) só nesta página. Para esconder outro widget, adicione o seletor dele aqui ou em Topo > Avançado > CSS extra. {%- endcomment -%}
+  <style>
+    .klaviyo-form, .klaviyo-form-version-cid, .kl-private-reset-css-Xuajs1, [class*="kl-private-reset-css"], [id^="klaviyo"], [class^="klaviyo-"], [data-testid="klaviyo-form"], iframe[src*="klaviyo"] { display:none !important; visibility:hidden !important; }
+  </style>
   {{ content_for_header }}
 </head>
 <body>
