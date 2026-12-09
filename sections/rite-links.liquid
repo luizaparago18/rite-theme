@@ -358,38 +358,11 @@
     </div>
   {%- endif -%}
 
-  {%- if section.settings.show_decor -%}
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-      <symbol id="rl-s-fl-{{ section.id }}" viewBox="0 0 100 100"><g transform="translate(50 50)">{%- for a in (0..5) -%}<ellipse cx="0" cy="-27" rx="13" ry="22" transform="rotate({{ a | times: 60 }})"/>{%- endfor -%}<circle r="9" style="fill:var(--decor2)"/></g></symbol>
-      <symbol id="rl-s-sp-{{ section.id }}" viewBox="0 0 100 100"><path d="M50 4c4 26 20 42 46 46-26 4-42 20-46 46-4-26-20-42-46-46C30 46 46 30 50 4Z"/></symbol>
-      <symbol id="rl-s-ht-{{ section.id }}" viewBox="0 0 100 100"><path d="M50 92S8 66 8 36a22 22 0 0 1 42-9 22 22 0 0 1 42 9c0 30-42 56-42 56Z"/></symbol>
-      <symbol id="rl-s-sn-{{ section.id }}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="12"/>{%- for a in (0..7) -%}<rect x="47" y="6" width="6" height="24" rx="3" transform="rotate({{ a | times: 45 }} 50 50)"/>{%- endfor -%}</symbol>
-    </defs></svg>
-    <div class="rl-bgd" aria-hidden="true">
-      <svg class="rl-bd rl-bd1" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
-      <svg class="rl-bd rl-bd2 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
-      <svg class="rl-bd rl-bd3 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-ht-{{ section.id }}"/></svg>
-      <svg class="rl-bd rl-bd4" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
-      <svg class="rl-bd rl-bd5" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
-      <svg class="rl-bd rl-bd6 rl-bd--ink" viewBox="0 0 100 100"><use href="#rl-s-sn-{{ section.id }}"/></svg>
-      <svg class="rl-bd rl-bd7" viewBox="0 0 100 100"><use href="#rl-s-ht-{{ section.id }}"/></svg>
-      <svg class="rl-bd rl-bd8 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
-      <svg class="rl-bdd rl-bd rl-bdd1" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
-      <svg class="rl-bdd rl-bd rl-bdd2 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-ht-{{ section.id }}"/></svg>
-      <svg class="rl-bdd rl-bd rl-bdd3 rl-bd--2" viewBox="0 0 100 100"><use href="#rl-s-sp-{{ section.id }}"/></svg>
-      <svg class="rl-bdd rl-bd rl-bdd4" viewBox="0 0 100 100"><use href="#rl-s-fl-{{ section.id }}"/></svg>
-    </div>
-  {%- endif -%}
 
   <div class="rl-wrap">
 
     <header class="rl-hero">
-      {%- if section.settings.show_decor -%}
-        <svg class="rl-dd rl-dd1" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50)"><g id="rl-pt-{{ section.id }}"><ellipse cx="0" cy="-27" rx="13" ry="22"/></g>{%- for a in (1..5) -%}<use href="#rl-pt-{{ section.id }}" transform="rotate({{ a | times: 60 }})"/>{%- endfor -%}</g><circle cx="50" cy="50" r="9" fill="var(--accent)"/></svg>
-        <svg class="rl-dd rl-dd2 rl-dd--2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4c4 26 20 42 46 46-26 4-42 20-46 46-4-26-20-42-46-46C30 46 46 30 50 4Z"/></svg>
-        <svg class="rl-dd rl-dd3" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 92S8 66 8 36a22 22 0 0 1 42-9 22 22 0 0 1 42 9c0 30-42 56-42 56Z"/></svg>
-        <svg class="rl-dd rl-dd4 rl-dd--ink" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="12"/>{%- for a in (0..7) -%}<rect x="47" y="6" width="6" height="24" rx="3" transform="rotate({{ a | times: 45 }} 50 50)"/>{%- endfor -%}</svg>
-      {%- endif -%}
+
 
       {%- if section.settings.kicker != blank -%}<span class="rl-kicker">{{ section.settings.kicker }}</span>{%- endif -%}
 
@@ -696,7 +669,6 @@
         { "value": "compact", "label": "Compacto (cabem mais links na tela)" }
       ]
     },
-    { "type": "checkbox", "id": "show_decor", "label": "Mostrar desenhos decorativos (flor, brilho, coração, sol)", "default": true },
     { "type": "checkbox", "id": "show_dots", "label": "Mostrar padrão de bolinhas no fundo", "default": true },
     { "type": "image_picker", "id": "bg_image", "label": "Foto de fundo (opcional)" },
     { "type": "range", "id": "bg_overlay", "label": "Cobertura da cor sobre a foto de fundo", "min": 0, "max": 95, "step": 5, "unit": "%", "default": 70 },
