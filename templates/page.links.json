@@ -16,6 +16,7 @@
         "feat": {
           "type": "featured",
           "settings": {
+            "image": "shopify://shop_images/banner-blog4.png",
             "badge": "siga a rite no tiktok",
             "badge_color": "white",
             "title": "Live 12.12",
@@ -198,7 +199,7 @@
         "headline_scale": 100,
         "subtitle": "",
         "hero_image": "shopify://shop_images/brinde-bag.jpg",
-        "hero_style": "polaroid",
+        "hero_style": "none",
         "hero_tilt": -5,
         "hero_caption": "",
         "sticker": "",
