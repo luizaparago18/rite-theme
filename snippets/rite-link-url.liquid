@@ -1,1 +1,16 @@
-
+{%- comment -%}
+  rite-link-url.liquid — devolve a URL final de um botão.
+  Se "utm" estiver preenchido, adiciona os parâmetros só em links internos
+  (do próprio site) para medir quanto a bio vende.
+  Uso: {% render 'rite-link-url', url: block.settings.url, utm: section.settings.utm %}
+{%- endcomment -%}
+{%- assign u = url | strip -%}
+{%- assign first = u | slice: 0, 1 -%}
+{%- assign internal = false -%}
+{%- if first == '/' -%}{%- assign internal = true -%}{%- endif -%}
+{%- if u contains request.host -%}{%- assign internal = true -%}{%- endif -%}
+{%- if internal and utm != blank and u != blank -%}
+  {%- if u contains '?' -%}{{ u }}&{{ utm | strip }}{%- else -%}{{ u }}?{{ utm | strip }}{%- endif -%}
+{%- else -%}
+  {{ u }}
+{%- endif -%}
