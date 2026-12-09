@@ -72,6 +72,23 @@
             "end": ""
           }
         },
+        "coupon_NgrkRn": {
+          "type": "coupon",
+          "settings": {
+            "label": "10% off na sua primeira compra",
+            "sub": "dê o primeiro passo no seu ritual com um desconto especial",
+            "code": "RITExWELCOME",
+            "badge": "-10%",
+            "rules": "*válido apenas para a primeira compra no site oficial da rite",
+            "copy_label": "copiar",
+            "copied_label": "copiado!",
+            "shop_url": "",
+            "go_label": "usar agora",
+            "style": "highlight",
+            "start": "",
+            "end": ""
+          }
+        },
         "l4": {
           "type": "link",
           "settings": {
@@ -147,6 +164,7 @@
         "l1",
         "l2",
         "l3",
+        "coupon_NgrkRn",
         "l4",
         "l5",
         "link_LfDXGd",
@@ -170,18 +188,19 @@
         "kicker": "cosmetics",
         "headline": "rite",
         "headline_scale": 100,
-        "subtitle": "acompanha o seu ritmo.",
+        "subtitle": "",
+        "hero_image": "shopify://shop_images/brinde-bag.jpg",
         "hero_style": "polaroid",
         "hero_tilt": -5,
-        "hero_caption": "rite ✦ ritmo",
-        "sticker": "novo!",
+        "hero_caption": "links úteis da rite",
+        "sticker": "",
         "show_marquee": false,
         "marquee_text": "frete grátis acima de R$ 199",
         "show_products": false,
         "collection": "",
         "products_heading": "mais amadas",
         "products_limit": 6,
-        "footer_text": "rite cosmetics · acompanha o seu ritmo",
+        "footer_text": "rite cosmetics · proteção e beleza que acompanham o seu ritmo",
         "utm": "utm_source=instagram&utm_medium=bio",
         "desktop_layout": "split"
       }
