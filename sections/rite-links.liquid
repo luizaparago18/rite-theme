@@ -46,6 +46,8 @@
       assign bg_hex = '#FBFAF8'
     when 'ink'
       assign bg_hex = '#2D2A26'
+    when 'natal'
+      assign bg_hex = '#581221'
     when 'custom'
       assign bg_hex = section.settings.c_bg
     else
@@ -66,6 +68,7 @@
   #rl-{{ section.id }}.rl--sun   { --bg:#FFC600; --ink:#2D2A26; --btn:#FBFAF8; --btn-fg:#2D2A26; --hi:#2D2A26; --hi-fg:#FFC600; --decor:#FFEAA1; --decor2:#FBFAF8; --mq-bg:#2D2A26; --mq-fg:#FFC600; --muted:rgba(45,42,38,.72); }
   #rl-{{ section.id }}.rl--cream { --bg:#FBFAF8; --ink:#2D2A26; --btn:#FFC600; --btn-fg:#2D2A26; --hi:#2D2A26; --hi-fg:#FFC600; --decor:#FFEAA1; --decor2:#FFC600; --mq-bg:#FFC600; --mq-fg:#2D2A26; --muted:#706C66; }
   #rl-{{ section.id }}.rl--ink   { --bg:#2D2A26; --ink:#FFF5D1; --btn:#FFC600; --btn-fg:#2D2A26; --hi:#FFF5D1; --hi-fg:#2D2A26; --decor:#4A453F; --decor2:#FFC600; --mq-bg:#FFC600; --mq-fg:#2D2A26; --muted:rgba(255,245,209,.72); }
+  #rl-{{ section.id }}.rl--natal { --bg:#581221; --ink:#FFF5D1; --btn:#FFD86E; --btn-fg:#581221; --hi:#FFF5D1; --hi-fg:#581221; --decor:#7A1B31; --decor2:#FFD86E; --accent:#FFD86E; --mq-bg:#FFD86E; --mq-fg:#581221; --muted:rgba(255,245,209,.78); }
   #rl-{{ section.id }}.rl--custom {
     --bg:{{ section.settings.c_bg }}; --ink:{{ section.settings.c_ink }};
     --btn:{{ section.settings.c_btn }}; --btn-fg:{{ section.settings.c_btn_text }};
@@ -148,6 +151,9 @@
   #rl-{{ section.id }} .rl-btn:active { transform:translate(3px,4px); box-shadow:none; }
   #rl-{{ section.id }} .rl-btn:focus-visible, #rl-{{ section.id }} .rl-feat:focus-visible, #rl-{{ section.id }} .rl-soc:focus-visible, #rl-{{ section.id }} .rl-prod:focus-visible { outline:3px solid var(--ink); outline-offset:4px; }
   #rl-{{ section.id }} .rl-btn--highlight { background:var(--hi); color:var(--hi-fg); }
+  #rl-{{ section.id }} .rl-btn--natal { background:#581221; color:#FFD86E; border-color:#581221; }
+  #rl-{{ section.id }} .rl-btn--natal .rl-btn__ico { background:#FFD86E; color:#581221; border-color:#FFD86E; }
+  #rl-{{ section.id }} .rl-btn--natal:hover .rl-btn__ar .rl-ico { color:#581221; }
   #rl-{{ section.id }} .rl-btn--outline { background:transparent; color:var(--ink); box-shadow:none; }
   #rl-{{ section.id }} .rl-btn--outline .rl-btn__ico { background:var(--ink); color:var(--bg); }
   #rl-{{ section.id }} .rl-btn--outline:hover { background:var(--btn); color:var(--btn-fg); box-shadow:var(--sh); }
@@ -171,6 +177,11 @@
   #rl-{{ section.id }} .rl-feat:hover { transform:translate(-2px,-3px); box-shadow:var(--sh-hover); }
   #rl-{{ section.id }} .rl-feat--yellow { background:var(--accent); color:#2D2A26; }
   #rl-{{ section.id }} .rl-feat--ink { background:#2D2A26; color:#FFF5D1; }
+  #rl-{{ section.id }} .rl-feat--natal { background:#581221; color:#FFF5D1; border-color:#581221; }
+  #rl-{{ section.id }} .rl-feat--natal .rl-feat__media { border-bottom-color:#581221; }
+  #rl-{{ section.id }} .rl-feat--natal .rl-feat__tt { color:#FFD86E; }
+  #rl-{{ section.id }} .rl-feat--natal .rl-feat__cta { background:#FFD86E; border-color:#FFD86E; color:#581221; }
+  #rl-{{ section.id }} .rl-feat--natal .rl-feat__cta i { background:#581221; color:#FFD86E; }
   #rl-{{ section.id }} .rl-feat--white { background:#FBFAF8; color:#2D2A26; }
   #rl-{{ section.id }} .rl-feat__media { aspect-ratio:16/10; overflow:hidden; border-bottom:2px solid var(--ink); background:rgba(0,0,0,.06); }
   #rl-{{ section.id }} .rl-feat__media img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -474,6 +485,7 @@
         { "value": "sun", "label": "Amarelo Rite" },
         { "value": "cream", "label": "Creme" },
         { "value": "ink", "label": "Escuro" },
+        { "value": "natal", "label": "Natal (vinho e dourado)" },
         { "value": "custom", "label": "Personalizado (use as cores abaixo)" }
       ]
     },
@@ -515,7 +527,7 @@
     { "type": "text", "id": "headline", "label": "Título grande", "default": "rite" },
     { "type": "image_picker", "id": "logo", "label": "Logo no lugar do título (opcional)" },
     { "type": "range", "id": "headline_scale", "label": "Tamanho do título", "min": 60, "max": 130, "step": 5, "unit": "%", "default": 100 },
-    { "type": "textarea", "id": "subtitle", "label": "Frase abaixo da foto", "default": "acompanha o seu ritmo." },
+    { "type": "textarea", "id": "subtitle", "label": "Frase abaixo da foto", "default": "beleza e proteção que acompanham o seu ritmo." },
     { "type": "image_picker", "id": "hero_image", "label": "Foto principal" },
     {
       "type": "select", "id": "hero_style", "label": "Moldura da foto", "default": "polaroid",
@@ -541,7 +553,7 @@
     { "type": "range", "id": "products_limit", "label": "Quantidade de produtos", "min": 3, "max": 12, "step": 1, "default": 6 },
 
     { "type": "header", "content": "Rodapé e medição" },
-    { "type": "text", "id": "footer_text", "label": "Texto do rodapé", "default": "rite cosmetics · acompanha o seu ritmo" },
+    { "type": "text", "id": "footer_text", "label": "Texto do rodapé", "default": "rite cosmetics · beleza e proteção que acompanham o seu ritmo" },
     { "type": "text", "id": "utm", "label": "UTM nos links internos", "default": "utm_source=instagram&utm_medium=bio", "info": "Adicionado só nos links do próprio site, para medir vendas vindas da bio. Deixe vazio para desligar." },
 
     { "type": "header", "content": "Desktop" },
@@ -592,7 +604,8 @@
           "options": [
             { "value": "solid", "label": "Cheio (cor do botão)" },
             { "value": "highlight", "label": "Destaque (contraste forte)" },
-            { "value": "outline", "label": "Só contorno" }
+            { "value": "outline", "label": "Só contorno" },
+            { "value": "natal", "label": "Natalino (vinho e dourado)" }
           ]
         },
         { "type": "text", "id": "badge", "label": "Selo (ex.: novo, -20%, hoje)" },
@@ -618,6 +631,7 @@
             { "value": "yellow", "label": "Amarelo" },
             { "value": "ink", "label": "Escuro" },
             { "value": "white", "label": "Creme" },
+            { "value": "natal", "label": "Natalino (vinho e dourado)" },
             { "value": "decor", "label": "Cor decorativa do tema" }
           ]
         },
@@ -638,7 +652,8 @@
           "options": [
             { "value": "solid", "label": "Cheio" },
             { "value": "highlight", "label": "Destaque" },
-            { "value": "outline", "label": "Só contorno" }
+            { "value": "outline", "label": "Só contorno" },
+            { "value": "natal", "label": "Natalino (vinho e dourado)" }
           ]
         }
       ]
