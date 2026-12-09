@@ -1,1 +1,586 @@
+{%- comment -%}
+  ============================================================
+  rite-links.liquid — "Links da bio" da Rite
 
+  Página de links (tipo Linktree) dentro do próprio site, com a
+  identidade da marca. Mobile first; no desktop vira 2 colunas.
+  Tudo é editável no editor de temas (cores, textos, fotos,
+  botões, ícones, ordem, datas de entrada/saída).
+
+  Arquivos:
+    layout/links.liquid
+    sections/rite-links.liquid   (este)
+    snippets/rite-icon.liquid
+    snippets/rite-link-url.liquid
+    templates/page.links.json
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign now_n = 'now' | date: '%s' | plus: 0
+  assign th = section.settings.theme
+
+  case th
+    when 'cream'
+      assign bg_hex = '#FBFAF8'
+    when 'ink'
+      assign bg_hex = '#2D2A26'
+    when 'custom'
+      assign bg_hex = section.settings.c_bg
+    else
+      assign bg_hex = '#FFC600'
+  endcase
+  assign hs = section.settings.headline_scale | divided_by: 100.0
+-%}
+
+<style>
+  html, body { background: {{ bg_hex }}; }
+
+  #rl-{{ section.id }} {
+    --accent: {{ section.settings.c_accent }};
+    --hs: {{ hs }};
+    --tilt: {{ section.settings.hero_tilt }}deg;
+    --ov: {{ section.settings.bg_overlay | divided_by: 100.0 }};
+  }
+  #rl-{{ section.id }}.rl--sun   { --bg:#FFC600; --ink:#2D2A26; --btn:#FBFAF8; --btn-fg:#2D2A26; --hi:#2D2A26; --hi-fg:#FFC600; --decor:#FFEAA1; --decor2:#FBFAF8; --mq-bg:#2D2A26; --mq-fg:#FFC600; --muted:rgba(45,42,38,.72); }
+  #rl-{{ section.id }}.rl--cream { --bg:#FBFAF8; --ink:#2D2A26; --btn:#FFC600; --btn-fg:#2D2A26; --hi:#2D2A26; --hi-fg:#FFC600; --decor:#FFEAA1; --decor2:#FFC600; --mq-bg:#FFC600; --mq-fg:#2D2A26; --muted:#706C66; }
+  #rl-{{ section.id }}.rl--ink   { --bg:#2D2A26; --ink:#FFF5D1; --btn:#FFC600; --btn-fg:#2D2A26; --hi:#FFF5D1; --hi-fg:#2D2A26; --decor:#4A453F; --decor2:#FFC600; --mq-bg:#FFC600; --mq-fg:#2D2A26; --muted:rgba(255,245,209,.72); }
+  #rl-{{ section.id }}.rl--custom {
+    --bg:{{ section.settings.c_bg }}; --ink:{{ section.settings.c_ink }};
+    --btn:{{ section.settings.c_btn }}; --btn-fg:{{ section.settings.c_btn_text }};
+    --hi:{{ section.settings.c_ink }}; --hi-fg:{{ section.settings.c_bg }};
+    --decor:{{ section.settings.c_decor }}; --decor2:{{ section.settings.c_accent }};
+    --mq-bg:{{ section.settings.c_ink }}; --mq-fg:{{ section.settings.c_bg }}; --muted:{{ section.settings.c_ink }};
+  }
+
+  #rl-{{ section.id }} { position:relative; min-height:100vh; min-height:100svh; overflow:hidden; background:var(--bg); color:var(--ink); font-family:'Poppins',-apple-system,sans-serif; }
+  #rl-{{ section.id }} *, #rl-{{ section.id }} *::before, #rl-{{ section.id }} *::after { box-sizing:border-box; }
+  #rl-{{ section.id }} a { color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  #rl-{{ section.id }} h1, #rl-{{ section.id }} h2, #rl-{{ section.id }} h3, #rl-{{ section.id }} p { margin:0; }
+  #rl-{{ section.id }} .rl-ico { display:block; width:100%; height:100%; }
+  #rl-{{ section.id }} .rl-hd { font-family:'Gloock',Georgia,serif; font-weight:400; }
+
+  /* forma e sombra dos botões */
+  #rl-{{ section.id }}.rl--pill   { --r:999px; --r-card:28px; }
+  #rl-{{ section.id }}.rl--round  { --r:22px;  --r-card:24px; }
+  #rl-{{ section.id }}.rl--square { --r:10px;  --r-card:14px; }
+  #rl-{{ section.id }}.rl--sh-offset { --sh:4px 5px 0 var(--ink); --sh-hover:6px 8px 0 var(--ink); }
+  #rl-{{ section.id }}.rl--sh-soft   { --sh:0 10px 22px -12px rgba(0,0,0,.45); --sh-hover:0 16px 28px -12px rgba(0,0,0,.5); }
+  #rl-{{ section.id }}.rl--sh-none   { --sh:none; --sh-hover:none; }
+  #rl-{{ section.id }}.rl--cozy    { --pad:14px 16px; --ico:48px; --fs:18px; }
+  #rl-{{ section.id }}.rl--compact { --pad:10px 14px; --ico:40px; --fs:16px; }
+
+  /* fundo com foto (opcional) */
+  #rl-{{ section.id }} .rl-bgimg { position:absolute; inset:0; z-index:0; }
+  #rl-{{ section.id }} .rl-bgimg img { width:100%; height:100%; object-fit:cover; display:block; }
+  #rl-{{ section.id }} .rl-bgimg::after { content:""; position:absolute; inset:0; background:var(--bg); opacity:var(--ov); }
+
+  /* faixa animada */
+  #rl-{{ section.id }} .rl-mq { position:relative; z-index:3; background:var(--mq-bg); color:var(--mq-fg); overflow:hidden; white-space:nowrap; padding:9px 0; font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+  #rl-{{ section.id }} .rl-mq__track { display:inline-flex; animation:rl-mq 32s linear infinite; }
+  #rl-{{ section.id }} .rl-mq__track span { padding:0 18px; display:inline-flex; align-items:center; gap:36px; }
+  @keyframes rl-mq { to { transform:translateX(-50%); } }
+
+  /* estrutura */
+  #rl-{{ section.id }} .rl-wrap { position:relative; z-index:2; max-width:480px; margin:0 auto; padding:34px 20px calc(48px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:30px; }
+
+  /* hero */
+  #rl-{{ section.id }} .rl-hero { position:relative; text-align:center; display:flex; flex-direction:column; align-items:center; padding-top:6px; }
+  #rl-{{ section.id }} .rl-kicker { display:inline-block; font-size:12px; font-weight:600; letter-spacing:.28em; text-transform:uppercase; border:2px solid var(--ink); border-radius:999px; padding:6px 14px 6px 17px; margin-bottom:6px; background:color-mix(in srgb, var(--bg) 70%, transparent); }
+  #rl-{{ section.id }} .rl-title { font-size:calc(clamp(96px, 34vw, 160px) * var(--hs)); line-height:.9; letter-spacing:-.02em; position:relative; z-index:2; }
+  #rl-{{ section.id }} .rl-logo { display:block; max-width:min(78%, 360px); max-height:150px; width:auto; height:auto; position:relative; z-index:2; }
+  #rl-{{ section.id }} .rl-hero__photo { position:relative; z-index:1; margin-top:-14px; width:min(68%, 300px); transform:rotate(var(--tilt)); transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+  #rl-{{ section.id }} .rl-hero__photo:hover { transform:rotate(calc(var(--tilt) * -.4)) scale(1.02); }
+  #rl-{{ section.id }} .rl-frame { background:#fff; padding:9px 9px 9px; border-radius:6px; box-shadow:0 18px 34px -14px rgba(0,0,0,.45); }
+  #rl-{{ section.id }} .rl-frame--polaroid { padding-bottom:34px; position:relative; }
+  #rl-{{ section.id }} .rl-frame--polaroid .rl-cap { position:absolute; left:0; right:0; bottom:7px; text-align:center; font-family:'Gloock',Georgia,serif; font-size:18px; color:#2D2A26; line-height:1; }
+  #rl-{{ section.id }} .rl-frame img, #rl-{{ section.id }} .rl-ph { display:block; width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:2px; }
+  #rl-{{ section.id }} .rl-frame--arch { padding:0; border-radius:999px 999px 18px 18px; overflow:hidden; border:3px solid var(--ink); background:var(--decor); }
+  #rl-{{ section.id }} .rl-frame--arch img { border-radius:0; }
+  #rl-{{ section.id }} .rl-frame--circle { padding:0; border-radius:50%; overflow:hidden; border:3px solid var(--ink); background:var(--decor); }
+  #rl-{{ section.id }} .rl-frame--circle img, #rl-{{ section.id }} .rl-frame--circle .rl-ph { aspect-ratio:1; border-radius:0; }
+  #rl-{{ section.id }} .rl-ph { background:var(--decor); display:flex; align-items:center; justify-content:center; color:var(--ink); }
+  #rl-{{ section.id }} .rl-ph .rl-ico { width:42%; height:42%; opacity:.55; }
+  #rl-{{ section.id }} .rl-sub { margin-top:22px; font-size:17px; font-weight:500; line-height:1.45; max-width:30ch; color:var(--ink); }
+  #rl-{{ section.id }} .rl-sticker { position:absolute; z-index:4; right:-10%; bottom:-7%; width:92px; height:92px; border-radius:50%; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Gloock',Georgia,serif; font-size:18px; line-height:1.05; padding:10px; transform:rotate(14deg); animation:rl-wob 4.2s ease-in-out infinite; }
+  @keyframes rl-wob { 0%,100%{ transform:rotate(14deg) scale(1);} 50%{ transform:rotate(8deg) scale(1.06);} }
+
+  /* doodles */
+  #rl-{{ section.id }} .rl-dd { position:absolute; z-index:0; pointer-events:none; fill:var(--decor); stroke:none; }
+  #rl-{{ section.id }} .rl-dd--ink { fill:var(--ink); }
+  #rl-{{ section.id }} .rl-dd--2 { fill:var(--decor2); }
+  #rl-{{ section.id }} .rl-dd1 { width:104px; left:-26px; top:6px; animation:rl-fl 9s ease-in-out infinite; }
+  #rl-{{ section.id }} .rl-dd2 { width:84px; right:-18px; top:150px; animation:rl-fl 11s ease-in-out -3s infinite reverse; }
+  #rl-{{ section.id }} .rl-dd3 { width:92px; left:-20px; bottom:-18px; animation:rl-fl 10s ease-in-out -5s infinite; }
+  #rl-{{ section.id }} .rl-dd4 { width:44px; right:8%; bottom:22px; animation:rl-fl 8s ease-in-out -2s infinite; }
+  @keyframes rl-fl { 0%,100%{ transform:translateY(0) rotate(0);} 50%{ transform:translateY(-10px) rotate(8deg);} }
+
+  /* lista de links */
+  #rl-{{ section.id }} .rl-links { display:flex; flex-direction:column; gap:14px; }
+  #rl-{{ section.id }} .rl-in { opacity:0; transform:translateY(14px); animation:rl-in .6s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i, 0) * 70ms + 120ms); }
+  @keyframes rl-in { to { opacity:1; transform:none; } }
+  #rl-{{ section.id }} .rl-h { font-size:12px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; text-align:center; display:flex; align-items:center; gap:14px; margin-top:8px; color:var(--muted); }
+  #rl-{{ section.id }} .rl-h::before, #rl-{{ section.id }} .rl-h::after { content:""; flex:1; height:2px; background:currentColor; opacity:.35; border-radius:2px; }
+
+  #rl-{{ section.id }} .rl-btn { position:relative; display:flex; align-items:center; gap:14px; padding:var(--pad); border:2px solid var(--ink); border-radius:var(--r); box-shadow:var(--sh); background:var(--btn); color:var(--btn-fg); transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s; }
+  #rl-{{ section.id }} .rl-btn:hover { transform:translate(-2px,-3px); box-shadow:var(--sh-hover); }
+  #rl-{{ section.id }} .rl-btn:active { transform:translate(3px,4px); box-shadow:none; }
+  #rl-{{ section.id }} .rl-btn:focus-visible, #rl-{{ section.id }} .rl-feat:focus-visible, #rl-{{ section.id }} .rl-soc:focus-visible, #rl-{{ section.id }} .rl-prod:focus-visible { outline:3px solid var(--ink); outline-offset:4px; }
+  #rl-{{ section.id }} .rl-btn--highlight { background:var(--hi); color:var(--hi-fg); }
+  #rl-{{ section.id }} .rl-btn--outline { background:transparent; color:var(--ink); box-shadow:none; }
+  #rl-{{ section.id }} .rl-btn--outline .rl-btn__ico { background:var(--ink); color:var(--bg); }
+  #rl-{{ section.id }} .rl-btn--outline:hover { background:var(--btn); color:var(--btn-fg); box-shadow:var(--sh); }
+  #rl-{{ section.id }} .rl-btn__ico { flex:none; width:var(--ico); height:var(--ico); border-radius:50%; background:var(--accent); color:#2D2A26; display:flex; align-items:center; justify-content:center; padding:9px; overflow:hidden; border:2px solid #2D2A26; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+  #rl-{{ section.id }} .rl-btn__ico--img { padding:0; }
+  #rl-{{ section.id }} .rl-btn__ico img { width:100%; height:100%; object-fit:cover; display:block; }
+  #rl-{{ section.id }} .rl-btn:hover .rl-btn__ico { transform:rotate(-10deg) scale(1.08); }
+  #rl-{{ section.id }} .rl-btn__txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  #rl-{{ section.id }} .rl-btn__lb { font-size:var(--fs); font-weight:600; line-height:1.2; }
+  #rl-{{ section.id }} .rl-btn__sb { font-size:13px; font-weight:400; line-height:1.3; opacity:.78; }
+  #rl-{{ section.id }} .rl-btn__ar { flex:none; width:30px; height:30px; padding:6px; border-radius:50%; border:2px solid currentColor; opacity:.9; transition:transform .25s, background .25s, color .25s; }
+  #rl-{{ section.id }} .rl-btn:hover .rl-btn__ar { transform:translateX(3px) rotate(45deg); background:currentColor; }
+  #rl-{{ section.id }} .rl-btn:hover .rl-btn__ar .rl-ico { color:var(--btn); }
+  #rl-{{ section.id }} .rl-btn--highlight:hover .rl-btn__ar .rl-ico { color:var(--hi); }
+  #rl-{{ section.id }} .rl-badge { position:absolute; top:-11px; right:18px; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; border-radius:999px; padding:2px 10px; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; transform:rotate(3deg); }
+  #rl-{{ section.id }} .rl-pulse { animation:rl-in .6s cubic-bezier(.2,.8,.2,1) forwards, rl-pulse 2.6s ease-in-out 1.2s infinite; }
+  @keyframes rl-pulse { 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.025);} }
+
+  /* destaque (card grande) */
+  #rl-{{ section.id }} .rl-feat { position:relative; display:block; border:2px solid var(--ink); border-radius:var(--r-card); overflow:hidden; box-shadow:var(--sh); transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; background:var(--decor); color:var(--ink); }
+  #rl-{{ section.id }} .rl-feat:hover { transform:translate(-2px,-3px); box-shadow:var(--sh-hover); }
+  #rl-{{ section.id }} .rl-feat--yellow { background:var(--accent); color:#2D2A26; }
+  #rl-{{ section.id }} .rl-feat--ink { background:#2D2A26; color:#FFF5D1; }
+  #rl-{{ section.id }} .rl-feat--white { background:#FBFAF8; color:#2D2A26; }
+  #rl-{{ section.id }} .rl-feat__media { aspect-ratio:16/10; overflow:hidden; border-bottom:2px solid var(--ink); background:rgba(0,0,0,.06); }
+  #rl-{{ section.id }} .rl-feat__media img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+  #rl-{{ section.id }} .rl-feat:hover .rl-feat__media img { transform:scale(1.05); }
+  #rl-{{ section.id }} .rl-feat__body { padding:18px 20px 20px; display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+  #rl-{{ section.id }} .rl-feat__tt { font-size:30px; line-height:1.05; }
+  #rl-{{ section.id }} .rl-feat__tx { font-size:15px; line-height:1.45; opacity:.9; max-width:34ch; }
+  #rl-{{ section.id }} .rl-feat__cta { margin-top:10px; display:inline-flex; align-items:center; gap:10px; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; border-radius:999px; padding:8px 8px 8px 18px; font-size:14px; font-weight:600; }
+  #rl-{{ section.id }} .rl-feat__cta i { width:26px; height:26px; border-radius:50%; background:#2D2A26; color:var(--accent); padding:5px; display:block; transition:transform .25s; }
+  #rl-{{ section.id }} .rl-feat:hover .rl-feat__cta i { transform:rotate(45deg); }
+  #rl-{{ section.id }} .rl-feat .rl-badge { top:12px; right:12px; }
+
+  /* produtos */
+  #rl-{{ section.id }} .rl-prods { display:flex; flex-direction:column; gap:14px; }
+  #rl-{{ section.id }} .rl-prods__row { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -20px; padding:6px 20px 14px; scrollbar-width:none; }
+  #rl-{{ section.id }} .rl-prods__row::-webkit-scrollbar { display:none; }
+  #rl-{{ section.id }} .rl-prod { flex:none; width:158px; scroll-snap-align:start; display:flex; flex-direction:column; gap:8px; background:var(--btn); color:var(--btn-fg); border:2px solid var(--ink); border-radius:var(--r-card); padding:8px 8px 12px; box-shadow:var(--sh); transition:transform .22s, box-shadow .22s; }
+  #rl-{{ section.id }} .rl-prod:hover { transform:translate(-2px,-3px); box-shadow:var(--sh-hover); }
+  #rl-{{ section.id }} .rl-prod__img { aspect-ratio:1; border-radius:calc(var(--r-card) - 10px); background:#fff; overflow:hidden; }
+  #rl-{{ section.id }} .rl-prod__img img { width:100%; height:100%; object-fit:cover; display:block; }
+  #rl-{{ section.id }} .rl-prod__tt { font-size:14px; font-weight:600; line-height:1.25; padding:0 4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  #rl-{{ section.id }} .rl-prod__pr { font-size:13px; padding:0 4px; opacity:.8; }
+
+  /* redes + rodapé */
+  #rl-{{ section.id }} .rl-socs { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:6px; }
+  #rl-{{ section.id }} .rl-soc { width:48px; height:48px; padding:12px; border-radius:50%; border:2px solid var(--ink); background:var(--btn); color:var(--btn-fg); box-shadow:var(--sh); transition:transform .22s, box-shadow .22s, background .22s; }
+  #rl-{{ section.id }} .rl-soc:hover { transform:translateY(-4px) rotate(-6deg); background:var(--accent); color:#2D2A26; }
+  #rl-{{ section.id }} .rl-foot { text-align:center; font-size:12px; letter-spacing:.06em; color:var(--muted); line-height:1.6; }
+
+  /* desktop: 2 colunas (hero fixo à esquerda, links à direita) */
+  @media (min-width:960px) {
+    #rl-{{ section.id }}.rl--split .rl-wrap { max-width:1240px; padding:0 56px; display:grid; grid-template-columns:1fr minmax(420px, 520px); gap:72px; align-items:start; min-height:100vh; min-height:100svh; }
+    #rl-{{ section.id }}.rl--split .rl-hero { position:sticky; top:0; height:100vh; height:100svh; justify-content:center; padding:48px 0; }
+    #rl-{{ section.id }}.rl--split .rl-title { font-size:calc(clamp(150px, 15vw, 250px) * var(--hs)); }
+    #rl-{{ section.id }}.rl--split .rl-hero__photo { width:min(46%, 330px); margin-top:-24px; }
+    #rl-{{ section.id }}.rl--split .rl-sub { font-size:20px; }
+    #rl-{{ section.id }}.rl--split .rl-links { padding:72px 0 64px; justify-content:center; min-height:100vh; min-height:100svh; }
+    #rl-{{ section.id }}.rl--split .rl-dd1 { width:150px; left:2%; top:7%; }
+    #rl-{{ section.id }}.rl--split .rl-dd2 { width:112px; right:2%; top:55%; }
+    #rl-{{ section.id }}.rl--split .rl-dd3 { width:130px; left:6%; bottom:4%; }
+    #rl-{{ section.id }}.rl--center .rl-wrap { max-width:560px; padding-top:64px; gap:40px; }
+    #rl-{{ section.id }}.rl--center .rl-title { font-size:calc(180px * var(--hs)); }
+    #rl-{{ section.id }}.rl--center .rl-hero__photo { width:300px; }
+    #rl-{{ section.id }}.rl--center .rl-dd1 { left:-150px; top:20px; width:150px; }
+    #rl-{{ section.id }}.rl--center .rl-dd2 { right:-140px; top:170px; width:120px; }
+    #rl-{{ section.id }}.rl--center .rl-dd3 { left:-120px; bottom:-30px; width:120px; }
+    #rl-{{ section.id }} .rl-feat__tt { font-size:34px; }
+  }
+  @media (min-width:960px) and (min-height:0) { #rl-{{ section.id }}.rl--split .rl-dd4 { right:22%; bottom:8%; } }
+
+  @media (prefers-reduced-motion:reduce) {
+    #rl-{{ section.id }} *, #rl-{{ section.id }} *::before, #rl-{{ section.id }} *::after { animation:none !important; transition:none !important; }
+    #rl-{{ section.id }} .rl-in { opacity:1; transform:none; }
+  }
+</style>
+
+<section id="rl-{{ section.id }}" class="rl rl--{{ th }} rl--{{ section.settings.desktop_layout }} rl--{{ section.settings.btn_shape }} rl--sh-{{ section.settings.btn_shadow }} rl--{{ section.settings.btn_size }}">
+
+  {%- if section.settings.show_marquee and section.settings.marquee_text != blank -%}
+    <div class="rl-mq" aria-hidden="true">
+      <div class="rl-mq__track">
+        {%- for n in (1..2) -%}
+          <span>
+            {%- for i in (1..6) -%}{{ section.settings.marquee_text | escape }}<b>✦</b>{%- endfor -%}
+          </span>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.bg_image != blank -%}
+    <div class="rl-bgimg" aria-hidden="true">
+      <img src="{{ section.settings.bg_image | image_url: width: 1600 }}" alt="" loading="eager">
+    </div>
+  {%- endif -%}
+
+  <div class="rl-wrap">
+
+    <header class="rl-hero">
+      {%- if section.settings.show_decor -%}
+        <svg class="rl-dd rl-dd1" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50)"><g id="rl-pt-{{ section.id }}"><ellipse cx="0" cy="-27" rx="13" ry="22"/></g>{%- for a in (1..5) -%}<use href="#rl-pt-{{ section.id }}" transform="rotate({{ a | times: 60 }})"/>{%- endfor -%}</g><circle cx="50" cy="50" r="9" fill="var(--accent)"/></svg>
+        <svg class="rl-dd rl-dd2 rl-dd--2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4c4 26 20 42 46 46-26 4-42 20-46 46-4-26-20-42-46-46C30 46 46 30 50 4Z"/></svg>
+        <svg class="rl-dd rl-dd3" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 92S8 66 8 36a22 22 0 0 1 42-9 22 22 0 0 1 42 9c0 30-42 56-42 56Z"/></svg>
+        <svg class="rl-dd rl-dd4 rl-dd--ink" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="12"/>{%- for a in (0..7) -%}<rect x="47" y="6" width="6" height="24" rx="3" transform="rotate({{ a | times: 45 }} 50 50)"/>{%- endfor -%}</svg>
+      {%- endif -%}
+
+      {%- if section.settings.kicker != blank -%}<span class="rl-kicker">{{ section.settings.kicker }}</span>{%- endif -%}
+
+      {%- if section.settings.logo != blank -%}
+        <h1 class="rl-hd" style="margin:0"><img class="rl-logo" src="{{ section.settings.logo | image_url: width: 900 }}" alt="{{ section.settings.headline | default: shop.name | escape }}"></h1>
+      {%- else -%}
+        <h1 class="rl-hd rl-title">{{ section.settings.headline | default: 'rite' }}</h1>
+      {%- endif -%}
+
+      {%- if section.settings.hero_style != 'none' -%}
+        <div class="rl-hero__photo">
+          <div class="rl-frame rl-frame--{{ section.settings.hero_style }}">
+            {%- if section.settings.hero_image != blank -%}
+              <img src="{{ section.settings.hero_image | image_url: width: 800 }}" alt="{{ section.settings.hero_image.alt | escape }}" loading="eager">
+            {%- else -%}
+              <div class="rl-ph">{% render 'rite-icon', icon: 'sparkle' %}</div>
+            {%- endif -%}
+            {%- if section.settings.hero_style == 'polaroid' and section.settings.hero_caption != blank -%}
+              <span class="rl-cap">{{ section.settings.hero_caption }}</span>
+            {%- endif -%}
+          </div>
+          {%- if section.settings.sticker != blank -%}<span class="rl-sticker">{{ section.settings.sticker }}</span>{%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.subtitle != blank -%}<p class="rl-sub">{{ section.settings.subtitle }}</p>{%- endif -%}
+    </header>
+
+    <div class="rl-links">
+      {%- assign idx = 0 -%}
+      {%- for block in section.blocks -%}
+
+        {%- assign show = true -%}
+        {%- if block.type != 'heading' and block.type != 'social' and block.type != 'product' -%}
+          {%- assign start_n = block.settings.start | date: '%s' | plus: 0 -%}
+          {%- assign end_n = block.settings.end | date: '%s' | plus: 86399 -%}
+          {%- if block.settings.start != blank and start_n > now_n -%}{%- assign show = false -%}{%- endif -%}
+          {%- if block.settings.end != blank and end_n < now_n and end_n > 86399 -%}{%- assign show = false -%}{%- endif -%}
+          {%- if block.settings.url == blank -%}{%- assign show = false -%}{%- endif -%}
+        {%- endif -%}
+
+        {%- if show and block.type != 'social' -%}
+          {%- assign idx = idx | plus: 1 -%}
+
+          {%- case block.type -%}
+
+            {%- when 'heading' -%}
+              <h2 class="rl-h rl-in" style="--i:{{ idx }}" {{ block.shopify_attributes }}>{{ block.settings.text }}</h2>
+
+            {%- when 'featured' -%}
+              {%- capture href -%}{% render 'rite-link-url', url: block.settings.url, utm: section.settings.utm %}{%- endcapture -%}
+              <a class="rl-feat rl-feat--{{ block.settings.bg }} rl-in" style="--i:{{ idx }}" href="{{ href | strip }}"{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %} {{ block.shopify_attributes }}>
+                {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                {%- if block.settings.image != blank -%}
+                  <div class="rl-feat__media"><img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy"></div>
+                {%- endif -%}
+                <div class="rl-feat__body">
+                  <h3 class="rl-hd rl-feat__tt">{{ block.settings.title }}</h3>
+                  {%- if block.settings.text != blank -%}<p class="rl-feat__tx">{{ block.settings.text }}</p>{%- endif -%}
+                  <span class="rl-feat__cta">{{ block.settings.button_label | default: 'ver agora' }}<i>{% render 'rite-icon', icon: 'arrow' %}</i></span>
+                </div>
+              </a>
+
+            {%- when 'link' -%}
+              {%- capture href -%}{% render 'rite-link-url', url: block.settings.url, utm: section.settings.utm %}{%- endcapture -%}
+              <a class="rl-btn rl-btn--{{ block.settings.style }} rl-in{% if block.settings.pulse %} rl-pulse{% endif %}" style="--i:{{ idx }}" href="{{ href | strip }}"{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %} {{ block.shopify_attributes }}>
+                <span class="rl-btn__ico{% if block.settings.image != blank %} rl-btn__ico--img{% endif %}">
+                  {%- if block.settings.image != blank -%}
+                    <img src="{{ block.settings.image | image_url: width: 160 }}" alt="" loading="lazy">
+                  {%- elsif block.settings.icon != 'none' -%}
+                    {% render 'rite-icon', icon: block.settings.icon %}
+                  {%- endif -%}
+                </span>
+                <span class="rl-btn__txt">
+                  <span class="rl-btn__lb">{{ block.settings.label }}</span>
+                  {%- if block.settings.sub != blank -%}<span class="rl-btn__sb">{{ block.settings.sub }}</span>{%- endif -%}
+                </span>
+                {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                <span class="rl-btn__ar">{% render 'rite-icon', icon: 'arrow' %}</span>
+              </a>
+
+            {%- when 'product' -%}
+              {%- comment -%} produto avulso vira um botão com foto {%- endcomment -%}
+              {%- assign p = block.settings.product -%}
+              {%- if p != blank -%}
+                {%- capture href -%}{% render 'rite-link-url', url: p.url, utm: section.settings.utm %}{%- endcapture -%}
+                <a class="rl-btn rl-btn--{{ block.settings.style }} rl-in" style="--i:{{ idx }}" href="{{ href | strip }}" {{ block.shopify_attributes }}>
+                  <span class="rl-btn__ico{% if p.featured_image != blank %} rl-btn__ico--img{% endif %}">{%- if p.featured_image != blank -%}<img src="{{ p.featured_image | image_url: width: 160 }}" alt="">{%- else -%}{% render 'rite-icon', icon: 'bag' %}{%- endif -%}</span>
+                  <span class="rl-btn__txt">
+                    <span class="rl-btn__lb">{{ block.settings.label | default: p.title }}</span>
+                    <span class="rl-btn__sb">{{ p.price | money }}</span>
+                  </span>
+                  {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                  <span class="rl-btn__ar">{% render 'rite-icon', icon: 'arrow' %}</span>
+                </a>
+              {%- endif -%}
+
+          {%- endcase -%}
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if section.settings.show_products and section.settings.collection != blank and section.settings.collection.products_count > 0 -%}
+        <div class="rl-prods rl-in" style="--i:{{ idx | plus: 1 }}">
+          {%- if section.settings.products_heading != blank -%}<h2 class="rl-h">{{ section.settings.products_heading }}</h2>{%- endif -%}
+          <div class="rl-prods__row">
+            {%- for product in section.settings.collection.products limit: section.settings.products_limit -%}
+              {%- capture href -%}{% render 'rite-link-url', url: product.url, utm: section.settings.utm %}{%- endcapture -%}
+              <a class="rl-prod" href="{{ href | strip }}">
+                <span class="rl-prod__img">{%- if product.featured_image != blank -%}<img src="{{ product.featured_image | image_url: width: 420 }}" alt="{{ product.featured_image.alt | escape }}" loading="lazy">{%- endif -%}</span>
+                <span class="rl-prod__tt">{{ product.title }}</span>
+                <span class="rl-prod__pr">{{ product.price | money }}</span>
+              </a>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="rl-socs rl-in" style="--i:{{ idx | plus: 2 }}">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'social' and block.settings.url != blank -%}
+            <a class="rl-soc" href="{{ block.settings.url }}" aria-label="{{ block.settings.label | default: block.settings.icon | escape }}"{% unless block.settings.url contains 'mailto:' %} target="_blank" rel="noopener"{% endunless %} {{ block.shopify_attributes }}>{% render 'rite-icon', icon: block.settings.icon %}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.footer_text != blank -%}
+        <p class="rl-foot">{{ section.settings.footer_text }}</p>
+      {%- endif -%}
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Links da bio (Rite)",
+  "tag": "div",
+  "class": "rite-links-section",
+  "settings": [
+    { "type": "header", "content": "Cores e estilo" },
+    {
+      "type": "select", "id": "theme", "label": "Tema de cores", "default": "sun",
+      "options": [
+        { "value": "sun", "label": "Amarelo Rite" },
+        { "value": "cream", "label": "Creme" },
+        { "value": "ink", "label": "Escuro" },
+        { "value": "custom", "label": "Personalizado (use as cores abaixo)" }
+      ]
+    },
+    { "type": "color", "id": "c_bg", "label": "Personalizado · fundo", "default": "#FFC600" },
+    { "type": "color", "id": "c_ink", "label": "Personalizado · textos e contornos", "default": "#2D2A26" },
+    { "type": "color", "id": "c_btn", "label": "Personalizado · botões", "default": "#FBFAF8" },
+    { "type": "color", "id": "c_btn_text", "label": "Personalizado · texto dos botões", "default": "#2D2A26" },
+    { "type": "color", "id": "c_decor", "label": "Personalizado · desenhos decorativos", "default": "#FFEAA1" },
+    { "type": "color", "id": "c_accent", "label": "Cor de destaque (ícones, selos, botão do card)", "default": "#FFC600" },
+    {
+      "type": "select", "id": "btn_shape", "label": "Formato dos botões", "default": "pill",
+      "options": [
+        { "value": "pill", "label": "Pílula" },
+        { "value": "round", "label": "Arredondado" },
+        { "value": "square", "label": "Retangular suave" }
+      ]
+    },
+    {
+      "type": "select", "id": "btn_shadow", "label": "Sombra dos botões", "default": "offset",
+      "options": [
+        { "value": "offset", "label": "Sombra sólida (estilo sticker)" },
+        { "value": "soft", "label": "Sombra suave" },
+        { "value": "none", "label": "Sem sombra" }
+      ]
+    },
+    {
+      "type": "select", "id": "btn_size", "label": "Tamanho dos botões", "default": "cozy",
+      "options": [
+        { "value": "cozy", "label": "Confortável" },
+        { "value": "compact", "label": "Compacto (cabem mais links na tela)" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_decor", "label": "Mostrar desenhos decorativos (flor, brilho, coração, sol)", "default": true },
+    { "type": "image_picker", "id": "bg_image", "label": "Foto de fundo (opcional)" },
+    { "type": "range", "id": "bg_overlay", "label": "Cobertura da cor sobre a foto de fundo", "min": 0, "max": 95, "step": 5, "unit": "%", "default": 70 },
+
+    { "type": "header", "content": "Topo (hero)" },
+    { "type": "text", "id": "kicker", "label": "Selo pequeno acima do nome", "default": "cosmetics" },
+    { "type": "text", "id": "headline", "label": "Título grande", "default": "rite" },
+    { "type": "image_picker", "id": "logo", "label": "Logo no lugar do título (opcional)" },
+    { "type": "range", "id": "headline_scale", "label": "Tamanho do título", "min": 60, "max": 130, "step": 5, "unit": "%", "default": 100 },
+    { "type": "textarea", "id": "subtitle", "label": "Frase abaixo da foto", "default": "acompanha o seu ritmo." },
+    { "type": "image_picker", "id": "hero_image", "label": "Foto principal" },
+    {
+      "type": "select", "id": "hero_style", "label": "Moldura da foto", "default": "polaroid",
+      "options": [
+        { "value": "polaroid", "label": "Polaroid inclinada" },
+        { "value": "arch", "label": "Arco" },
+        { "value": "circle", "label": "Círculo" },
+        { "value": "none", "label": "Sem foto" }
+      ]
+    },
+    { "type": "range", "id": "hero_tilt", "label": "Inclinação da foto", "min": -12, "max": 12, "step": 1, "unit": "°", "default": -5 },
+    { "type": "text", "id": "hero_caption", "label": "Legenda da polaroid", "default": "rite ✦ ritmo" },
+    { "type": "text", "id": "sticker", "label": "Adesivo girando na foto (deixe vazio para esconder)", "default": "novo!" },
+
+    { "type": "header", "content": "Faixa animada no topo" },
+    { "type": "checkbox", "id": "show_marquee", "label": "Mostrar faixa", "default": false },
+    { "type": "text", "id": "marquee_text", "label": "Texto da faixa", "default": "frete grátis acima de R$ 199" },
+
+    { "type": "header", "content": "Produtos em destaque" },
+    { "type": "checkbox", "id": "show_products", "label": "Mostrar carrossel de produtos", "default": false },
+    { "type": "collection", "id": "collection", "label": "Coleção" },
+    { "type": "text", "id": "products_heading", "label": "Título", "default": "mais amadas" },
+    { "type": "range", "id": "products_limit", "label": "Quantidade de produtos", "min": 3, "max": 12, "step": 1, "default": 6 },
+
+    { "type": "header", "content": "Rodapé e medição" },
+    { "type": "text", "id": "footer_text", "label": "Texto do rodapé", "default": "rite cosmetics · acompanha o seu ritmo" },
+    { "type": "text", "id": "utm", "label": "UTM nos links internos", "default": "utm_source=instagram&utm_medium=bio", "info": "Adicionado só nos links do próprio site, para medir vendas vindas da bio. Deixe vazio para desligar." },
+
+    { "type": "header", "content": "Desktop" },
+    {
+      "type": "select", "id": "desktop_layout", "label": "Layout no computador", "default": "split",
+      "options": [
+        { "value": "split", "label": "2 colunas (marca à esquerda, links à direita)" },
+        { "value": "center", "label": "Coluna única centralizada" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Botão de link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Texto do botão", "default": "novo link" },
+        { "type": "text", "id": "sub", "label": "Texto pequeno abaixo (opcional)" },
+        { "type": "url", "id": "url", "label": "Link", "info": "Sem link, o botão fica escondido." },
+        {
+          "type": "select", "id": "icon", "label": "Ícone", "default": "sparkle",
+          "options": [
+            { "value": "bag", "label": "Sacola" },
+            { "value": "stick", "label": "Stick" },
+            { "value": "drop", "label": "Gota (óleo)" },
+            { "value": "gummy", "label": "Gummy (coração)" },
+            { "value": "sun", "label": "Sol" },
+            { "value": "sparkle", "label": "Brilho" },
+            { "value": "heart", "label": "Coração" },
+            { "value": "star", "label": "Estrela" },
+            { "value": "gift", "label": "Presente" },
+            { "value": "tag", "label": "Cupom / etiqueta" },
+            { "value": "truck", "label": "Entrega" },
+            { "value": "play", "label": "Play" },
+            { "value": "creator", "label": "Criadora / vídeo" },
+            { "value": "instagram", "label": "Instagram" },
+            { "value": "tiktok", "label": "TikTok" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "mail", "label": "E-mail" },
+            { "value": "pin", "label": "Localização" },
+            { "value": "link", "label": "Link" },
+            { "value": "none", "label": "Sem ícone" }
+          ]
+        },
+        { "type": "image_picker", "id": "image", "label": "Foto no lugar do ícone (opcional)" },
+        {
+          "type": "select", "id": "style", "label": "Estilo", "default": "solid",
+          "options": [
+            { "value": "solid", "label": "Cheio (cor do botão)" },
+            { "value": "highlight", "label": "Destaque (contraste forte)" },
+            { "value": "outline", "label": "Só contorno" }
+          ]
+        },
+        { "type": "text", "id": "badge", "label": "Selo (ex.: novo, -20%, hoje)" },
+        { "type": "checkbox", "id": "pulse", "label": "Pulsar suavemente (chama atenção)", "default": false },
+        { "type": "checkbox", "id": "new_tab", "label": "Abrir em nova aba", "default": false },
+        { "type": "text", "id": "start", "label": "Mostrar a partir de (AAAA-MM-DD)", "info": "Opcional. Ex.: 2026-11-27 para entrar no ar na Black Friday." },
+        { "type": "text", "id": "end", "label": "Esconder depois de (AAAA-MM-DD)", "info": "Opcional. O botão some sozinho depois dessa data." }
+      ]
+    },
+    {
+      "type": "featured",
+      "name": "Card de destaque",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Foto do card" },
+        { "type": "text", "id": "badge", "label": "Selo (ex.: novo, lançamento)" },
+        { "type": "text", "id": "title", "label": "Título", "default": "Novidade Rite" },
+        { "type": "textarea", "id": "text", "label": "Texto curto" },
+        { "type": "text", "id": "button_label", "label": "Texto do botão", "default": "ver agora" },
+        { "type": "url", "id": "url", "label": "Link", "info": "Sem link, o card fica escondido." },
+        {
+          "type": "select", "id": "bg", "label": "Cor do card", "default": "yellow",
+          "options": [
+            { "value": "yellow", "label": "Amarelo" },
+            { "value": "ink", "label": "Escuro" },
+            { "value": "white", "label": "Creme" },
+            { "value": "decor", "label": "Cor decorativa do tema" }
+          ]
+        },
+        { "type": "checkbox", "id": "new_tab", "label": "Abrir em nova aba", "default": false },
+        { "type": "text", "id": "start", "label": "Mostrar a partir de (AAAA-MM-DD)" },
+        { "type": "text", "id": "end", "label": "Esconder depois de (AAAA-MM-DD)" }
+      ]
+    },
+    {
+      "type": "product",
+      "name": "Produto",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Produto" },
+        { "type": "text", "id": "label", "label": "Nome no botão (vazio = nome do produto)" },
+        { "type": "text", "id": "badge", "label": "Selo (opcional)" },
+        {
+          "type": "select", "id": "style", "label": "Estilo", "default": "solid",
+          "options": [
+            { "value": "solid", "label": "Cheio" },
+            { "value": "highlight", "label": "Destaque" },
+            { "value": "outline", "label": "Só contorno" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Título de grupo",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Texto", "default": "para você" }
+      ]
+    },
+    {
+      "type": "social",
+      "name": "Rede social (rodapé)",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Ícone", "default": "instagram",
+          "options": [
+            { "value": "instagram", "label": "Instagram" },
+            { "value": "tiktok", "label": "TikTok" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "mail", "label": "E-mail" },
+            { "value": "play", "label": "YouTube / vídeo" },
+            { "value": "pin", "label": "Localização" },
+            { "value": "link", "label": "Link" }
+          ]
+        },
+        { "type": "url", "id": "url", "label": "Link" },
+        { "type": "text", "id": "label", "label": "Nome (para leitores de tela)" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Links da bio (Rite)" }
+  ]
+}
+{% endschema %}
