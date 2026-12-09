@@ -125,8 +125,8 @@
   #rl-{{ section.id }} .rl-frame--circle img, #rl-{{ section.id }} .rl-frame--circle .rl-ph { aspect-ratio:1; border-radius:0; }
   #rl-{{ section.id }} .rl-ph { background:var(--decor); display:flex; align-items:center; justify-content:center; color:var(--ink); }
   #rl-{{ section.id }} .rl-ph .rl-ico { width:42%; height:42%; opacity:.55; }
-  #rl-{{ section.id }} .rl-sub { margin-top:22px; font-size:17px; font-weight:500; line-height:1.45; max-width:30ch; color:var(--ink); }
-  #rl-{{ section.id }} .rl-sticker { position:absolute; z-index:4; right:-10%; bottom:-7%; width:92px; height:92px; border-radius:50%; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Gloock',Georgia,serif; font-size:18px; line-height:1.05; padding:10px; transform:rotate(14deg); animation:rl-wob 4.2s ease-in-out infinite; }
+  #rl-{{ section.id }} .rl-sub { position:relative; z-index:3; margin-top:22px; font-size:17px; font-weight:500; line-height:1.45; max-width:30ch; color:var(--ink); }
+  #rl-{{ section.id }} .rl-sticker { position:absolute; z-index:4; right:-13%; top:36%; width:92px; height:92px; border-radius:50%; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Gloock',Georgia,serif; font-size:18px; line-height:1.05; padding:10px; transform:rotate(14deg); animation:rl-wob 4.2s ease-in-out infinite; }
   @keyframes rl-wob { 0%,100%{ transform:rotate(14deg) scale(1);} 50%{ transform:rotate(8deg) scale(1.06);} }
 
   /* doodles */
@@ -136,7 +136,7 @@
   #rl-{{ section.id }} .rl-dd1 { width:104px; left:-26px; top:6px; animation:rl-fl 9s ease-in-out infinite; }
   #rl-{{ section.id }} .rl-dd2 { width:84px; right:-18px; top:150px; animation:rl-fl 11s ease-in-out -3s infinite reverse; }
   #rl-{{ section.id }} .rl-dd3 { width:92px; left:-20px; bottom:-18px; animation:rl-fl 10s ease-in-out -5s infinite; }
-  #rl-{{ section.id }} .rl-dd4 { width:44px; right:8%; bottom:22px; animation:rl-fl 8s ease-in-out -2s infinite; }
+  #rl-{{ section.id }} .rl-dd4 { width:44px; right:10%; bottom:-30px; animation:rl-fl 8s ease-in-out -2s infinite; }
   @keyframes rl-fl { 0%,100%{ transform:translateY(0) rotate(0);} 50%{ transform:translateY(-10px) rotate(8deg);} }
 
   /* lista de links */
@@ -171,6 +171,29 @@
   #rl-{{ section.id }} .rl-badge { position:absolute; top:-11px; right:18px; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; border-radius:999px; padding:2px 10px; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; transform:rotate(3deg); }
   #rl-{{ section.id }} .rl-pulse { animation:rl-in .6s cubic-bezier(.2,.8,.2,1) forwards, rl-pulse 2.6s ease-in-out 1.2s infinite; }
   @keyframes rl-pulse { 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.025);} }
+
+  /* cupom (copiar código) */
+  #rl-{{ section.id }} .rl-cp { position:relative; display:flex; flex-direction:column; gap:12px; padding:16px; border:2px solid var(--ink); border-radius:var(--r-card); background:var(--btn); color:var(--btn-fg); box-shadow:var(--sh); }
+  #rl-{{ section.id }} .rl-cp--highlight { background:var(--hi); color:var(--hi-fg); }
+  #rl-{{ section.id }} .rl-cp--natal { background:#581221; color:#FFD86E; border-color:#581221; }
+  #rl-{{ section.id }} .rl-cp--natal .rl-btn__ico { background:#FFD86E; color:#581221; border-color:#FFD86E; }
+  #rl-{{ section.id }} .rl-cp__top { display:flex; align-items:center; gap:14px; }
+  #rl-{{ section.id }} .rl-cp__row { display:flex; flex-wrap:wrap; gap:10px; }
+  #rl-{{ section.id }} .rl-cp__code { flex:1 1 200px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 8px 8px 14px; border:2px dashed currentColor; border-radius:calc(var(--r-card) - 8px); background:rgba(255,255,255,.4); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:transform .2s cubic-bezier(.2,.8,.2,1), background .2s; }
+  #rl-{{ section.id }} .rl-cp--highlight .rl-cp__code, #rl-{{ section.id }} .rl-cp--natal .rl-cp__code { background:rgba(255,255,255,.08); }
+  #rl-{{ section.id }} .rl-cp__code:hover { transform:translateY(-2px); }
+  #rl-{{ section.id }} .rl-cp__code:active { transform:scale(.98); }
+  #rl-{{ section.id }} .rl-cp__code:focus-visible, #rl-{{ section.id }} .rl-cp__go:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  #rl-{{ section.id }} .rl-cp__c { font-size:19px; font-weight:700; letter-spacing:.1em; line-height:1.1; overflow-wrap:anywhere; }
+  #rl-{{ section.id }} .rl-cp__c--long { font-size:16px; letter-spacing:.06em; }
+  #rl-{{ section.id }} .rl-cp__act { flex:none; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; border-radius:999px; padding:6px 12px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  #rl-{{ section.id }} .rl-cp__code.is-copied .rl-cp__act { background:#2D2A26; color:#fff; }
+  #rl-{{ section.id }} .rl-cp__go { flex:none; display:flex; align-items:center; padding:0 16px; min-height:46px; border:2px solid currentColor; border-radius:calc(var(--r-card) - 8px); font-size:13px; font-weight:600; letter-spacing:.04em; transition:background .2s, color .2s; }
+  #rl-{{ section.id }} .rl-cp__go:hover { background:currentColor; }
+  #rl-{{ section.id }} .rl-cp__go:hover { color:var(--btn); }
+  #rl-{{ section.id }} .rl-cp--highlight .rl-cp__go:hover { color:var(--hi); }
+  #rl-{{ section.id }} .rl-cp--natal .rl-cp__go:hover { color:#581221; }
+  #rl-{{ section.id }} .rl-cp__rules { font-size:12px; line-height:1.45; opacity:.78; }
 
   /* destaque (card grande) */
   #rl-{{ section.id }} .rl-feat { position:relative; display:block; border:2px solid var(--ink); border-radius:var(--r-card); overflow:hidden; box-shadow:var(--sh); transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; background:var(--decor); color:var(--ink); }
@@ -305,7 +328,11 @@
           {%- assign end_n = block.settings.end | date: '%s' | plus: 86399 -%}
           {%- if block.settings.start != blank and start_n > now_n -%}{%- assign show = false -%}{%- endif -%}
           {%- if block.settings.end != blank and end_n < now_n and end_n > 86399 -%}{%- assign show = false -%}{%- endif -%}
-          {%- if block.settings.url == blank -%}{%- assign show = false -%}{%- endif -%}
+          {%- if block.type == 'coupon' -%}
+            {%- if block.settings.code == blank -%}{%- assign show = false -%}{%- endif -%}
+          {%- elsif block.settings.url == blank -%}
+            {%- assign show = false -%}
+          {%- endif -%}
         {%- endif -%}
 
         {%- if show and block.type != 'social' -%}
@@ -347,6 +374,29 @@
                   <span class="rl-feat__cta">{{ block.settings.button_label | default: 'ver agora' }}<i><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#rl-i-arrow"/></svg></i></span>
                 </div>
               </a>
+
+            {%- when 'coupon' -%}
+              {%- assign code = block.settings.code | strip | upcase -%}
+              <div class="rl-cp rl-cp--{{ block.settings.style }} rl-in" style="--i:{{ idx }}" {{ block.shopify_attributes }}>
+                {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                <div class="rl-cp__top">
+                  <span class="rl-btn__ico"><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#rl-i-tag"/></svg></span>
+                  <span class="rl-btn__txt">
+                    <span class="rl-btn__lb">{{ block.settings.label }}</span>
+                    {%- if block.settings.sub != blank -%}<span class="rl-btn__sb">{{ block.settings.sub }}</span>{%- endif -%}
+                  </span>
+                </div>
+                <div class="rl-cp__row">
+                  <button type="button" class="rl-cp__code" data-rl-copy="{{ code | escape }}" data-copied="{{ block.settings.copied_label | default: 'copiado!' | escape }}" aria-label="Copiar cupom {{ code | escape }}">
+                    <span class="rl-cp__c{% assign code_len = code | size %}{% if code_len > 11 %} rl-cp__c--long{% endif %}">{{ code }}</span>
+                    <span class="rl-cp__act">{{ block.settings.copy_label | default: 'copiar' }}</span>
+                  </button>
+                  {%- if block.settings.shop_url != blank -%}
+                    <a class="rl-cp__go" href="/discount/{{ code | url_encode }}?redirect={{ block.settings.shop_url | url_encode }}">{{ block.settings.go_label | default: 'usar agora' }}</a>
+                  {%- endif -%}
+                </div>
+                {%- if block.settings.rules != blank -%}<p class="rl-cp__rules">{{ block.settings.rules }}</p>{%- endif -%}
+              </div>
 
             {%- when 'link' -%}
               {%- liquid
@@ -472,6 +522,34 @@
   </div>
 </section>
 
+<script>
+(function () {
+  var root = document.getElementById('rl-{{ section.id }}');
+  if (!root) return;
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rl-copy]');
+    if (!b) return;
+    var code = b.getAttribute('data-rl-copy');
+    function done() {
+      var a = b.querySelector('.rl-cp__act');
+      if (!a.getAttribute('data-label')) a.setAttribute('data-label', a.textContent);
+      a.textContent = b.getAttribute('data-copied');
+      b.classList.add('is-copied');
+      clearTimeout(b._rlT);
+      b._rlT = setTimeout(function () { a.textContent = a.getAttribute('data-label'); b.classList.remove('is-copied'); }, 2200);
+    }
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = code; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(t); done();
+    }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(code).then(done, fallback); } else { fallback(); }
+  });
+})();
+</script>
+
 {% schema %}
 {
   "name": "Links da bio (Rite)",
@@ -539,7 +617,7 @@
       ]
     },
     { "type": "range", "id": "hero_tilt", "label": "Inclinação da foto", "min": -12, "max": 12, "step": 1, "unit": "°", "default": -5 },
-    { "type": "text", "id": "hero_caption", "label": "Legenda da polaroid", "default": "rite ✦ ritmo" },
+    { "type": "text", "id": "hero_caption", "label": "Legenda da polaroid", "default": "links úteis da rite" },
     { "type": "text", "id": "sticker", "label": "Adesivo girando na foto (deixe vazio para esconder)", "default": "novo!" },
 
     { "type": "header", "content": "Faixa animada no topo" },
@@ -613,6 +691,31 @@
         { "type": "checkbox", "id": "new_tab", "label": "Abrir em nova aba", "default": false },
         { "type": "text", "id": "start", "label": "Mostrar a partir de (AAAA-MM-DD)", "info": "Opcional. Ex.: 2026-11-27 para entrar no ar na Black Friday." },
         { "type": "text", "id": "end", "label": "Esconder depois de (AAAA-MM-DD)", "info": "Opcional. O botão some sozinho depois dessa data." }
+      ]
+    },
+    {
+      "type": "coupon",
+      "name": "Cupom (copiar código)",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Título", "default": "cupom de primeira compra" },
+        { "type": "text", "id": "sub", "label": "Texto pequeno", "default": "use na sua primeira compra na Rite" },
+        { "type": "text", "id": "code", "label": "Código do cupom", "default": "PRIMEIRACOMPRA", "info": "É o mesmo código criado em Descontos no Shopify. Sem código, o bloco fica escondido." },
+        { "type": "text", "id": "badge", "label": "Selo (ex.: -10%)", "default": "-10%" },
+        { "type": "text", "id": "rules", "label": "Regras (letra miúda)", "default": "válido apenas para a primeira compra." },
+        { "type": "text", "id": "copy_label", "label": "Texto do botão de copiar", "default": "copiar" },
+        { "type": "text", "id": "copied_label", "label": "Texto depois de copiar", "default": "copiado!" },
+        { "type": "url", "id": "shop_url", "label": "Botão \"usar agora\" leva para", "info": "Aplica o cupom automaticamente e abre esta página. Deixe vazio para mostrar só o botão de copiar." },
+        { "type": "text", "id": "go_label", "label": "Texto do botão \"usar agora\"", "default": "usar agora" },
+        {
+          "type": "select", "id": "style", "label": "Estilo", "default": "highlight",
+          "options": [
+            { "value": "solid", "label": "Cheio (cor do botão)" },
+            { "value": "highlight", "label": "Destaque (contraste forte)" },
+            { "value": "natal", "label": "Natalino (vinho e dourado)" }
+          ]
+        },
+        { "type": "text", "id": "start", "label": "Mostrar a partir de (AAAA-MM-DD)" },
+        { "type": "text", "id": "end", "label": "Esconder depois de (AAAA-MM-DD)" }
       ]
     },
     {
