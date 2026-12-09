@@ -82,7 +82,7 @@
           "type": "coupon",
           "settings": {
             "label": "10% off na sua primeira compra",
-            "sub": "dê o primeiro passo no seu ritual com um desconto especial",
+            "sub": "comece seu ritual com um desconto especial",
             "code": "RITExWELCOME",
             "badge": "-10%",
             "badge_color": "butter",
