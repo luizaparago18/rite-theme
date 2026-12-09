@@ -177,9 +177,8 @@
   #rl-{{ section.id }} .rl-badge--sun, #rl-{{ section.id }} .rl-badge--butter, #rl-{{ section.id }} .rl-badge--natal, #rl-{{ section.id }} .rl-badge--white, #rl-{{ section.id }} .rl-badge--ink { box-shadow:1px 2px 0 rgba(0,0,0,.22); }
   #rl-{{ section.id }} .rl-btn:has(.rl-badge) { padding-top:11px; }
   #rl-{{ section.id }} .rl-btn .rl-badge { top:-11px; }
-  #rl-{{ section.id }} .rl-pulse::before, #rl-{{ section.id }} .rl-pulse::after { content:""; position:absolute; inset:-3px; border-radius:inherit; border:3px solid var(--ink); opacity:0; pointer-events:none; animation:rl-ring 2s ease-out 1s infinite; }
-  #rl-{{ section.id }} .rl-pulse::after { animation-delay:1.7s; }
-  @keyframes rl-ring { 0% { opacity:.9; transform:scale(1,1); } 70%,100% { opacity:0; transform:scale(1.07,1.28); } }
+  #rl-{{ section.id }} .rl-pulse { animation:rl-in .6s cubic-bezier(.2,.8,.2,1) forwards, rl-pulse 1.5s ease-in-out .8s infinite; }
+  @keyframes rl-pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.055); } }
 
   /* cupom (copiar código) */
   #rl-{{ section.id }} .rl-cp { position:relative; display:flex; flex-direction:column; gap:8px; padding:10px; border:2px solid var(--ink); border-radius:var(--r-card); background:var(--btn); color:var(--btn-fg); box-shadow:var(--sh); }
@@ -216,6 +215,7 @@
   #rl-{{ section.id }} .rl-feat--natal .rl-feat__cta i { background:#581221; color:#FFD86E; }
   #rl-{{ section.id }} .rl-feat--white { background:#FBFAF8; color:#2D2A26; }
   #rl-{{ section.id }} .rl-feat__media { aspect-ratio:2.5/1; overflow:hidden; border-bottom:2px solid var(--ink); background:rgba(0,0,0,.06); }
+  #rl-{{ section.id }} .rl-feat__media picture { display:block; width:100%; height:100%; }
   #rl-{{ section.id }} .rl-feat__media img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
   #rl-{{ section.id }} .rl-feat:hover .rl-feat__media img { transform:scale(1.05); }
   #rl-{{ section.id }} .rl-feat__body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
@@ -422,7 +422,7 @@
               <a class="rl-feat rl-feat--{{ block.settings.bg }} rl-in" style="--i:{{ idx }}" href="{{ href | strip }}"{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %} {{ block.shopify_attributes }}>
                 {%- if block.settings.badge != blank -%}{%- assign bc = block.settings.badge_color -%}{%- if bc == blank or bc == 'inherit' -%}{%- assign bc = section.settings.badge_color -%}{%- endif -%}<span class="rl-badge rl-badge--{{ bc | default: 'auto' }}">{{ block.settings.badge }}</span>{%- endif -%}
                 {%- if block.settings.image != blank -%}
-                  <div class="rl-feat__media"><img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy"></div>
+                  <div class="rl-feat__media"><picture>{%- if block.settings.image_mobile != blank -%}<source media="(max-width: 959px)" srcset="{{ block.settings.image_mobile | image_url: width: 900 }}">{%- endif -%}<img src="{{ block.settings.image | image_url: width: 1200 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy"></picture></div>
                 {%- endif -%}
                 <div class="rl-feat__body">
                   <h3 class="rl-hd rl-feat__tt">{{ block.settings.title }}</h3>
@@ -784,6 +784,7 @@
       "name": "Card de destaque",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Foto do card" },
+        { "type": "image_picker", "id": "image_mobile", "label": "Foto do card no celular (opcional)", "info": "Formato horizontal 2,5:1, ex.: 1600 x 640. Vazio = usa a foto principal." },
         { "type": "text", "id": "badge", "label": "Selo (ex.: novo, lançamento)" },
         { "type": "select", "id": "badge_color", "label": "Cor do selo", "options": [ { "value": "inherit", "label": "Seguir o padrão da página" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "butter", "label": "Amarelo manteiga" }, { "value": "natal", "label": "Vermelho natalino" }, { "value": "white", "label": "Branco" }, { "value": "ink", "label": "Cinza/preto Rite" } ], "default": "inherit" },
         { "type": "text", "id": "title", "label": "Título", "default": "Novidade Rite" },
