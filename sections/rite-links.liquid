@@ -169,6 +169,12 @@
   #rl-{{ section.id }} .rl-btn:hover .rl-btn__ar .rl-ico { color:var(--btn); }
   #rl-{{ section.id }} .rl-btn--highlight:hover .rl-btn__ar .rl-ico { color:var(--hi); }
   #rl-{{ section.id }} .rl-badge { position:absolute; top:-9px; right:16px; background:var(--accent); color:#2D2A26; border:2px solid #2D2A26; border-radius:999px; padding:1px 8px; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; transform:rotate(3deg); }
+  #rl-{{ section.id }} .rl-badge--sun { background:#FFC600; color:#2D2A26; border-color:#2D2A26; }
+  #rl-{{ section.id }} .rl-badge--butter { background:#FFEAA1; color:#2D2A26; border-color:#8A6A00; }
+  #rl-{{ section.id }} .rl-badge--natal { background:#581221; color:#FFF5D1; border-color:#FFD86E; }
+  #rl-{{ section.id }} .rl-badge--white { background:#FFFFFF; color:#2D2A26; border-color:#2D2A26; }
+  #rl-{{ section.id }} .rl-badge--ink { background:#2D2A26; color:#FFC600; border-color:#FFC600; }
+  #rl-{{ section.id }} .rl-badge--sun, #rl-{{ section.id }} .rl-badge--butter, #rl-{{ section.id }} .rl-badge--natal, #rl-{{ section.id }} .rl-badge--white, #rl-{{ section.id }} .rl-badge--ink { box-shadow:1px 2px 0 rgba(0,0,0,.22); }
   #rl-{{ section.id }} .rl-pulse { animation:rl-in .6s cubic-bezier(.2,.8,.2,1) forwards, rl-pulse 2.6s ease-in-out 1.2s infinite; }
   @keyframes rl-pulse { 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.025);} }
 
@@ -391,7 +397,7 @@
   endif
 -%}
               <a class="rl-feat rl-feat--{{ block.settings.bg }} rl-in" style="--i:{{ idx }}" href="{{ href | strip }}"{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %} {{ block.shopify_attributes }}>
-                {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                {%- if block.settings.badge != blank -%}{%- assign bc = block.settings.badge_color -%}{%- if bc == blank or bc == 'default' -%}{%- assign bc = section.settings.badge_color -%}{%- endif -%}<span class="rl-badge rl-badge--{{ bc | default: 'auto' }}">{{ block.settings.badge }}</span>{%- endif -%}
                 {%- if block.settings.image != blank -%}
                   <div class="rl-feat__media"><img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy"></div>
                 {%- endif -%}
@@ -405,7 +411,7 @@
             {%- when 'coupon' -%}
               {%- assign code = block.settings.code | strip | upcase -%}
               <div class="rl-cp rl-cp--{{ block.settings.style }} rl-in" style="--i:{{ idx }}" {{ block.shopify_attributes }}>
-                {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                {%- if block.settings.badge != blank -%}{%- assign bc = block.settings.badge_color -%}{%- if bc == blank or bc == 'default' -%}{%- assign bc = section.settings.badge_color -%}{%- endif -%}<span class="rl-badge rl-badge--{{ bc | default: 'auto' }}">{{ block.settings.badge }}</span>{%- endif -%}
                 <div class="rl-cp__top">
                   <span class="rl-btn__ico"><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#rl-i-tag"/></svg></span>
                   <span class="rl-btn__txt">
@@ -457,7 +463,7 @@
                   <span class="rl-btn__lb">{{ block.settings.label }}</span>
                   {%- if block.settings.sub != blank -%}<span class="rl-btn__sb">{{ block.settings.sub }}</span>{%- endif -%}
                 </span>
-                {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                {%- if block.settings.badge != blank -%}{%- assign bc = block.settings.badge_color -%}{%- if bc == blank or bc == 'default' -%}{%- assign bc = section.settings.badge_color -%}{%- endif -%}<span class="rl-badge rl-badge--{{ bc | default: 'auto' }}">{{ block.settings.badge }}</span>{%- endif -%}
                 <span class="rl-btn__ar"><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#rl-i-arrow"/></svg></span>
               </a>
 
@@ -490,7 +496,7 @@
                     <span class="rl-btn__lb">{{ block.settings.label | default: p.title }}</span>
                     <span class="rl-btn__sb">{{ p.price | money }}</span>
                   </span>
-                  {%- if block.settings.badge != blank -%}<span class="rl-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                  {%- if block.settings.badge != blank -%}{%- assign bc = block.settings.badge_color -%}{%- if bc == blank or bc == 'default' -%}{%- assign bc = section.settings.badge_color -%}{%- endif -%}<span class="rl-badge rl-badge--{{ bc | default: 'auto' }}">{{ block.settings.badge }}</span>{%- endif -%}
                   <span class="rl-btn__ar"><svg class="rl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#rl-i-arrow"/></svg></span>
                 </a>
               {%- endif -%}
@@ -646,6 +652,7 @@
     { "type": "range", "id": "hero_tilt", "label": "Inclinação da foto", "min": -12, "max": 12, "step": 1, "unit": "°", "default": -5 },
     { "type": "text", "id": "hero_caption", "label": "Legenda da polaroid", "default": "links úteis da rite" },
     { "type": "text", "id": "sticker", "label": "Adesivo girando na foto (deixe vazio para esconder)", "default": "novo!" },
+    { "type": "select", "id": "badge_color", "label": "Cor padrão dos selos", "options": [ { "value": "auto", "label": "Automática (segue o tema)" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "butter", "label": "Amarelo manteiga" }, { "value": "natal", "label": "Vermelho natalino" }, { "value": "white", "label": "Branco" }, { "value": "ink", "label": "Cinza/preto Rite" } ], "default": "auto" },
 
     { "type": "header", "content": "Faixa animada no topo" },
     { "type": "checkbox", "id": "show_marquee", "label": "Mostrar faixa", "default": false },
@@ -714,6 +721,7 @@
           ]
         },
         { "type": "text", "id": "badge", "label": "Selo (ex.: novo, -20%, hoje)" },
+        { "type": "select", "id": "badge_color", "label": "Cor do selo", "options": [ { "value": "default", "label": "Seguir o padrão da página" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "butter", "label": "Amarelo manteiga" }, { "value": "natal", "label": "Vermelho natalino" }, { "value": "white", "label": "Branco" }, { "value": "ink", "label": "Cinza/preto Rite" } ], "default": "default" },
         { "type": "checkbox", "id": "pulse", "label": "Pulsar suavemente (chama atenção)", "default": false },
         { "type": "checkbox", "id": "new_tab", "label": "Abrir em nova aba", "default": false },
         { "type": "text", "id": "start", "label": "Mostrar a partir de (AAAA-MM-DD)", "info": "Opcional. Ex.: 2026-11-27 para entrar no ar na Black Friday." },
@@ -728,6 +736,7 @@
         { "type": "text", "id": "sub", "label": "Texto pequeno", "default": "use na sua primeira compra na Rite" },
         { "type": "text", "id": "code", "label": "Código do cupom", "default": "PRIMEIRACOMPRA", "info": "É o mesmo código criado em Descontos no Shopify. Sem código, o bloco fica escondido." },
         { "type": "text", "id": "badge", "label": "Selo (ex.: -10%)", "default": "-10%" },
+        { "type": "select", "id": "badge_color", "label": "Cor do selo", "options": [ { "value": "default", "label": "Seguir o padrão da página" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "butter", "label": "Amarelo manteiga" }, { "value": "natal", "label": "Vermelho natalino" }, { "value": "white", "label": "Branco" }, { "value": "ink", "label": "Cinza/preto Rite" } ], "default": "default" },
         { "type": "text", "id": "rules", "label": "Regras (letra miúda)", "default": "válido apenas para a primeira compra." },
         { "type": "text", "id": "copy_label", "label": "Texto do botão de copiar", "default": "copiar" },
         { "type": "text", "id": "copied_label", "label": "Texto depois de copiar", "default": "copiado!" },
@@ -751,6 +760,7 @@
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Foto do card" },
         { "type": "text", "id": "badge", "label": "Selo (ex.: novo, lançamento)" },
+        { "type": "select", "id": "badge_color", "label": "Cor do selo", "options": [ { "value": "default", "label": "Seguir o padrão da página" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "butter", "label": "Amarelo manteiga" }, { "value": "natal", "label": "Vermelho natalino" }, { "value": "white", "label": "Branco" }, { "value": "ink", "label": "Cinza/preto Rite" } ], "default": "default" },
         { "type": "text", "id": "title", "label": "Título", "default": "Novidade Rite" },
         { "type": "textarea", "id": "text", "label": "Texto curto" },
         { "type": "text", "id": "button_label", "label": "Texto do botão", "default": "ver agora" },
@@ -777,6 +787,7 @@
         { "type": "product", "id": "product", "label": "Produto" },
         { "type": "text", "id": "label", "label": "Nome no botão (vazio = nome do produto)" },
         { "type": "text", "id": "badge", "label": "Selo (opcional)" },
+        { "type": "select", "id": "badge_color", "label": "Cor do selo", "options": [ { "value": "default", "label": "Seguir o padrão da página" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "butter", "label": "Amarelo manteiga" }, { "value": "natal", "label": "Vermelho natalino" }, { "value": "white", "label": "Branco" }, { "value": "ink", "label": "Cinza/preto Rite" } ], "default": "default" },
         {
           "type": "select", "id": "style", "label": "Estilo", "default": "solid",
           "options": [
