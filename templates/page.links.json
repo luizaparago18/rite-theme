@@ -1,1 +1,47 @@
-
+{
+  "layout": "links",
+  "sections": {
+    "main": {
+      "type": "rite-links",
+      "blocks": {
+        "feat": {
+          "type": "featured",
+          "settings": {
+            "badge": "novo",
+            "title": "Beauty Gummies",
+            "text": "Cuidado de dentro para fora, em uma gummy por dia.",
+            "button_label": "conhecer",
+            "url": "/collections/all",
+            "bg": "ink"
+          }
+        },
+        "l1": {
+          "type": "link",
+          "settings": { "label": "comprar no site", "sub": "tudo da Rite num só lugar", "url": "/collections/all", "icon": "bag", "style": "highlight", "pulse": true }
+        },
+        "l2": {
+          "type": "link",
+          "settings": { "label": "sticks de proteção", "sub": "FPS 80 e multifuncional", "url": "/collections/all", "icon": "stick", "style": "solid" }
+        },
+        "l3": {
+          "type": "link",
+          "settings": { "label": "óleos capilares", "sub": "Vitality e Luminous Energy", "url": "/collections/all", "icon": "drop", "style": "solid" }
+        },
+        "l4": {
+          "type": "link",
+          "settings": { "label": "seja criadora Rite", "sub": "UGC playbook e como participar", "url": "/pages/ugc", "icon": "creator", "style": "outline" }
+        },
+        "l5": {
+          "type": "link",
+          "settings": { "label": "fale com a gente", "sub": "WhatsApp", "url": "https://wa.me/", "icon": "whatsapp", "style": "outline", "new_tab": true }
+        },
+        "s1": { "type": "social", "settings": { "icon": "instagram", "url": "https://www.instagram.com/", "label": "Instagram" } },
+        "s2": { "type": "social", "settings": { "icon": "tiktok", "url": "https://www.tiktok.com/", "label": "TikTok" } },
+        "s3": { "type": "social", "settings": { "icon": "mail", "url": "mailto:marketing@ritecosmetics.com", "label": "E-mail" } }
+      },
+      "block_order": ["feat", "l1", "l2", "l3", "l4", "l5", "s1", "s2", "s3"],
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}
