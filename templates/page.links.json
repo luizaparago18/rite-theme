@@ -49,8 +49,8 @@
         "l2": {
           "type": "link",
           "settings": {
-            "label": "protetor solar em bastão | fps 80",
-            "sub": "altíssima proteção sem craquelar ou derreter",
+            "label": "protetor solar em bastão",
+            "sub": "fps 80 | não craquela e não derrete!",
             "url": "shopify://products/bastao-multifuncional-rite-fps-30",
             "icon": "stick",
             "style": "solid",
@@ -65,8 +65,8 @@
         "l3": {
           "type": "link",
           "settings": {
-            "label": "pré-treino capilar: óleos de tratamento",
-            "sub": "proteção contra suor e fontes de calor + zero frizz",
+            "label": "óleos capilares",
+            "sub": "proteção térmica e zero frizz",
             "url": "shopify://collections/cabelo",
             "icon": "drop",
             "style": "solid",
