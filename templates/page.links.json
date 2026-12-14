@@ -13,23 +13,6 @@
     "main": {
       "type": "rite-links",
       "blocks": {
-        "feat": {
-          "type": "featured",
-          "settings": {
-            "image": "shopify://shop_images/live1212.webp",
-            "image_mobile": "shopify://shop_images/livemobile.webp",
-            "badge": "descontos inéditos",
-            "badge_color": "natal",
-            "title": "Live 12.12 às 10h",
-            "text": "Siga a @ritecosmetics no TikTok para não perder a live 12.12 com descontos inéditos!",
-            "button_label": "seguir a rite",
-            "url": "https://www.tiktok.com/@ritecosmetics",
-            "bg": "ink",
-            "new_tab": false,
-            "start": "",
-            "end": ""
-          }
-        },
         "l1": {
           "type": "link",
           "settings": {
@@ -170,7 +153,6 @@
         }
       },
       "block_order": [
-        "feat",
         "l1",
         "l2",
         "l3",
