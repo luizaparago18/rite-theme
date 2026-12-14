@@ -1,0 +1,144 @@
+{%- comment -%}
+  Rite · Página do cupom (aparece depois do questionário). Autônoma: sem snippets.
+{%- endcomment -%}
+{%- liquid
+  assign th = section.settings.theme
+  assign sid = section.id
+  assign code = section.settings.code | strip
+-%}
+
+<style>
+  html, body { background:{% case th %}{% when 'cream' %}#FBFAF8{% when 'butter' %}#FFEAA1{% when 'ink' %}#2D2A26{% when 'natal' %}#581221{% else %}#FFC600{% endcase %}; }
+  #rc-{{ sid }} { --bg:#FFC600; --ink:#2D2A26; --card:#FFC600; --card-fg:#2D2A26; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#FFEAA1; --mut:rgba(45,42,38,.72);
+    position:relative; overflow:hidden; overflow:clip; min-height:100vh; min-height:100svh; background:var(--bg); color:var(--ink); font-family:'Poppins',-apple-system,sans-serif; display:flex; }
+  #rc-{{ sid }}.rc--butter { --bg:#FFEAA1; --dot:#FFC600; }
+  #rc-{{ sid }}.rc--cream { --bg:#FBFAF8; --dot:#FFEAA1; }
+  #rc-{{ sid }}.rc--ink   { --bg:#2D2A26; --ink:#FFF5D1; --card:#FFC600; --card-fg:#2D2A26; --edge:#FFF5D1; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#4A453F; --mut:rgba(255,245,209,.7); }
+  #rc-{{ sid }}.rc--natal { --bg:#581221; --ink:#FFF5D1; --card:#FFD86E; --card-fg:#581221; --acc:#FFD86E; --acc-fg:#581221; --dot:#7A1B31; --mut:rgba(255,245,209,.75); }
+  #rc-{{ sid }} *, #rc-{{ sid }} *::before, #rc-{{ sid }} *::after { box-sizing:border-box; }
+  {%- if section.settings.show_dots %}
+  #rc-{{ sid }}::before { content:""; position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(circle, color-mix(in srgb, var(--dot) 45%, transparent) 2.4px, transparent 2.9px); background-size:22px 22px; background-position:11px 11px; }
+  {%- endif %}
+  #rc-{{ sid }} .rc-wrap { position:relative; z-index:1; width:100%; max-width:520px; margin:auto; padding:28px 20px calc(40px + env(safe-area-inset-bottom)); text-align:center; }
+  #rc-{{ sid }} .rc-logo { display:block; margin:0 auto 10px; max-width:140px; height:auto; }
+  #rc-{{ sid }} .rc-kicker { display:inline-block; font-size:10px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; border:2px solid var(--ink); border-radius:999px; padding:3px 11px 3px 14px; margin-bottom:10px; }
+  #rc-{{ sid }} .rc-title { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:clamp(40px, 12vw, 62px); line-height:1.02; letter-spacing:-.02em; margin:0; text-wrap:balance; }
+  #rc-{{ sid }} .rc-sub { margin:12px auto 22px; max-width:32ch; font-size:14.5px; line-height:1.5; font-weight:500; text-wrap:balance; }
+  #rc-{{ sid }} .rc-ticket { --edge:#2D2A26; position:relative; background:var(--card); color:var(--card-fg); border:2px solid var(--edge); border-radius:26px; padding:20px 18px 18px; box-shadow:3px 4px 0 var(--edge); text-align:left; animation:rc-pop .55s cubic-bezier(.2,.9,.3,1.2); }
+  #rc-{{ sid }}.rc--ink .rc-ticket { --edge:#FFF5D1; }
+  #rc-{{ sid }} .rc-tag { display:inline-flex; align-items:center; gap:8px; font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; background:#2D2A26; color:var(--card); border-radius:999px; padding:5px 12px; margin-bottom:12px; }
+  #rc-{{ sid }}.rc--natal .rc-tag { background:#581221; color:#FFD86E; }
+  #rc-{{ sid }} .rc-offer { font-family:'Gloock',Georgia,serif; font-size:27px; line-height:1.08; margin:0; text-wrap:balance; }
+  #rc-{{ sid }} .rc-perf { position:relative; border-top:2px dashed color-mix(in srgb, var(--card-fg) 55%, transparent); margin:18px -18px 18px; }
+  #rc-{{ sid }} .rc-perf::before, #rc-{{ sid }} .rc-perf::after { content:""; position:absolute; top:-13px; width:24px; height:24px; border-radius:50%; background:var(--bg); border:2px solid var(--edge); }
+  #rc-{{ sid }} .rc-perf::before { left:-14px; clip-path:inset(0 0 0 50%); }
+  #rc-{{ sid }} .rc-perf::after { right:-14px; clip-path:inset(0 50% 0 0); }
+  #rc-{{ sid }} .rc-code { appearance:none; width:100%; font:inherit; display:flex; align-items:center; justify-content:space-between; gap:10px; border:2px dashed var(--card-fg); border-radius:16px; background:#FBFAF8; color:#2D2A26; padding:12px 12px 12px 16px; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; }
+  #rc-{{ sid }}.rc--natal .rc-code { color:#581221; background:#FFF5D1; }
+  #rc-{{ sid }} .rc-c { font-weight:700; font-size:clamp(15px, 4.6vw, 22px); letter-spacing:.07em; word-break:break-all; }
+  #rc-{{ sid }} .rc-act { flex:none; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:#2D2A26; color:var(--card); border-radius:999px; padding:7px 14px; }
+  #rc-{{ sid }}.rc--natal .rc-act { background:#581221; color:#FFD86E; }
+  #rc-{{ sid }} .rc-code.is-copied .rc-act { background:#2E7D32; color:#fff; }
+  #rc-{{ sid }} .rc-go { display:flex; align-items:center; justify-content:center; margin-top:12px; font-weight:700; font-size:15px; text-decoration:none; border:2px solid #2D2A26; background:#2D2A26; color:var(--card); border-radius:999px; padding:14px 18px; box-shadow:2px 3px 0 color-mix(in srgb, #2D2A26 35%, transparent); }
+  #rc-{{ sid }}.rc--natal .rc-go { background:#581221; border-color:#581221; color:#FFD86E; }
+  #rc-{{ sid }} .rc-rules { margin:12px 2px 0; font-size:9px; line-height:1.35; opacity:.7; letter-spacing:.01em; }
+  #rc-{{ sid }} .rc-gate { display:none; }
+  #rc-{{ sid }} .rc-gate a { display:inline-block; font-weight:700; font-size:15px; padding:13px 26px; border-radius:999px; border:2px solid var(--ink); background:var(--acc); color:var(--acc-fg); text-decoration:none; box-shadow:2px 3px 0 var(--ink); }
+  #rc-{{ sid }}.is-locked .rc-ticket { display:none; }
+  #rc-{{ sid }}.is-locked .rc-gate { display:block; }
+  #rc-{{ sid }}.is-locked .rc-title, #rc-{{ sid }}.is-locked .rc-sub { display:none; }
+  #rc-{{ sid }} .rc-gate h2 { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:34px; line-height:1.05; margin:0 0 10px; }
+  #rc-{{ sid }} .rc-gate p { margin:0 auto 20px; max-width:30ch; font-size:14.5px; line-height:1.5; }
+  #rc-{{ sid }} .rc-back { margin-top:22px; font-size:13px; }
+  #rc-{{ sid }} .rc-back a { color:inherit; font-weight:600; }
+  @keyframes rc-pop { from { opacity:0; transform:translateY(14px) scale(.97); } to { opacity:1; transform:none; } }
+  @media (min-width:720px) { #rc-{{ sid }} .rc-wrap { padding-top:48px; } #rc-{{ sid }} .rc-sub { font-size:16px; } #rc-{{ sid }} .rc-rules { font-size:10px; } }
+  @media (prefers-reduced-motion: reduce) { #rc-{{ sid }} * { animation:none !important; } }
+</style>
+
+<section id="rc-{{ sid }}" class="rc rc--{{ th }}" data-gate="{% if section.settings.gate and request.design_mode == false %}1{% endif %}">
+  <div class="rc-wrap">
+    {%- if section.settings.logo != blank -%}<img class="rc-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">{%- elsif section.settings.kicker != blank -%}<span class="rc-kicker">{{ section.settings.kicker | escape }}</span>{%- endif -%}
+    <h1 class="rc-title">{{ section.settings.title | escape }}</h1>
+    <p class="rc-sub">{{ section.settings.subtitle | escape }}</p>
+
+    <div class="rc-ticket">
+      <div class="rc-tag">{{ section.settings.tag | escape }}</div>
+      {%- if section.settings.offer != blank -%}<p class="rc-offer">{{ section.settings.offer | escape }}</p>{%- endif -%}
+      <div class="rc-perf" aria-hidden="true"></div>
+      {%- if code != blank -%}
+        <button type="button" class="rc-code" data-code="{{ code | escape }}" data-copied="{{ section.settings.copied_label | escape }}" data-copy="{{ section.settings.copy_label | escape }}">
+          <span class="rc-c">{{ code | upcase | escape }}</span><span class="rc-act">{{ section.settings.copy_label | escape }}</span>
+        </button>
+        {%- if section.settings.go_url != blank -%}
+          <a class="rc-go" href="/discount/{{ code | url_encode }}?redirect={{ section.settings.go_url | url_encode }}">{{ section.settings.go_label | escape }}</a>
+        {%- endif -%}
+      {%- elsif request.design_mode -%}
+        <p class="rc-rules">Preencha o código do cupom nas configurações desta seção.</p>
+      {%- endif -%}
+      {%- if section.settings.rules != blank -%}<p class="rc-rules">{%- unless section.settings.rules contains '*' -%}* {% endunless -%}{{ section.settings.rules | escape }}</p>{%- endif -%}
+    </div>
+
+    <div class="rc-gate">
+      <h2>{{ section.settings.gate_title | escape }}</h2>
+      <p>{{ section.settings.gate_text | escape }}</p>
+      <a href="{{ section.settings.gate_link }}">{{ section.settings.gate_label | escape }}</a>
+    </div>
+    {%- if section.settings.back_link != blank -%}<p class="rc-back"><a href="{{ section.settings.back_link }}">{{ section.settings.back_label | escape }}</a></p>{%- endif -%}
+  </div>
+</section>
+
+<script>
+(function(){
+  var root = document.getElementById('rc-{{ sid }}'); if(!root) return;
+  if(root.getAttribute('data-gate') === '1'){
+    var ok = true;
+    try { ok = !!localStorage.getItem('rite_fb_done'); } catch(_) { ok = true; }
+    if(!ok) root.classList.add('is-locked');
+  }
+  var btn = root.querySelector('.rc-code'); if(!btn) return;
+  btn.addEventListener('click', function(){
+    var code = btn.getAttribute('data-code'), act = btn.querySelector('.rc-act');
+    var ok = function(){ btn.classList.add('is-copied'); act.textContent = btn.getAttribute('data-copied'); setTimeout(function(){ btn.classList.remove('is-copied'); act.textContent = btn.getAttribute('data-copy'); }, 2200); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(ok, fb); } else { fb(); }
+    function fb(){ var t = document.createElement('textarea'); t.value = code; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(_){} document.body.removeChild(t); ok(); }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Rite · Cupom de agradecimento",
+  "tag": "div",
+  "class": "rite-coupon",
+  "settings": [
+    { "type": "header", "content": "Cupom" },
+    { "type": "text", "id": "code", "label": "Código do cupom", "default": "047RZGF7VC1Y", "info": "Ele precisa existir em Descontos no Shopify." },
+    { "type": "text", "id": "offer", "label": "Oferta (texto grande do cartão)", "default": "para a sua próxima compra" },
+    { "type": "text", "id": "tag", "label": "Etiqueta do cartão", "default": "seu cupom" },
+    { "type": "text", "id": "copy_label", "label": "Botão de copiar", "default": "copiar" },
+    { "type": "text", "id": "copied_label", "label": "Texto depois de copiar", "default": "copiado!" },
+    { "type": "text", "id": "go_label", "label": "Botão para usar o cupom", "default": "usar agora na loja" },
+    { "type": "url", "id": "go_url", "label": "Para onde o botão leva (o cupom já entra aplicado)", "default": "/collections/all" },
+    { "type": "textarea", "id": "rules", "label": "Letras miúdas (regras)", "default": "cupom válido para a próxima compra no site oficial da rite." },
+    { "type": "header", "content": "Textos" },
+    { "type": "text", "id": "kicker", "label": "Etiqueta acima do título", "default": "com carinho" },
+    { "type": "text", "id": "title", "label": "Título", "default": "um mimo para você" },
+    { "type": "textarea", "id": "subtitle", "label": "Texto de apoio", "default": "obrigada por contar pra gente. seu cupom está aqui:" },
+    { "type": "text", "id": "back_label", "label": "Link no final (texto)", "default": "voltar para o site" },
+    { "type": "url", "id": "back_link", "label": "Link no final", "default": "/" },
+    { "type": "header", "content": "Quem pode ver o cupom" },
+    { "type": "checkbox", "id": "gate", "label": "Mostrar o cupom só para quem respondeu o questionário", "default": true, "info": "Quem abrir o link direto vê um aviso. É uma barreira simples (não é à prova de quem entende de código)." },
+    { "type": "text", "id": "gate_title", "label": "Aviso: título", "default": "quase lá!" },
+    { "type": "textarea", "id": "gate_text", "label": "Aviso: texto", "default": "responda o nosso questionário rapidinho para liberar o seu cupom." },
+    { "type": "text", "id": "gate_label", "label": "Aviso: texto do botão", "default": "responder agora" },
+    { "type": "url", "id": "gate_link", "label": "Aviso: link do botão", "default": "/pages/feedback" },
+    { "type": "header", "content": "Aparência" },
+    { "type": "select", "id": "theme", "label": "Tema de cor", "default": "butter", "options": [
+      { "value": "butter", "label": "Amarelo manteiga" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "cream", "label": "Off white" }, { "value": "ink", "label": "Cinza/preto Rite" }, { "value": "natal", "label": "Natal (vinho)" } ] },
+    { "type": "checkbox", "id": "show_dots", "label": "Mostrar padrão de bolinhas no fundo", "default": true },
+    { "type": "image_picker", "id": "logo", "label": "Logo (opcional)" }
+  ],
+  "presets": [ { "name": "Rite · Cupom de agradecimento" } ]
+}
+{% endschema %}
