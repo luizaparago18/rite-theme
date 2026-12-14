@@ -1,1 +1,12 @@
-{"layout":"feedback","sections":{"main":{"type":"rite-coupon","settings":{}}},"order":["main"]}
+{
+  "layout": "feedback",
+  "sections": {
+    "main": {
+      "type": "rite-coupon",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
