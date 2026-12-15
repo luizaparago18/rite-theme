@@ -377,7 +377,7 @@
         "q18"
       ],
       "settings": {
-        "endpoint": "",
+        "endpoint": "https://script.google.com/macros/s/AKfycbxz5yBxPO6ang1lQvB1-Bku0xJMBW8YLeAcTYnXyeA5xNranI7ryd_dst9MfTtViFGP-w/exec",
         "redirect": "/pages/cupom-pesquisa",
         "done_key": "rite_survey_done",
         "theme": "butter",
