@@ -8,24 +8,36 @@
  * ------------------------------------------------------------
  */
 {
- "layout": "feedback",
- "sections": {
-  "main": {
-   "type": "rite-coupon",
-   "settings": {
-    "code": "9804SGDD3PHH",
-    "offer": "10% off no seu próximo pedido",
-    "tag": "seu cupom",
-    "kicker": "com carinho",
-    "title": "obrigada por dividir isso",
-    "subtitle": "Obrigada por dividir isso com a gente 🖤 Seu cupom de 10% off está aqui:",
-    "gate_key": "rite_survey_done",
-    "gate_title": "quase lá!",
-    "gate_link": "/pages/pesquisa",
-    "gate_text": "responda a nossa pesquisa pra liberar o seu cupom.",
-    "rules": "cupom válido para o próximo pedido no site oficial da rite."
-   }
-  }
- },
- "order": ["main"]
+  "layout": "feedback",
+  "sections": {
+    "main": {
+      "type": "rite-coupon",
+      "settings": {
+        "code": "9804SGDD3PHH",
+        "offer": "10% off no seu próximo pedido",
+        "tag": "aproveite",
+        "copy_label": "copiar",
+        "copied_label": "copiado!",
+        "go_label": "usar agora na loja",
+        "go_url": "shopify://collections/all",
+        "rules": "cupom válido para 1 (uma) compra por cpf no site oficial da rite",
+        "kicker": "pesquisa rite",
+        "title": "obrigada por participar",
+        "subtitle": "para te agradecer, aqui vai o seu cupom",
+        "back_label": "voltar para o site",
+        "back_link": "/",
+        "gate": true,
+        "gate_title": "quase lá!",
+        "gate_text": "responda a nossa pesquisa pra liberar o seu cupom.",
+        "gate_label": "responder agora",
+        "gate_key": "rite_survey_done",
+        "gate_link": "/pages/pesquisa",
+        "theme": "butter",
+        "show_dots": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
 }
