@@ -7,6 +7,27 @@
   {% if page_description %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="{{ canonical_url }}">
+  {%- case page.handle -%}
+    {%- when 'pesquisa' -%}
+      {%- assign og_image = 'https://cdn.shopify.com/s/files/1/0729/0260/7045/files/capa-pesquisa.png?v=1797340803' -%}
+      {%- assign og_desc = 'Conta pra gente o que faz a rite ter um lugar na sua rotina e ganhe 10% off.' -%}
+    {%- when 'feedback' -%}
+      {%- assign og_image = 'https://cdn.shopify.com/s/files/1/0729/0260/7045/files/rite-feedback-og.png?v=1797341055' -%}
+      {%- assign og_desc = 'Responda rapidinho e ganhe um cupom para a sua próxima compra.' -%}
+    {%- else -%}
+      {%- assign og_image = 'https://cdn.shopify.com/s/files/1/0729/0260/7045/files/rite-cupom-og.png?v=1797341038' -%}
+      {%- assign og_desc = 'Obrigada por dividir isso com a gente. Seu cupom está aqui.' -%}
+  {%- endcase -%}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ shop.name }}">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:description" content="{{ page_description | default: og_desc | escape }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ og_image }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
