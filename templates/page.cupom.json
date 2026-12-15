@@ -1,1 +1,42 @@
-{"layout":"feedback","sections":{"main":{"type":"rite-coupon","settings":{}}},"order":["main"]}
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "layout": "feedback",
+  "sections": {
+    "main": {
+      "type": "rite-coupon",
+      "settings": {
+        "code": "047RZGF7VC1Y",
+        "offer": "para a sua próxima compra",
+        "tag": "seu cupom",
+        "copy_label": "copiar",
+        "copied_label": "copiado!",
+        "go_label": "usar agora na loja",
+        "go_url": "shopify://collections/all",
+        "rules": "cupom válido para a próxima compra no site oficial da rite.",
+        "kicker": "recompensa desbloqueada",
+        "title": "aqui está seu cupom!",
+        "subtitle": "obrigada por compartilhar a sua opinião, isso ajuda a gente a acompanhar melhor o seu ritmo!",
+        "back_label": "voltar para o site",
+        "back_link": "/",
+        "gate": true,
+        "gate_title": "quase lá!",
+        "gate_text": "responda o nosso questionário rapidinho para liberar o seu cupom.",
+        "gate_label": "responder agora",
+        "gate_link": "/pages/feedback",
+        "theme": "butter",
+        "show_dots": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
