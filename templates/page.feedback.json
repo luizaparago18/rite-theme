@@ -1,42 +1,16 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
-  "layout": "feedback",
   "sections": {
     "main": {
-      "type": "rite-feedback",
-      "blocks": {
-        "q1": {
-          "type": "multi",
-          "settings": {
-            "label": "Qual produto você comprou?",
-            "help": "pode marcar mais de um",
-            "options": "Protetor em bastão\nBastão multifuncional 3-em-1\nÓleo Luminous Energy\nÓleo Vitality\nBeauty Gummies",
-            "other": false,
-            "required": true
-          }
-        },
-        "q5": {
-          "type": "textarea",
-          "settings": {
-            "label": "Conta pra gente como foi",
-            "help": "o que você amou e o que podemos melhorar (mínimo de 150 caracteres)",
-            "placeholder": "escreva aqui…",
-            "required": true,
-            "min_chars": 150
-          }
-        },
-        "q2": {
-          "type": "perproduct",
-          "settings": {
-            "required": true,
-            "zero": true
-          }
-        }
-      },
-      "block_order": [
-        "q1",
-        "q2",
-        "q5"
-      ],
+      "type": "page-generic",
       "settings": {}
     }
   },
