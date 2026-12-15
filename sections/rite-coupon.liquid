@@ -1,487 +1,151 @@
 {%- comment -%}
-  Rite · Questionário de feedback (autônomo: sem snippets). Respostas vão para uma planilha do Google via Apps Script.
+  Rite · Página do cupom (aparece depois do questionário). Autônoma: sem snippets.
 {%- endcomment -%}
 {%- liquid
   assign th = section.settings.theme
   assign sid = section.id
+  assign code = section.settings.code | strip
 -%}
 
 <style>
   html, body { background:{% case th %}{% when 'cream' %}#FBFAF8{% when 'butter' %}#FFEAA1{% when 'ink' %}#2D2A26{% when 'natal' %}#581221{% else %}#FFC600{% endcase %}; }
-  #rf-{{ sid }} { --bg:#FFC600; --ink:#2D2A26; --card:#FBFAF8; --card-fg:#2D2A26; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#FFEAA1; --mut:rgba(45,42,38,.66); --line:rgba(45,42,38,.18);
-    position:relative; overflow:hidden; overflow:clip; min-height:100vh; min-height:100svh; background:var(--bg); color:var(--ink); font-family:'Poppins',-apple-system,sans-serif; }
-  #rf-{{ sid }}.rf--butter { --bg:#FFEAA1; --dot:#FFC600; --card:#FFFDF6; --line:rgba(45,42,38,.2); }
-  #rf-{{ sid }}.rf--cream { --bg:#FBFAF8; --card:#FFFFFF; --acc:#FFC600; --dot:#FFEAA1; }
-  #rf-{{ sid }}.rf--ink   { --bg:#2D2A26; --ink:#FFF5D1; --card:#3A3631; --card-fg:#FFF5D1; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#4A453F; --mut:rgba(255,245,209,.7); --line:rgba(255,245,209,.22); }
-  #rf-{{ sid }}.rf--natal { --bg:#581221; --ink:#FFF5D1; --card:#6B1A2D; --card-fg:#FFF5D1; --acc:#FFD86E; --acc-fg:#581221; --dot:#7A1B31; --mut:rgba(255,245,209,.72); --line:rgba(255,216,110,.35); }
-  #rf-{{ sid }} *, #rf-{{ sid }} *::before, #rf-{{ sid }} *::after { box-sizing:border-box; }
+  #rc-{{ sid }} { --bg:#FFC600; --ink:#2D2A26; --card:#FFC600; --card-fg:#2D2A26; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#FFEAA1; --mut:rgba(45,42,38,.72);
+    position:relative; overflow:hidden; overflow:clip; min-height:100vh; min-height:100svh; background:var(--bg); color:var(--ink); font-family:'Poppins',-apple-system,sans-serif; display:flex; }
+  #rc-{{ sid }}.rc--butter { --bg:#FFEAA1; --dot:#FFC600; }
+  #rc-{{ sid }}.rc--cream { --bg:#FBFAF8; --dot:#FFEAA1; }
+  #rc-{{ sid }}.rc--ink   { --bg:#2D2A26; --ink:#FFF5D1; --card:#FFC600; --card-fg:#2D2A26; --edge:#FFF5D1; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#4A453F; --mut:rgba(255,245,209,.7); }
+  #rc-{{ sid }}.rc--natal { --bg:#581221; --ink:#FFF5D1; --card:#FFD86E; --card-fg:#581221; --acc:#FFD86E; --acc-fg:#581221; --dot:#7A1B31; --mut:rgba(255,245,209,.75); }
+  #rc-{{ sid }} *, #rc-{{ sid }} *::before, #rc-{{ sid }} *::after { box-sizing:border-box; }
   {%- if section.settings.show_dots %}
-  #rf-{{ sid }}::before { content:""; position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(circle, color-mix(in srgb, var(--dot) 45%, transparent) 2.4px, transparent 2.9px); background-size:22px 22px; background-position:11px 11px; }
+  #rc-{{ sid }}::before { content:""; position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(circle, color-mix(in srgb, var(--dot) 45%, transparent) 2.4px, transparent 2.9px); background-size:22px 22px; background-position:11px 11px; }
   {%- endif %}
-  #rf-{{ sid }} .rf-wrap { position:relative; z-index:1; max-width:640px; margin:0 auto; padding:26px 20px calc(48px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; }
-  #rf-{{ sid }} .rf-hero { text-align:center; padding:8px 0 6px; }
-  #rf-{{ sid }} .rf-kicker { display:inline-block; font-size:10px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; border:2px solid var(--ink); border-radius:999px; padding:3px 11px 3px 14px; margin-bottom:8px; }
-  #rf-{{ sid }} .rf-title { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:clamp(34px, 11vw, 58px); line-height:1.05; letter-spacing:-.02em; margin:0; white-space:nowrap; }
-  #rf-{{ sid }} .rf-sub { margin:12px auto 0; max-width:none; font-size:14px; line-height:1.5; font-weight:500; text-wrap:balance; color:var(--ink); opacity:.88; }
-  #rf-{{ sid }} .rf-logo { display:block; margin:0 auto 6px; max-width:150px; height:auto; }
-  #rf-{{ sid }} .rf-q { background:var(--card); color:var(--card-fg); border:2px solid var(--ink); border-radius:22px; padding:16px 16px 18px; box-shadow:3px 4px 0 var(--ink); }
-  #rf-{{ sid }} .rf-q.is-err { border-color:#C8102E; box-shadow:3px 4px 0 #C8102E; }
-  #rf-{{ sid }} .rf-lb { display:block; font-size:15px; font-weight:600; line-height:1.35; margin:0 0 4px; }
-  #rf-{{ sid }} .rf-req { color:#C8102E; font-weight:700; }
-  #rf-{{ sid }} .rf-help { font-size:12.5px; line-height:1.4; color:var(--mut); margin:0 0 10px; }
-  #rf-{{ sid }} .rf-lb + .rf-in, #rf-{{ sid }} .rf-lb + .rf-stars, #rf-{{ sid }} .rf-lb + .rf-nps, #rf-{{ sid }} .rf-lb + .rf-opts { margin-top:10px; }
-  #rf-{{ sid }} .rf-hd { font-family:'Gloock',Georgia,serif; font-size:22px; line-height:1.15; margin:10px 2px 0; text-align:center; }
-  #rf-{{ sid }} .rf-hd small { display:block; font-family:'Poppins',sans-serif; font-size:12.5px; font-weight:500; opacity:.8; margin-top:4px; }
-  /* campos */
-  #rf-{{ sid }} .rf-in { width:100%; font:inherit; font-size:15px; color:inherit; background:transparent; border:2px solid var(--ink); border-radius:14px; padding:11px 13px; outline:none; }
-  #rf-{{ sid }}.rf--ink .rf-in, #rf-{{ sid }}.rf--natal .rf-in { border-color:var(--line); }
-  #rf-{{ sid }} .rf-in:focus { box-shadow:0 0 0 3px var(--acc); }
-  #rf-{{ sid }} textarea.rf-in { min-height:104px; resize:vertical; line-height:1.45; }
-  #rf-{{ sid }} .rf-in::placeholder { color:var(--mut); }
-  /* estrelas */
-  #rf-{{ sid }} .rf-stars { display:flex; justify-content:center; gap:6px; }
-  #rf-{{ sid }} .rf-star { appearance:none; background:none; border:0; padding:2px; cursor:pointer; width:50px; height:50px; color:var(--line); transition:transform .15s, color .15s; -webkit-tap-highlight-color:transparent; }
-  #rf-{{ sid }} .rf-star svg { width:100%; height:100%; fill:currentColor; stroke:var(--ink); stroke-width:3; stroke-linejoin:round; }
-  #rf-{{ sid }} .rf-star.on { color:var(--acc); }
-  #rf-{{ sid }} .rf-star:active { transform:scale(.9); }
-  #rf-{{ sid }} .rf-zero { appearance:none; font:inherit; font-size:14px; font-weight:700; width:38px; height:38px; align-self:center; margin-right:6px; border-radius:50%; border:2px solid var(--ink); background:transparent; color:inherit; cursor:pointer; }
-  #rf-{{ sid }}.rf--ink .rf-zero, #rf-{{ sid }}.rf--natal .rf-zero { border-color:var(--line); }
-  #rf-{{ sid }} .rf-zero.on { background:var(--acc); color:var(--acc-fg); border-color:var(--ink); box-shadow:2px 2px 0 var(--ink); }
-  #rf-{{ sid }} .rf-stars-lab { display:flex; justify-content:space-between; font-size:11px; color:var(--mut); padding:2px 8px 0; }
-  /* nps */
-  #rf-{{ sid }} .rf-nps { display:grid; grid-template-columns:repeat(6, 1fr); gap:7px; }
-  #rf-{{ sid }} .rf-n { appearance:none; font:inherit; font-size:15px; font-weight:600; height:42px; border-radius:50%; border:2px solid var(--ink); background:transparent; color:inherit; cursor:pointer; }
-  #rf-{{ sid }}.rf--ink .rf-n, #rf-{{ sid }}.rf--natal .rf-n { border-color:var(--line); }
-  #rf-{{ sid }} .rf-n.on { background:var(--acc); color:var(--acc-fg); border-color:var(--ink); box-shadow:2px 2px 0 var(--ink); }
-  #rf-{{ sid }} .rf-nps-lab { display:flex; justify-content:space-between; font-size:11px; color:var(--mut); margin-top:8px; padding:0 4px; }
-  /* opções */
-  #rf-{{ sid }} .rf-opts { display:flex; flex-wrap:wrap; gap:8px; }
-  #rf-{{ sid }} .rf-opt { appearance:none; font:inherit; font-size:14px; font-weight:500; line-height:1.2; text-align:left; padding:9px 14px; border-radius:999px; border:2px solid var(--ink); background:transparent; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  #rf-{{ sid }}.rf--ink .rf-opt, #rf-{{ sid }}.rf--natal .rf-opt { border-color:var(--line); }
-  #rf-{{ sid }} .rf-opt.on { background:var(--acc); color:var(--acc-fg); border-color:var(--ink); font-weight:600; box-shadow:2px 2px 0 var(--ink); }
-  #rf-{{ sid }} .rf-other { margin-top:10px; display:none; }
-  #rf-{{ sid }} .rf-other.show { display:block; }
-  /* envio */
-  #rf-{{ sid }} .rf-send { appearance:none; font:inherit; font-size:16px; font-weight:700; letter-spacing:.02em; border:2px solid var(--ink); border-radius:999px; padding:15px 20px; background:var(--acc); color:var(--acc-fg); box-shadow:3px 4px 0 var(--ink); cursor:pointer; margin-top:6px; transition:transform .15s, box-shadow .15s; }
-  #rf-{{ sid }} .rf-send:active { transform:translate(2px,3px); box-shadow:1px 1px 0 var(--ink); }
-  #rf-{{ sid }} .rf-send[disabled] { opacity:.6; pointer-events:none; }
-  #rf-{{ sid }} .rf-msg { font-size:13px; font-weight:600; text-align:center; color:#C8102E; min-height:0; margin:0; }
-  #rf-{{ sid }} .rf-msg:empty { display:none; }
-  #rf-{{ sid }} .rf-hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
-  #rf-{{ sid }} .rf-note { font-size:11px; text-align:center; color:var(--mut); margin:2px 0 0; }
-
-  /* hero com polaroid */
-  #rf-{{ sid }} .rf-pol { position:relative; width:min(54%, 210px); margin:2px auto 10px; transform:rotate({{ section.settings.hero_tilt }}deg); animation:rf-up .6s both; }
-  #rf-{{ sid }} .rf-pol__f { background:#fff; padding:7px 7px 8px; border-radius:10px; box-shadow:0 14px 22px -12px rgba(0,0,0,.4); border:2px solid var(--ink); }
-  #rf-{{ sid }} .rf-pol__f img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:6px; }
-  #rf-{{ sid }} .rf-pol__c { display:block; margin-top:7px; text-align:center; font-family:'Gloock',Georgia,serif; font-size:11px; color:#2D2A26; line-height:1.15; }
-  #rf-{{ sid }} .rf-stk { position:absolute; right:-18px; top:-12px; width:60px; height:60px; border-radius:50%; background:var(--acc); color:var(--acc-fg); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Gloock',Georgia,serif; font-size:12px; line-height:1.05; padding:6px; transform:rotate(14deg); box-shadow:2px 3px 0 var(--ink); }
-  /* progresso */
-  #rf-{{ sid }} .rf-prog { position:sticky; top:10px; z-index:5; display:flex; align-items:center; gap:10px; background:var(--card); color:var(--card-fg); border:2px solid var(--ink); border-radius:999px; padding:7px 8px 7px 14px; box-shadow:2px 3px 0 var(--ink); }
-  #rf-{{ sid }} .rf-prog__t { font-size:12px; font-weight:600; white-space:nowrap; }
-  #rf-{{ sid }} .rf-prog__bar { flex:1; height:10px; border-radius:999px; background:var(--line); overflow:hidden; border:1.5px solid var(--ink); }
-  #rf-{{ sid }}.rf--ink .rf-prog__bar, #rf-{{ sid }}.rf--natal .rf-prog__bar { border-color:var(--line); }
-  #rf-{{ sid }} .rf-prog__fill { display:block; height:100%; width:0; background:var(--acc); transition:width .35s cubic-bezier(.3,.9,.3,1); }
-  #rf-{{ sid }} .rf-prog__gift { flex:none; width:30px; height:30px; border-radius:50%; background:var(--acc); color:var(--acc-fg); display:flex; align-items:center; justify-content:center; border:2px solid var(--ink); transition:transform .3s; }
-  #rf-{{ sid }} .rf-prog__gift svg { width:16px; height:16px; }
-  #rf-{{ sid }} .rf-prog.is-full .rf-prog__gift { animation:rf-wob .8s ease 2; }
-  /* perguntas numeradas */
-  #rf-{{ sid }} .rf-form { counter-reset:rfq; }
-  #rf-{{ sid }} .rf-q { counter-increment:rfq; animation:rf-up .55s both; animation-delay:calc(var(--i, 0) * 70ms + 80ms); }
-  #rf-{{ sid }} .rf-q .rf-lb { display:flex; gap:10px; align-items:flex-start; }
-  #rf-{{ sid }} .rf-q .rf-lb::before { content:counter(rfq); flex:none; width:26px; height:26px; margin-top:-1px; border-radius:50%; background:var(--acc); color:var(--acc-fg); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; line-height:1; }
-  #rf-{{ sid }} .rf-q .rf-help { padding-left:36px; }
-  #rf-{{ sid }} .rf-q.is-ok { border-color:var(--ink); }
-  #rf-{{ sid }} .rf-pp { display:flex; flex-direction:column; gap:14px; }
-  #rf-{{ sid }} .is-off { display:none !important; }
-  #rf-{{ sid }} .rf-pp-empty { margin:0; padding:14px 16px; border:2px dashed var(--ink); border-radius:18px; font-size:13px; text-align:center; opacity:.75; }
-  #rf-{{ sid }} .rf-pp-empty.is-off { display:none; }
-  #rf-{{ sid }} .rf-q.rf-ppc { counter-increment:none; }
-  #rf-{{ sid }} .rf-ppc .rf-lb::before { display:none; }
-  #rf-{{ sid }} .rf-ppc .rf-lb { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:20px; line-height:1.15; }
-  #rf-{{ sid }} .rf-row { margin-top:14px; padding-top:14px; border-top:2px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
-  #rf-{{ sid }} .rf-row:first-of-type { }
-  #rf-{{ sid }} .rf-rsub { display:block; font-weight:600; font-size:14px; margin-bottom:10px; }
-  #rf-{{ sid }} .rf-pcap { margin:8px 0 0; min-height:1.2em; font-size:13px; font-weight:600; text-align:center; }
-  #rf-{{ sid }} .rf-opt.on::before { content:"✓"; margin-right:6px; font-weight:700; }
-  #rf-{{ sid }} .rf-star.on { animation:rf-pop2 .3s ease; }
-  #rf-{{ sid }} .rf-smsg { text-align:center; font-family:'Gloock',Georgia,serif; font-size:19px; min-height:24px; margin:8px 0 0; }
-  #rf-{{ sid }} .rf-count { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; font-size:12px; color:var(--mut); }
-  #rf-{{ sid }} .rf-count__bar { flex:1; height:6px; border-radius:999px; background:var(--line); overflow:hidden; }
-  #rf-{{ sid }} .rf-count__fill { display:block; height:100%; width:0; background:var(--acc); border-right:0; transition:width .2s; }
-  #rf-{{ sid }} .rf-count.is-ok { color:#2E7D32; font-weight:600; }
-  #rf-{{ sid }} .rf-count.is-ok .rf-count__fill { background:#2E7D32; }
-  /* teaser do cupom */
-  #rf-{{ sid }} .rf-tease { display:flex; align-items:center; gap:12px; border:2px dashed var(--ink); border-radius:18px; padding:12px 14px; background:color-mix(in srgb, var(--acc) 28%, transparent); animation:rf-up .55s both; animation-delay:.9s; }
-  #rf-{{ sid }} .rf-tease__i { flex:none; width:38px; height:38px; border-radius:50%; background:var(--acc); color:var(--acc-fg); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; }
-  #rf-{{ sid }} .rf-tease__i svg { width:20px; height:20px; }
-  #rf-{{ sid }} .rf-tease b { display:block; font-size:14px; }
-  #rf-{{ sid }} .rf-tease span { font-size:12.5px; opacity:.85; line-height:1.35; }
-  @keyframes rf-up { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-  @keyframes rf-pop2 { 0% { transform:scale(.7); } 60% { transform:scale(1.22); } 100% { transform:scale(1); } }
-  @keyframes rf-wob { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-14deg) scale(1.1); } 75% { transform:rotate(14deg) scale(1.1); } }
-  /* obrigado */
-  #rf-{{ sid }} .rf-thanks { display:none; text-align:center; background:var(--card); color:var(--card-fg); border:2px solid var(--ink); border-radius:26px; padding:34px 22px 30px; box-shadow:3px 4px 0 var(--ink); margin-top:10px; }
-  #rf-{{ sid }}.is-done .rf-thanks { display:block; animation:rf-pop .5s cubic-bezier(.2,.9,.3,1.2); }
-  #rf-{{ sid }}.is-done .rf-form, #rf-{{ sid }}.is-done .rf-hero .rf-sub { display:none !important; }
-  #rf-{{ sid }} .rf-thanks h2 { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:34px; line-height:1.05; margin:0 0 10px; }
-  #rf-{{ sid }} .rf-thanks p { margin:0 auto 18px; max-width:32ch; font-size:14.5px; line-height:1.5; }
-  #rf-{{ sid }} .rf-thanks a { display:inline-block; font-weight:700; font-size:15px; padding:12px 24px; border-radius:999px; border:2px solid var(--ink); background:var(--acc); color:var(--acc-fg); text-decoration:none; box-shadow:2px 3px 0 var(--ink); }
-  @keyframes rf-pop { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
-  @media (min-width:720px) {
-    #rf-{{ sid }} .rf-wrap { padding-top:56px; gap:18px; }
-    #rf-{{ sid }} .rf-kicker { font-size:12px; padding:5px 14px 5px 17px; }
-    #rf-{{ sid }} .rf-sub { font-size:16.5px; }
-    #rf-{{ sid }} .rf-q { padding:22px 24px 24px; }
-    #rf-{{ sid }} .rf-lb { font-size:17px; }
-    #rf-{{ sid }} .rf-nps { grid-template-columns:repeat(11, 1fr); gap:8px; }
-    #rf-{{ sid }} .rf-star { width:58px; height:58px; }
-  }
-  @media (prefers-reduced-motion: reduce) { #rf-{{ sid }} * { animation:none !important; transition:none !important; } }
+  #rc-{{ sid }} .rc-wrap { position:relative; z-index:1; width:100%; max-width:520px; margin:auto; padding:28px 20px calc(40px + env(safe-area-inset-bottom)); text-align:center; }
+  #rc-{{ sid }} .rc-logo { display:block; margin:0 auto 10px; max-width:140px; height:auto; }
+  #rc-{{ sid }} .rc-kicker { display:inline-block; font-size:10px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; border:2px solid var(--ink); border-radius:999px; padding:3px 11px 3px 14px; margin-bottom:10px; }
+  #rc-{{ sid }} .rc-title { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:clamp(34px, 11vw, 58px); line-height:1.05; letter-spacing:-.02em; margin:0; white-space:nowrap; }
+  #rc-{{ sid }} .rc-sub { margin:12px auto 22px; max-width:none; font-size:14.5px; line-height:1.5; font-weight:500; text-wrap:balance; }
+  #rc-{{ sid }} .rc-ticket { --edge:#2D2A26; position:relative; background:var(--card); color:var(--card-fg); border:2px solid var(--edge); border-radius:26px; padding:20px 18px 18px; box-shadow:3px 4px 0 var(--edge); text-align:left; animation:rc-pop .55s cubic-bezier(.2,.9,.3,1.2); }
+  #rc-{{ sid }}.rc--ink .rc-ticket { --edge:#FFF5D1; }
+  #rc-{{ sid }} .rc-tag { display:inline-flex; align-items:center; gap:8px; font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; background:#2D2A26; color:var(--card); border-radius:999px; padding:5px 12px; margin-bottom:12px; }
+  #rc-{{ sid }}.rc--natal .rc-tag { background:#581221; color:#FFD86E; }
+  #rc-{{ sid }} .rc-offer { font-family:'Gloock',Georgia,serif; font-size:27px; line-height:1.08; margin:0; text-wrap:balance; }
+  #rc-{{ sid }} .rc-perf { position:relative; border-top:2px dashed color-mix(in srgb, var(--card-fg) 55%, transparent); margin:18px -18px 18px; }
+  #rc-{{ sid }} .rc-perf::before, #rc-{{ sid }} .rc-perf::after { content:""; position:absolute; top:-13px; width:24px; height:24px; border-radius:50%; background:var(--bg); border:2px solid var(--edge); }
+  #rc-{{ sid }} .rc-perf::before { left:-14px; clip-path:inset(0 0 0 50%); }
+  #rc-{{ sid }} .rc-perf::after { right:-14px; clip-path:inset(0 50% 0 0); }
+  #rc-{{ sid }} .rc-code { appearance:none; width:100%; font:inherit; display:flex; align-items:center; justify-content:space-between; gap:10px; border:2px dashed var(--card-fg); border-radius:16px; background:#FBFAF8; color:#2D2A26; padding:12px 12px 12px 16px; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; }
+  #rc-{{ sid }}.rc--natal .rc-code { color:#581221; background:#FFF5D1; }
+  #rc-{{ sid }} .rc-c { font-weight:700; font-size:clamp(15px, 4.6vw, 22px); letter-spacing:.07em; word-break:break-all; }
+  #rc-{{ sid }} .rc-act { flex:none; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:#2D2A26; color:var(--card); border-radius:999px; padding:7px 14px; }
+  #rc-{{ sid }}.rc--natal .rc-act { background:#581221; color:#FFD86E; }
+  #rc-{{ sid }} .rc-code.is-copied .rc-act { background:#2E7D32; color:#fff; }
+  #rc-{{ sid }} .rc-go { display:flex; align-items:center; justify-content:center; margin-top:12px; font-weight:700; font-size:15px; text-decoration:none; border:2px solid #2D2A26; background:#2D2A26; color:var(--card); border-radius:999px; padding:14px 18px; box-shadow:2px 3px 0 color-mix(in srgb, #2D2A26 35%, transparent); }
+  #rc-{{ sid }}.rc--natal .rc-go { background:#581221; border-color:#581221; color:#FFD86E; }
+  #rc-{{ sid }} .rc-rules { margin:12px 2px 0; font-size:9px; line-height:1.35; opacity:.7; letter-spacing:.01em; }
+  #rc-{{ sid }} .rc-gate { display:none; }
+  #rc-{{ sid }} .rc-gate a { display:inline-block; font-weight:700; font-size:15px; padding:13px 26px; border-radius:999px; border:2px solid var(--ink); background:var(--acc); color:var(--acc-fg); text-decoration:none; box-shadow:2px 3px 0 var(--ink); }
+  #rc-{{ sid }}.is-locked .rc-ticket { display:none; }
+  #rc-{{ sid }}.is-locked .rc-gate { display:block; }
+  #rc-{{ sid }}.is-locked .rc-title, #rc-{{ sid }}.is-locked .rc-sub { display:none; }
+  #rc-{{ sid }} .rc-gate h2 { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:34px; line-height:1.05; margin:0 0 10px; }
+  #rc-{{ sid }} .rc-gate p { margin:0 auto 20px; max-width:30ch; font-size:14.5px; line-height:1.5; }
+  #rc-{{ sid }} .rc-back { margin-top:22px; font-size:13px; }
+  #rc-{{ sid }} .rc-back a { color:inherit; font-weight:600; }
+  @keyframes rc-pop { from { opacity:0; transform:translateY(14px) scale(.97); } to { opacity:1; transform:none; } }
+  @media (min-width:720px) { #rc-{{ sid }} .rc-wrap { padding-top:48px; } #rc-{{ sid }} .rc-sub { font-size:16px; } #rc-{{ sid }} .rc-rules { font-size:10px; } }
+  @media (prefers-reduced-motion: reduce) { #rc-{{ sid }} * { animation:none !important; } }
 </style>
 
-<section id="rf-{{ sid }}" class="rf rf--{{ th }}{% if section.settings.show_dots %} rf--dots{% endif %}" data-endpoint="{{ section.settings.endpoint | escape }}" data-page="{{ request.path | escape }}" data-redirect="{{ section.settings.redirect }}">
-  <div class="rf-wrap">
-    <header class="rf-hero">
-      {%- if section.settings.hero_image != blank -%}
-        <div class="rf-pol"><div class="rf-pol__f"><img width="700" height="{{ 700 | divided_by: section.settings.hero_image.aspect_ratio | round }}" loading="lazy" src="{{ section.settings.hero_image | image_url: width: 700 }}" alt="{{ section.settings.hero_image.alt | escape }}">{%- if section.settings.hero_caption != blank -%}<span class="rf-pol__c">{{ section.settings.hero_caption | escape }}</span>{%- endif -%}</div>{%- if section.settings.sticker != blank -%}<span class="rf-stk">{{ section.settings.sticker | escape }}</span>{%- endif -%}</div>
-      {%- endif -%}
-      {%- if section.settings.logo != blank -%}
-        <img width="400" height="{{ 400 | divided_by: section.settings.logo.aspect_ratio | round }}" loading="lazy" class="rf-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">
-      {%- elsif section.settings.kicker != blank -%}
-        <span class="rf-kicker">{{ section.settings.kicker | escape }}</span>
-      {%- endif -%}
-      <h1 class="rf-title">{{ section.settings.title | escape }}</h1>
-      {%- if section.settings.subtitle != blank -%}<p class="rf-sub">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
-    </header>
+<section id="rc-{{ sid }}" class="rc rc--{{ th }}" data-gate="{% if section.settings.gate and request.design_mode == false %}1{% endif %}">
+  <div class="rc-wrap">
+    {%- if section.settings.logo != blank -%}<img width="400" height="{{ 400 | divided_by: section.settings.logo.aspect_ratio | round }}" loading="lazy" class="rc-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">{%- elsif section.settings.kicker != blank -%}<span class="rc-kicker">{{ section.settings.kicker | escape }}</span>{%- endif -%}
+    <h1 class="rc-title">{{ section.settings.title | escape }}</h1>
+    <p class="rc-sub">{{ section.settings.subtitle | escape }}</p>
 
-    {%- if section.settings.endpoint == blank and request.design_mode -%}
-      <div class="rf-q"><p class="rf-help" style="margin:0"><b>Falta conectar a planilha.</b> Cole o link do Apps Script em "Link da planilha (Apps Script)" nas configurações desta seção. Até lá, o envio fica desativado.</p></div>
-    {%- endif -%}
-
-    <div class="rf-prog" aria-live="polite">
-      <span class="rf-prog__t">0 de 0</span>
-      <span class="rf-prog__bar"><span class="rf-prog__fill"></span></span>
-      <span class="rf-prog__gift" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span>
+    <div class="rc-ticket">
+      <div class="rc-tag">{{ section.settings.tag | escape }}</div>
+      {%- if section.settings.offer != blank -%}<p class="rc-offer">{{ section.settings.offer | escape }}</p>{%- endif -%}
+      <div class="rc-perf" aria-hidden="true"></div>
+      {%- if code != blank -%}
+        <button type="button" class="rc-code" data-code="{{ code | escape }}" data-copied="{{ section.settings.copied_label | escape }}" data-copy="{{ section.settings.copy_label | escape }}">
+          <span class="rc-c">{{ code | upcase | escape }}</span><span class="rc-act">{{ section.settings.copy_label | escape }}</span>
+        </button>
+        {%- if section.settings.go_url != blank -%}
+          <a class="rc-go" href="/discount/{{ code | url_encode }}?redirect={{ section.settings.go_url | url_encode }}">{{ section.settings.go_label | escape }}</a>
+        {%- endif -%}
+      {%- elsif request.design_mode -%}
+        <p class="rc-rules">Preencha o código do cupom nas configurações desta seção.</p>
+      {%- endif -%}
+      {%- if section.settings.rules != blank -%}<p class="rc-rules">{%- unless section.settings.rules contains '*' -%}* {% endunless -%}{{ section.settings.rules | escape }}</p>{%- endif -%}
     </div>
 
-    <form class="rf-form" novalidate style="display:flex;flex-direction:column;gap:14px">
-      <input class="rf-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      {%- for block in section.blocks -%}
-        {%- assign b = block.settings -%}
-        {%- assign req = '' -%}{%- if b.required -%}{%- assign req = ' data-req="1"' -%}{%- endif -%}
-        {%- case block.type -%}
-          {%- when 'heading' -%}
-            <div class="rf-hd" {{ block.shopify_attributes }}>{{ b.text | escape }}{%- if b.sub != blank -%}<small>{{ b.sub | escape }}</small>{%- endif -%}</div>
-
-          {%- when 'rating' -%}
-            <div class="rf-q" style="--i:{{ forloop.index0 }}" data-type="rating" data-label="{{ b.label | escape }}"{{ req }} {{ block.shopify_attributes }}>
-              <span class="rf-lb">{{ b.label | escape }}{% if b.required %} <span class="rf-req">*</span>{% endif %}</span>
-              {%- if b.help != blank -%}<p class="rf-help">{{ b.help | escape }}</p>{%- endif -%}
-              <div class="rf-stars" role="radiogroup" aria-label="{{ b.label | escape }}">
-                {%- if b.zero -%}<button type="button" class="rf-zero" data-v="0" aria-label="0 de 5">0</button>{%- endif -%}
-                {%- for i in (1..5) -%}<button type="button" class="rf-star" data-v="{{ i }}" aria-label="{{ i }} de 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>{%- endfor -%}
-              </div>
-              <div class="rf-stars-lab"><span>{{ b.low | escape }}</span><span>{{ b.high | escape }}</span></div>
-              <p class="rf-smsg" aria-hidden="true"></p>
-            </div>
-
-          {%- when 'perproduct' -%}
-            {%- assign src = '' -%}{%- for sb in section.blocks -%}{%- if sb.type == 'multi' and src == '' -%}{%- assign src = sb.settings.options -%}{%- endif -%}{%- endfor -%}
-            <div class="rf-pp" {{ block.shopify_attributes }}>
-              <div class="rf-hd rf-pp-hd is-off">{{ b.text | escape }}{%- if b.sub != blank -%}<small>{{ b.sub | escape }}</small>{%- endif -%}</div>
-              <p class="rf-pp-empty">{{ b.empty | escape }}</p>
-              {%- assign popts = src | newline_to_br | split: '<br />' -%}
-              {%- for o in popts -%}{%- assign pn = o | strip -%}{%- if pn != blank -%}
-              <div class="rf-q rf-ppc is-off" style="--i:0" data-type="pp" data-product="{{ pn | escape }}"{{ req }}>
-                <span class="rf-lb">{{ pn | escape | replace: '-', '‑' }}{% if b.required %} <span class="rf-req">*</span>{% endif %}</span>
-                <div class="rf-row" data-k="stars">
-                  <span class="rf-rsub">{{ b.stars_label | escape }}</span>
-                  <div class="rf-stars" role="radiogroup" aria-label="{{ b.stars_label | escape }} {{ pn | escape }}">
-                    {%- if b.zero -%}<button type="button" class="rf-zero" data-v="0" aria-label="0 de 5">0</button>{%- endif -%}
-                    {%- for i in (1..5) -%}<button type="button" class="rf-star" data-v="{{ i }}" aria-label="{{ i }} de 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>{%- endfor -%}
-                  </div>
-                  <div class="rf-stars-lab"><span>{{ b.low | escape }}</span><span>{{ b.high | escape }}</span></div>
-                  <p class="rf-pcap" aria-hidden="true"></p>
-                </div>
-                <div class="rf-row" data-k="rec"><span class="rf-rsub">{{ b.rec_label | escape }}</span><div class="rf-opts"><button type="button" class="rf-opt" data-v="Sim">Sim</button><button type="button" class="rf-opt" data-v="Não">Não</button></div></div>
-                <div class="rf-row" data-k="again"><span class="rf-rsub">{{ b.again_label | escape }}</span><div class="rf-opts"><button type="button" class="rf-opt" data-v="Sim">Sim</button><button type="button" class="rf-opt" data-v="Não">Não</button></div></div>
-              </div>
-              {%- endif -%}{%- endfor -%}
-            </div>
-
-          {%- when 'nps' -%}
-            <div class="rf-q" style="--i:{{ forloop.index0 }}" data-type="nps" data-label="{{ b.label | escape }}"{{ req }} {{ block.shopify_attributes }}>
-              <span class="rf-lb">{{ b.label | escape }}{% if b.required %} <span class="rf-req">*</span>{% endif %}</span>
-              {%- if b.help != blank -%}<p class="rf-help">{{ b.help | escape }}</p>{%- endif -%}
-              <div class="rf-nps">{%- for i in (0..10) -%}<button type="button" class="rf-n" data-v="{{ i }}">{{ i }}</button>{%- endfor -%}</div>
-              <div class="rf-nps-lab"><span>{{ b.low | escape }}</span><span>{{ b.high | escape }}</span></div>
-            </div>
-
-          {%- when 'choice', 'multi' -%}
-            <div class="rf-q" style="--i:{{ forloop.index0 }}" data-type="{{ block.type }}" data-label="{{ b.label | escape }}"{{ req }} {{ block.shopify_attributes }}>
-              <span class="rf-lb">{{ b.label | escape }}{% if b.required %} <span class="rf-req">*</span>{% endif %}</span>
-              {%- if b.help != blank -%}<p class="rf-help">{{ b.help | escape }}</p>{%- endif -%}
-              <div class="rf-opts">
-                {%- assign opts = b.options | newline_to_br | split: '<br />' -%}
-                {%- for o in opts -%}{%- assign ot = o | strip -%}{%- if ot != blank -%}<button type="button" class="rf-opt" data-v="{{ ot | escape }}">{{ ot | escape }}</button>{%- endif -%}{%- endfor -%}
-                {%- if b.other -%}<button type="button" class="rf-opt" data-other="1" data-v="Outro">Outro</button>{%- endif -%}
-              </div>
-              {%- if b.other -%}<div class="rf-other"><input class="rf-in" type="text" maxlength="200" placeholder="Qual?"></div>{%- endif -%}
-            </div>
-
-          {%- when 'yesno' -%}
-            <div class="rf-q" style="--i:{{ forloop.index0 }}" data-type="choice" data-label="{{ b.label | escape }}"{{ req }} {{ block.shopify_attributes }}>
-              <span class="rf-lb">{{ b.label | escape }}{% if b.required %} <span class="rf-req">*</span>{% endif %}</span>
-              {%- if b.help != blank -%}<p class="rf-help">{{ b.help | escape }}</p>{%- endif -%}
-              <div class="rf-opts"><button type="button" class="rf-opt" data-v="Sim">Sim</button><button type="button" class="rf-opt" data-v="Não">Não</button></div>
-            </div>
-
-          {%- when 'text', 'email', 'textarea' -%}
-            {%- assign minattr = '' -%}{%- if block.type == 'textarea' and b.min_chars > 0 -%}{%- capture minattr %} data-min="{{ b.min_chars }}"{% endcapture -%}{%- endif -%}
-            <div class="rf-q" style="--i:{{ forloop.index0 }}" data-type="text" data-label="{{ b.label | escape }}"{{ req }}{{ minattr }} {{ block.shopify_attributes }}>
-              <label class="rf-lb">{{ b.label | escape }}{% if b.required %} <span class="rf-req">*</span>{% endif %}</label>
-              {%- if b.help != blank -%}<p class="rf-help">{{ b.help | escape }}</p>{%- endif -%}
-              {%- if block.type == 'textarea' -%}
-                <textarea class="rf-in" maxlength="2000" placeholder="{{ b.placeholder | escape }}"></textarea>
-                {%- if b.min_chars > 0 -%}<div class="rf-count" data-min="{{ b.min_chars }}"><span class="rf-count__t">0 / {{ b.min_chars }} caracteres no mínimo</span><span class="rf-count__bar"><span class="rf-count__fill"></span></span></div>{%- endif -%}
-              {%- else -%}
-                <input class="rf-in" type="{% if block.type == 'email' %}email{% else %}text{% endif %}" maxlength="200" placeholder="{{ b.placeholder | escape }}" {% if block.type == 'email' %}autocomplete="email" inputmode="email"{% endif %}>
-              {%- endif -%}
-            </div>
-        {%- endcase -%}
-      {%- endfor -%}
-      {%- if section.settings.teaser != blank -%}
-        <div class="rf-tease"><span class="rf-tease__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span><div><b>{{ section.settings.teaser | escape }}</b><span>{{ section.settings.teaser_sub | escape }}</span></div></div>
-      {%- endif -%}
-      <p class="rf-msg" role="alert"></p>
-      <button class="rf-send" type="submit">{{ section.settings.button | escape }}</button>
-      {%- if section.settings.note != blank -%}<p class="rf-note">{{ section.settings.note | escape }}</p>{%- endif -%}
-    </form>
-
-    <div class="rf-thanks" role="status">
-      <h2>{{ section.settings.thanks_title | escape }}</h2>
-      <p>{{ section.settings.thanks_text | escape }}</p>
-      {%- if section.settings.thanks_link != blank -%}<a href="{{ section.settings.thanks_link }}">{{ section.settings.thanks_label | escape }}</a>{%- endif -%}
+    <div class="rc-gate">
+      <h2>{{ section.settings.gate_title | escape }}</h2>
+      <p>{{ section.settings.gate_text | escape }}</p>
+      <a href="{{ section.settings.gate_link }}">{{ section.settings.gate_label | escape }}</a>
     </div>
+    {%- if section.settings.back_link != blank -%}<p class="rc-back"><a href="{{ section.settings.back_link }}">{{ section.settings.back_label | escape }}</a></p>{%- endif -%}
   </div>
 </section>
 
 <script>
 (function(){
-  var root = document.getElementById('rf-{{ sid }}'); if(!root) return;
-  var form = root.querySelector('.rf-form'), msg = root.querySelector('.rf-msg'), btn = root.querySelector('.rf-send');
-  var endpoint = root.getAttribute('data-endpoint');
+  var root = document.getElementById('rc-{{ sid }}'); if(!root) return;
+  if(root.getAttribute('data-gate') === '1'){
+    var ok = true;
+    try { ok = !!localStorage.getItem('rite_fb_done'); } catch(_) { ok = true; }
+    if(!ok) root.classList.add('is-locked');
+  }
   function fit(){
-    var t = root.querySelector('.rf-title'), p = root.querySelector('.rf-hero .rf-sub');
+    var t = root.querySelector('.rc-title'), p = root.querySelector('.rc-sub');
     if(t){ t.style.fontSize = ''; var sz = parseFloat(getComputedStyle(t).fontSize); while(t.scrollWidth > t.clientWidth + 1 && sz > 16){ sz -= 1; t.style.fontSize = sz + 'px'; } }
     if(p){ p.style.fontSize = ''; var ps = parseFloat(getComputedStyle(p).fontSize); while(p.offsetHeight > parseFloat(getComputedStyle(p).lineHeight) * 2 + 2 && ps > 11){ ps -= .5; p.style.fontSize = ps + 'px'; } }
   }
   fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fit); }
-  function qs(el, s){ return Array.prototype.slice.call(el.querySelectorAll(s)); }
-  var DEC = ['poxa, vamos melhorar!','não foi bom','poderia ser melhor','bom!','muito bom!','amei! ✨'];
-  qs(root, '.rf-q').forEach(function(q){
-    var t = q.getAttribute('data-type'); q._val = (t==='multi') ? [] : '';
-    if(t==='rating'){ qs(q,'.rf-star, .rf-zero').forEach(function(b){ b.addEventListener('click', function(){ q._val = b.getAttribute('data-v'); qs(q,'.rf-star').forEach(function(x){ x.classList.toggle('on', +x.getAttribute('data-v') <= +q._val); }); qs(q,'.rf-zero').forEach(function(z){ z.classList.toggle('on', q._val === '0'); }); q.classList.remove('is-err'); }); }); }
-    if(t==='pp'){
-      q._pp = {stars:'', rec:'', again:''};
-      qs(q,'.rf-row').forEach(function(row){ var k = row.getAttribute('data-k');
-        qs(row,'button').forEach(function(b){ b.addEventListener('click', function(){
-          var v = b.getAttribute('data-v'); q._pp[k] = v;
-          if(k==='stars'){ qs(row,'.rf-star').forEach(function(x){ x.classList.toggle('on', +x.getAttribute('data-v') <= +v); }); qs(row,'.rf-zero').forEach(function(z){ z.classList.toggle('on', v === '0'); }); row.querySelector('.rf-pcap').textContent = DEC[+v]; }
-          else { qs(row,'.rf-opt').forEach(function(x){ x.classList.toggle('on', x===b); }); }
-          q.classList.remove('is-err');
-        }); });
-      });
-    }
-    if(t==='nps'){ qs(q,'.rf-n').forEach(function(b){ b.addEventListener('click', function(){ q._val = b.getAttribute('data-v'); qs(q,'.rf-n').forEach(function(x){ x.classList.toggle('on', x===b); }); q.classList.remove('is-err'); }); }); }
-    if(t==='choice' || t==='multi'){
-      var other = q.querySelector('.rf-other');
-      qs(q,'.rf-opt').forEach(function(b){ b.addEventListener('click', function(){
-        var v = b.getAttribute('data-v');
-        if(t==='choice'){ q._val = v; qs(q,'.rf-opt').forEach(function(x){ x.classList.toggle('on', x===b); }); }
-        else { var i = q._val.indexOf(v); if(i<0){ q._val.push(v); b.classList.add('on'); } else { q._val.splice(i,1); b.classList.remove('on'); } }
-        if(other){ var o = q.querySelector('[data-other].on'); other.classList.toggle('show', !!o); }
-        q.classList.remove('is-err');
-      }); });
-    }
-    if(t==='text'){ var f = q.querySelector('.rf-in'); f.addEventListener('input', function(){ q.classList.remove('is-err'); }); }
-  });
-  var prog = root.querySelector('.rf-prog'), pt = prog.querySelector('.rf-prog__t'), pf = prog.querySelector('.rf-prog__fill');
-  function upd(){
-    var mq = root.querySelector('.rf-q[data-type="multi"]'), sel = mq ? mq._val : [];
-    qs(root,'.rf-q[data-type="pp"]').forEach(function(c){ c.classList.toggle('is-off', sel.indexOf(c.getAttribute('data-product')) < 0); });
-    qs(root,'.rf-pp-hd').forEach(function(h){ h.classList.toggle('is-off', !sel.length); });
-    qs(root,'.rf-pp-empty').forEach(function(h){ h.classList.toggle('is-off', !!sel.length); });
-    var qs_ = qs(root,'.rf-q').filter(function(q){ return !q.classList.contains('is-off'); }), n = 0;
-    qs_.forEach(function(q){
-      var v = read(q), ok = !!v;
-      var mn = +q.getAttribute('data-min') || 0; if(mn && v.length < mn) ok = false;
-      q.classList.toggle('is-ok', ok); if(ok) n++;
-      var c = q.querySelector('.rf-count');
-      if(c){ var L = (q.querySelector('.rf-in').value || '').trim().length;
-        c.classList.toggle('is-ok', L >= mn);
-        c.querySelector('.rf-count__fill').style.width = Math.min(100, L / mn * 100) + '%';
-        c.querySelector('.rf-count__t').textContent = L >= mn ? '✓ perfeito, obrigada!' : (L + ' / ' + mn + ' caracteres no mínimo');
-      }
-      var sm = q.querySelector('.rf-smsg'); if(sm){ sm.textContent = (q._val === '' ? '' : DEC[+q._val]); }
-    });
-    pt.textContent = n + ' de ' + qs_.length;
-    pf.style.width = (qs_.length ? n / qs_.length * 100 : 0) + '%';
-    prog.classList.toggle('is-full', n === qs_.length && n > 0);
-  }
-  form.addEventListener('click', function(){ setTimeout(upd, 0); });
-  form.addEventListener('input', function(){ upd(); msg.textContent = ''; });
-  function read(q){
-    var t = q.getAttribute('data-type'), v;
-    if(t==='pp') return (q._pp.stars !== '' && q._pp.rec && q._pp.again) ? '1' : '';
-    if(t==='text') return (q.querySelector('.rf-in').value || '').trim();
-    v = q._val;
-    var oth = q.querySelector('.rf-other .rf-in');
-    if(oth && oth.value.trim()){
-      var txt = 'Outro: ' + oth.value.trim();
-      if(Array.isArray(v)) v = v.map(function(x){ return x==='Outro' ? txt : x; }); else if(v==='Outro') v = txt;
-    }
-    return Array.isArray(v) ? v.join(', ') : v;
-  }
-  setTimeout(upd, 0);
-  form.addEventListener('submit', function(e){
-    e.preventDefault(); msg.textContent = '';
-    if(form.website && form.website.value){ return; }
-    var answers = {}, bad = null, tooShort = 0;
-    qs(root, '.rf-q').forEach(function(q){
-      if(q.classList.contains('is-off')) return;
-      if(q.getAttribute('data-type') === 'pp'){
-        var pn = q.getAttribute('data-product'), ppBad = q.hasAttribute('data-req') && read(q) !== '1';
-        q.classList.toggle('is-err', ppBad); if(ppBad && !bad) bad = q;
-        if(q._pp.stars !== '') answers[pn + ' · nota (0 a 5)'] = q._pp.stars;
-        if(q._pp.rec) answers[pn + ' · indicaria?'] = q._pp.rec;
-        if(q._pp.again) answers[pn + ' · compraria de novo?'] = q._pp.again;
-        return;
-      }
-      var val = read(q), label = q.getAttribute('data-label');
-      var isEmail = q.querySelector('input[type=email]');
-      var mn = +q.getAttribute('data-min') || 0;
-      var short = mn && String(val).trim().length < mn;
-      if(short && !bad){ tooShort = mn - String(val).trim().length; }
-      var invalid = (q.hasAttribute('data-req') && !val) || short || (isEmail && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val));
-      q.classList.toggle('is-err', !!invalid);
-      if(invalid && !bad) bad = q;
-      if(val !== '' && val != null) answers[label] = val;
-    });
-    if(bad){ msg.textContent = (tooShort && bad.getAttribute('data-min')) ? ('Conta um pouquinho mais pra gente: ' + (tooShort === 1 ? 'falta 1 caractere' : 'faltam ' + tooShort + ' caracteres') + ' no seu feedback.') : 'Confira as perguntas marcadas em vermelho.'; bad.scrollIntoView({behavior:'smooth', block:'center'}); return; }
-    if(!Object.keys(answers).length){ msg.textContent = 'Responda pelo menos uma pergunta.'; return; }
-    if(!endpoint){ msg.textContent = 'O formulário ainda não está conectado à planilha.'; return; }
-    btn.disabled = true; var old = btn.textContent; btn.textContent = 'Enviando…';
-    var redirect = root.getAttribute('data-redirect');
-    var done = function(){
-      try { localStorage.setItem('rite_fb_done', String(Date.now())); } catch(_) {}
-      if(redirect){ window.location.href = redirect; return; }
-      root.classList.add('is-done'); window.scrollTo({top:0, behavior:'smooth'});
-    };
-    fetch(endpoint, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ page: root.getAttribute('data-page'), answers: answers }) })
-      .then(done)
-      .catch(function(){ btn.disabled = false; btn.textContent = old; msg.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.'; });
+  var btn = root.querySelector('.rc-code'); if(!btn) return;
+  btn.addEventListener('click', function(){
+    var code = btn.getAttribute('data-code'), act = btn.querySelector('.rc-act');
+    var ok = function(){ btn.classList.add('is-copied'); act.textContent = btn.getAttribute('data-copied'); setTimeout(function(){ btn.classList.remove('is-copied'); act.textContent = btn.getAttribute('data-copy'); }, 2200); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(ok, fb); } else { fb(); }
+    function fb(){ var t = document.createElement('textarea'); t.value = code; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(_){} document.body.removeChild(t); ok(); }
   });
 })();
 </script>
 
 {% schema %}
 {
-  "name": "Rite · Feedback",
+  "name": "Rite · Cupom",
   "tag": "div",
-  "class": "rite-feedback",
+  "class": "rite-coupon",
   "settings": [
-    { "type": "header", "content": "Conexão com a planilha" },
-    { "type": "url", "id": "endpoint", "label": "Link da planilha (Apps Script)", "info": "Cole aqui o link do app da web que termina em /exec. Veja o passo a passo do Apps Script." },
+    { "type": "header", "content": "Cupom" },
+    { "type": "text", "id": "code", "label": "Código do cupom", "default": "047RZGF7VC1Y", "info": "Ele precisa existir em Descontos no Shopify." },
+    { "type": "text", "id": "offer", "label": "Oferta (texto grande do cartão)", "default": "para a sua próxima compra" },
+    { "type": "text", "id": "tag", "label": "Etiqueta do cartão", "default": "seu cupom" },
+    { "type": "text", "id": "copy_label", "label": "Botão de copiar", "default": "copiar" },
+    { "type": "text", "id": "copied_label", "label": "Texto depois de copiar", "default": "copiado!" },
+    { "type": "text", "id": "go_label", "label": "Botão para usar o cupom", "default": "usar agora na loja" },
+    { "type": "url", "id": "go_url", "label": "Para onde o botão leva (o cupom já entra aplicado)", "default": "/collections/all" },
+    { "type": "textarea", "id": "rules", "label": "Letras miúdas (regras)", "default": "cupom válido para a próxima compra no site oficial da rite." },
+    { "type": "header", "content": "Textos" },
+    { "type": "text", "id": "kicker", "label": "Etiqueta acima do título", "default": "com carinho" },
+    { "type": "text", "id": "title", "label": "Título", "default": "um mimo para você" },
+    { "type": "textarea", "id": "subtitle", "label": "Texto de apoio", "default": "obrigada por contar pra gente. seu cupom está aqui:" },
+    { "type": "text", "id": "back_label", "label": "Link no final (texto)", "default": "voltar para o site" },
+    { "type": "text", "id": "back_link", "label": "Link no final", "default": "/" },
+    { "type": "header", "content": "Quem pode ver o cupom" },
+    { "type": "checkbox", "id": "gate", "label": "Mostrar o cupom só para quem respondeu o questionário", "default": true, "info": "Quem abrir o link direto vê um aviso. É uma barreira simples (não é à prova de quem entende de código)." },
+    { "type": "text", "id": "gate_title", "label": "Aviso: título", "default": "quase lá!" },
+    { "type": "textarea", "id": "gate_text", "label": "Aviso: texto", "default": "responda o nosso questionário rapidinho para liberar o seu cupom." },
+    { "type": "text", "id": "gate_label", "label": "Aviso: texto do botão", "default": "responder agora" },
+    { "type": "text", "id": "gate_link", "label": "Aviso: link do botão", "default": "/pages/feedback" },
     { "type": "header", "content": "Aparência" },
     { "type": "select", "id": "theme", "label": "Tema de cor", "default": "butter", "options": [
       { "value": "butter", "label": "Amarelo manteiga" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "cream", "label": "Off white" }, { "value": "ink", "label": "Cinza/preto Rite" }, { "value": "natal", "label": "Natal (vinho)" } ] },
     { "type": "checkbox", "id": "show_dots", "label": "Mostrar padrão de bolinhas no fundo", "default": true },
-    { "type": "image_picker", "id": "logo", "label": "Logo (opcional)" },
-    { "type": "image_picker", "id": "hero_image", "label": "Foto no topo (polaroid, opcional)" },
-    { "type": "text", "id": "hero_caption", "label": "Legenda da polaroid", "default": "feedback rite" },
-    { "type": "text", "id": "sticker", "label": "Adesivo na foto", "default": "ganhe cupom!" },
-    { "type": "range", "id": "hero_tilt", "label": "Inclinação da foto", "min": -8, "max": 8, "step": 1, "default": -4, "unit": "°" },
-    { "type": "header", "content": "Textos" },
-    { "type": "text", "id": "kicker", "label": "Etiqueta acima do título", "default": "sua opinião" },
-    { "type": "text", "id": "title", "label": "Título", "default": "estamos aqui para te ouvir" },
-    { "type": "textarea", "id": "subtitle", "label": "Texto de apoio", "default": "responda rapidinho e ganhe um cupom para a sua próxima compra." },
-    { "type": "text", "id": "button", "label": "Texto do botão de enviar", "default": "enviar feedback" },
-    { "type": "text", "id": "teaser", "label": "Aviso do cupom (acima do botão)", "default": "seu cupom te espera" },
-    { "type": "text", "id": "teaser_sub", "label": "Texto do aviso", "default": "ele é liberado assim que você enviar o feedback." },
-    { "type": "text", "id": "note", "label": "Aviso abaixo do botão", "default": "leva menos de 1 minuto." },
-    { "type": "header", "content": "Depois de enviar" },
-    { "type": "text", "id": "redirect", "label": "Enviar a pessoa para esta página (ex.: página do cupom)", "info": "Vazio = mostra a tela de agradecimento abaixo, na própria página.", "default": "/pages/cupom" },
-    { "type": "header", "content": "Tela de agradecimento (sem redirecionar)" },
-    { "type": "text", "id": "thanks_title", "label": "Título", "default": "obrigada!" },
-    { "type": "textarea", "id": "thanks_text", "label": "Texto", "default": "recebemos o seu feedback e ele vai ajudar a rite a ficar cada vez melhor." },
-    { "type": "text", "id": "thanks_label", "label": "Texto do botão", "default": "voltar para a loja" },
-    { "type": "url", "id": "thanks_link", "label": "Link do botão", "default": "/collections/all" }
+    { "type": "image_picker", "id": "logo", "label": "Logo (opcional)" }
   ],
-  "blocks": [
-    { "type": "heading", "name": "Título de seção", "settings": [
-      { "type": "text", "id": "text", "label": "Título", "default": "sobre a sua experiência" },
-      { "type": "text", "id": "sub", "label": "Subtítulo (opcional)" } ] },
-    { "type": "rating", "name": "Estrelas (1 a 5)", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "Como foi sua experiência com a Rite?" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)" },
-      { "type": "checkbox", "id": "zero", "label": "Incluir a nota 0 (zero estrelas)", "default": false },
-      { "type": "text", "id": "low", "label": "Texto da esquerda", "default": "poderia melhorar" },
-      { "type": "text", "id": "high", "label": "Texto da direita", "default": "amei!" },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": true } ] },
-    { "type": "perproduct", "name": "Nota por produto", "limit": 1, "settings": [
-      { "type": "paragraph", "content": "Mostra um cartão para cada produto marcado na pergunta de \"Escolha várias opções\" (a primeira da página), com estrelas, \"indicaria?\" e \"compraria de novo?\"." },
-      { "type": "text", "id": "text", "label": "Título da seção", "default": "agora, uma nota para cada um" },
-      { "type": "text", "id": "sub", "label": "Subtítulo (opcional)", "default": "avalie cada produto que você marcou" },
-      { "type": "text", "id": "empty", "label": "Aviso quando nenhum produto foi marcado", "default": "marque o produto acima para avaliá-lo aqui" },
-      { "type": "text", "id": "stars_label", "label": "Pergunta das estrelas", "default": "Quantas estrelas ele merece?" },
-      { "type": "text", "id": "rec_label", "label": "Pergunta de indicação", "default": "Você indicaria para alguém?" },
-      { "type": "text", "id": "again_label", "label": "Pergunta de recompra", "default": "Você compraria de novo?" },
-      { "type": "checkbox", "id": "zero", "label": "Incluir a nota 0 (zero estrelas)", "default": true },
-      { "type": "text", "id": "low", "label": "Texto da esquerda (estrelas)", "default": "nada bom" },
-      { "type": "text", "id": "high", "label": "Texto da direita (estrelas)", "default": "perfeito!" },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": true } ] },
-    { "type": "nps", "name": "Nota de 0 a 10", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "De 0 a 10, o quanto você indicaria a Rite para uma amiga?" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)" },
-      { "type": "text", "id": "low", "label": "Texto da esquerda", "default": "nada provável" },
-      { "type": "text", "id": "high", "label": "Texto da direita", "default": "com certeza" },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": true } ] },
-    { "type": "choice", "name": "Escolha uma opção", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "Como você conheceu a Rite?" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)" },
-      { "type": "textarea", "id": "options", "label": "Opções (uma por linha)", "default": "Instagram\nTikTok\nIndicação de amiga\nCreator ou influenciadora\nBusca no Google" },
-      { "type": "checkbox", "id": "other", "label": "Incluir opção \"Outro\" com campo para escrever", "default": true },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": false } ] },
-    { "type": "multi", "name": "Escolha várias opções", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "Quais produtos da Rite você já usou?" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)", "default": "pode marcar mais de um" },
-      { "type": "textarea", "id": "options", "label": "Opções (uma por linha)", "default": "Sticks de proteção FPS\nÓleos capilares\nBeauty Gummies\nNecessaire" },
-      { "type": "checkbox", "id": "other", "label": "Incluir opção \"Outro\" com campo para escrever", "default": false },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": false } ] },
-    { "type": "yesno", "name": "Sim ou não", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "Seu pedido chegou no prazo?" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)" },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": false } ] },
-    { "type": "text", "name": "Resposta curta", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "Seu nome" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)" },
-      { "type": "text", "id": "placeholder", "label": "Texto de exemplo no campo" },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": false } ] },
-    { "type": "textarea", "name": "Resposta longa", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "O que você mais gostou?" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)" },
-      { "type": "text", "id": "placeholder", "label": "Texto de exemplo no campo", "default": "escreva aqui…" },
-      { "type": "number", "id": "min_chars", "label": "Mínimo de caracteres (0 = sem mínimo)", "default": 0 },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": false } ] },
-    { "type": "email", "name": "E-mail", "settings": [
-      { "type": "text", "id": "label", "label": "Pergunta", "default": "Seu e-mail (opcional)" },
-      { "type": "text", "id": "help", "label": "Explicação (opcional)", "default": "só se quiser que a gente responda você" },
-      { "type": "text", "id": "placeholder", "label": "Texto de exemplo no campo", "default": "voce@email.com" },
-      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": false } ] }
-  ],
-  "presets": [ { "name": "Rite · Feedback", "blocks": [{"type": "multi", "settings": {"label": "Qual produto você comprou?", "help": "pode marcar mais de um", "options": "Protetor em bastão\nBastão multifuncional 3-em-1\nÓleo Luminous Energy\nÓleo Vitality\nBeauty Gummies", "other": false, "required": true}}, {"type": "perproduct", "settings": {"required": true, "zero": true}}, {"type": "textarea", "settings": {"label": "Conta pra gente como foi", "help": "o que você amou e o que podemos melhorar (mínimo de 150 caracteres)", "placeholder": "escreva aqui…", "required": true, "min_chars": 150}}] } ]
+  "presets": [ { "name": "Rite · Cupom" } ]
 }
 {% endschema %}
