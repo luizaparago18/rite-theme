@@ -58,7 +58,7 @@
 
 <section id="rc-{{ sid }}" class="rc rc--{{ th }}" data-gate="{% if section.settings.gate and request.design_mode == false %}1{% endif %}">
   <div class="rc-wrap">
-    {%- if section.settings.logo != blank -%}<img class="rc-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">{%- elsif section.settings.kicker != blank -%}<span class="rc-kicker">{{ section.settings.kicker | escape }}</span>{%- endif -%}
+    {%- if section.settings.logo != blank -%}<img width="400" height="{{ 400 | divided_by: section.settings.logo.aspect_ratio | round }}" loading="lazy" class="rc-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">{%- elsif section.settings.kicker != blank -%}<span class="rc-kicker">{{ section.settings.kicker | escape }}</span>{%- endif -%}
     <h1 class="rc-title">{{ section.settings.title | escape }}</h1>
     <p class="rc-sub">{{ section.settings.subtitle | escape }}</p>
 
