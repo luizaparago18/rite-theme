@@ -22,8 +22,8 @@
   #rc-{{ sid }} .rc-wrap { position:relative; z-index:1; width:100%; max-width:520px; margin:auto; padding:28px 20px calc(40px + env(safe-area-inset-bottom)); text-align:center; }
   #rc-{{ sid }} .rc-logo { display:block; margin:0 auto 10px; max-width:140px; height:auto; }
   #rc-{{ sid }} .rc-kicker { display:inline-block; font-size:10px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; border:2px solid var(--ink); border-radius:999px; padding:3px 11px 3px 14px; margin-bottom:10px; }
-  #rc-{{ sid }} .rc-title { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:clamp(40px, 12vw, 62px); line-height:1.02; letter-spacing:-.02em; margin:0; text-wrap:balance; }
-  #rc-{{ sid }} .rc-sub { margin:12px auto 22px; max-width:32ch; font-size:14.5px; line-height:1.5; font-weight:500; text-wrap:balance; }
+  #rc-{{ sid }} .rc-title { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:clamp(34px, 11vw, 58px); line-height:1.05; letter-spacing:-.02em; margin:0; white-space:nowrap; }
+  #rc-{{ sid }} .rc-sub { margin:12px auto 22px; max-width:none; font-size:14.5px; line-height:1.5; font-weight:500; text-wrap:balance; }
   #rc-{{ sid }} .rc-ticket { --edge:#2D2A26; position:relative; background:var(--card); color:var(--card-fg); border:2px solid var(--edge); border-radius:26px; padding:20px 18px 18px; box-shadow:3px 4px 0 var(--edge); text-align:left; animation:rc-pop .55s cubic-bezier(.2,.9,.3,1.2); }
   #rc-{{ sid }}.rc--ink .rc-ticket { --edge:#FFF5D1; }
   #rc-{{ sid }} .rc-tag { display:inline-flex; align-items:center; gap:8px; font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; background:#2D2A26; color:var(--card); border-radius:999px; padding:5px 12px; margin-bottom:12px; }
@@ -96,6 +96,13 @@
     try { ok = !!localStorage.getItem('rite_fb_done'); } catch(_) { ok = true; }
     if(!ok) root.classList.add('is-locked');
   }
+  function fit(){
+    var t = root.querySelector('.rc-title'), p = root.querySelector('.rc-sub');
+    if(t){ t.style.fontSize = ''; var sz = parseFloat(getComputedStyle(t).fontSize); while(t.scrollWidth > t.clientWidth + 1 && sz > 16){ sz -= 1; t.style.fontSize = sz + 'px'; } }
+    if(p){ p.style.fontSize = ''; var ps = parseFloat(getComputedStyle(p).fontSize); while(p.offsetHeight > parseFloat(getComputedStyle(p).lineHeight) * 2 + 2 && ps > 11){ ps -= .5; p.style.fontSize = ps + 'px'; } }
+  }
+  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fit); }
   var btn = root.querySelector('.rc-code'); if(!btn) return;
   btn.addEventListener('click', function(){
     var code = btn.getAttribute('data-code'), act = btn.querySelector('.rc-act');
