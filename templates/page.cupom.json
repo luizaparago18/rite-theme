@@ -12,7 +12,28 @@
   "sections": {
     "main": {
       "type": "rite-coupon",
-      "settings": {}
+      "settings": {
+        "code": "047RZGF7VC1Y",
+        "offer": "10% off para sua próxima compra",
+        "tag": "aproveite o seu cupom!",
+        "copy_label": "copiar",
+        "copied_label": "copiado!",
+        "go_label": "usar agora na loja",
+        "go_url": "shopify://collections/all",
+        "rules": "cupom válido para 1 (uma) compra por cpf e somente no site oficial da rite",
+        "kicker": "sua opinião vale cupom",
+        "title": "aqui está seu cupom",
+        "subtitle": "obrigada por ajudar a rite a se tornar ainda melhor em acompanhar o seu ritmo 🖤",
+        "back_label": "voltar para o site",
+        "back_link": "/",
+        "gate": true,
+        "gate_title": "você está quase lá!",
+        "gate_text": "quer liberar um cupom? é só responder ao nosso questionário, é rapidinho.",
+        "gate_label": "responder agora",
+        "gate_link": "/pages/feedback",
+        "theme": "butter",
+        "show_dots": true
+      }
     }
   },
   "order": [
