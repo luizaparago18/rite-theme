@@ -1,0 +1,425 @@
+{%- comment -%}
+  Rite · Pesquisa com a cliente (uma pergunta por tela). Autônoma: sem snippets.
+  As respostas vão por e-mail via Apps Script (mesmo link do feedback). Perguntas editáveis em "Pergunta" (blocos).
+{%- endcomment -%}
+{%- liquid
+  assign th = section.settings.theme
+  assign sid = section.id
+-%}
+
+<style>
+  html, body { background:{% case th %}{% when 'cream' %}#FBFAF8{% when 'sun' %}#FFC600{% when 'ink' %}#2D2A26{% when 'natal' %}#581221{% else %}#FFEAA1{% endcase %}; }
+  #rs-{{ sid }} { --bg:#FFEAA1; --ink:#2D2A26; --card:#FFFDF6; --card-fg:#2D2A26; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#FFC600; --mut:rgba(45,42,38,.66); --line:rgba(45,42,38,.2);
+    position:relative; overflow:hidden; overflow:clip; min-height:100vh; min-height:100svh; background:var(--bg); color:var(--ink); font-family:'Poppins',-apple-system,sans-serif; }
+  #rs-{{ sid }}.rs--sun   { --bg:#FFC600; --dot:#FFEAA1; --card:#FBFAF8; }
+  #rs-{{ sid }}.rs--cream { --bg:#FBFAF8; --card:#FFFFFF; --dot:#FFEAA1; }
+  #rs-{{ sid }}.rs--ink   { --bg:#2D2A26; --ink:#FFF5D1; --card:#3A3631; --card-fg:#FFF5D1; --dot:#4A453F; --mut:rgba(255,245,209,.7); --line:rgba(255,245,209,.25); }
+  #rs-{{ sid }}.rs--natal { --bg:#581221; --ink:#FFF5D1; --card:#6B1A2D; --card-fg:#FFF5D1; --acc:#FFD86E; --acc-fg:#581221; --dot:#7A1B31; --mut:rgba(255,245,209,.72); --line:rgba(255,216,110,.38); }
+  #rs-{{ sid }} *, #rs-{{ sid }} *::before, #rs-{{ sid }} *::after { box-sizing:border-box; }
+  {%- if section.settings.show_dots %}
+  #rs-{{ sid }}::before { content:""; position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(circle, color-mix(in srgb, var(--dot) 45%, transparent) 2.4px, transparent 2.9px); background-size:22px 22px; background-position:11px 11px; }
+  {%- endif %}
+  #rs-{{ sid }} .rs-wrap { position:relative; z-index:1; max-width:640px; margin:0 auto; padding:22px 18px calc(28px + env(safe-area-inset-bottom)); min-height:100vh; min-height:100svh; display:flex; flex-direction:column; }
+  #rs-{{ sid }} button { font-family:inherit; }
+  #rs-{{ sid }} [hidden] { display:none !important; }
+  #rs-{{ sid }} .rs-hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+
+  /* ===== abertura ===== */
+  #rs-{{ sid }} .rs-intro { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:16px; padding:18px 0 8px; position:relative; }
+  #rs-{{ sid }} .rs-logo { display:block; max-width:130px; height:auto; margin:0 auto 2px; }
+  #rs-{{ sid }} .rs-kicker { display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; border:2px solid var(--ink); border-radius:999px; padding:4px 12px 4px 15px; }
+  #rs-{{ sid }} .rs-title { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:clamp(38px, 12vw, 64px); line-height:1; letter-spacing:-.02em; margin:0; text-wrap:balance; }
+  #rs-{{ sid }} .rs-lead { margin:0 auto; max-width:34ch; font-size:15px; line-height:1.55; font-weight:500; opacity:.9; text-wrap:balance; }
+  #rs-{{ sid }} .rs-badge { position:relative; transform:rotate(-3deg); background:var(--acc); color:var(--acc-fg); border:2px solid var(--ink); border-radius:22px; padding:12px 26px 12px; box-shadow:3px 4px 0 var(--ink); animation:rs-float 3.6s ease-in-out infinite; }
+  #rs-{{ sid }} .rs-badge::before { content:""; position:absolute; inset:5px; border:2px dashed color-mix(in srgb, var(--acc-fg) 45%, transparent); border-radius:16px; pointer-events:none; }
+  #rs-{{ sid }} .rs-badge b { display:block; font-family:'Gloock',Georgia,serif; font-weight:400; font-size:44px; line-height:1; }
+  #rs-{{ sid }} .rs-badge span { display:block; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-top:2px; }
+  #rs-{{ sid }} .rs-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  #rs-{{ sid }} .rs-chips span { font-size:12.5px; font-weight:600; padding:6px 13px; border-radius:999px; background:var(--card); color:var(--card-fg); border:2px solid var(--ink); }
+  #rs-{{ sid }} .rs-go { appearance:none; cursor:pointer; margin-top:6px; width:100%; max-width:360px; font-size:17px; font-weight:700; padding:16px 22px; border-radius:999px; border:2px solid var(--ink); background:var(--acc); color:var(--acc-fg); box-shadow:3px 4px 0 var(--ink); display:flex; align-items:center; justify-content:center; gap:10px; transition:transform .12s, box-shadow .12s; -webkit-tap-highlight-color:transparent; }
+  #rs-{{ sid }} .rs-go:active { transform:translate(2px,3px); box-shadow:1px 1px 0 var(--ink); }
+  #rs-{{ sid }} .rs-go svg { width:20px; height:20px; }
+  #rs-{{ sid }} .rs-spark { position:absolute; width:34px; height:34px; color:var(--acc); pointer-events:none; animation:rs-twinkle 3s ease-in-out infinite; }
+  #rs-{{ sid }} .rs-spark svg { width:100%; height:100%; fill:currentColor; stroke:var(--ink); stroke-width:2.4; stroke-linejoin:round; }
+  #rs-{{ sid }} .rs-spark.s1 { top:2%; left:4%; } #rs-{{ sid }} .rs-spark.s2 { top:10%; right:3%; width:26px; height:26px; animation-delay:.8s; }
+  #rs-{{ sid }} .rs-spark.s3 { bottom:16%; left:2%; width:24px; height:24px; animation-delay:1.4s; } #rs-{{ sid }} .rs-spark.s4 { bottom:8%; right:6%; animation-delay:2s; }
+  @keyframes rs-float { 0%,100% { transform:rotate(-3deg) translateY(0); } 50% { transform:rotate(-1.5deg) translateY(-5px); } }
+  @keyframes rs-twinkle { 0%,100% { transform:scale(1) rotate(0); } 50% { transform:scale(1.2) rotate(12deg); } }
+
+  /* ===== perguntas ===== */
+  #rs-{{ sid }} .rs-form { flex:1; display:flex; flex-direction:column; }
+  #rs-{{ sid }} .rs-top { position:sticky; top:0; z-index:5; padding:8px 0 12px; margin:0 -18px; padding-left:18px; padding-right:18px; background:linear-gradient(var(--bg) 78%, transparent); }
+  #rs-{{ sid }} .rs-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  #rs-{{ sid }} .rs-chip { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; border:2px solid var(--ink); border-radius:999px; padding:3px 11px; background:var(--card); color:var(--card-fg); max-width:78%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #rs-{{ sid }} .rs-count { font-size:12px; font-weight:700; white-space:nowrap; }
+  #rs-{{ sid }} .rs-bar { height:14px; border-radius:999px; background:var(--card); border:2px solid var(--ink); overflow:hidden; }
+  #rs-{{ sid }} .rs-fill { display:block; height:100%; width:0; background:var(--acc); border-right:2px solid var(--ink); border-radius:999px; transition:width .45s cubic-bezier(.3,.9,.3,1); }
+  #rs-{{ sid }} .rs-fill.is-zero { border-right-width:0; }
+  #rs-{{ sid }} .rs-cheer { min-height:18px; margin:7px 0 0; text-align:center; font-size:12px; font-weight:600; opacity:.85; }
+  #rs-{{ sid }} .rs-stage { flex:1; padding:4px 0 10px; }
+  #rs-{{ sid }} .rs-q { display:none; background:var(--card); color:var(--card-fg); border:2px solid var(--ink); border-radius:26px; padding:22px 18px 20px; box-shadow:4px 5px 0 var(--ink); }
+  #rs-{{ sid }} .rs-q.is-cur { display:block; animation:rs-in .4s cubic-bezier(.25,.9,.3,1) both; }
+  #rs-{{ sid }} .rs-q.is-cur.back { animation-name:rs-inb; }
+  #rs-{{ sid }} .rs-q.is-err { animation:rs-shake .35s; }
+  @keyframes rs-in { from { opacity:0; transform:translateX(26px); } to { opacity:1; transform:none; } }
+  @keyframes rs-inb { from { opacity:0; transform:translateX(-26px); } to { opacity:1; transform:none; } }
+  @keyframes rs-shake { 0%,100% { transform:none; } 20% { transform:translateX(-7px); } 40% { transform:translateX(7px); } 60% { transform:translateX(-4px); } 80% { transform:translateX(4px); } }
+  #rs-{{ sid }} .rs-num { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--acc); color:var(--acc-fg); border:2px solid var(--ink); font-size:14px; font-weight:700; margin-bottom:12px; box-shadow:2px 2px 0 var(--ink); }
+  #rs-{{ sid }} .rs-h { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:clamp(23px, 6.6vw, 31px); line-height:1.12; letter-spacing:-.01em; margin:0 0 8px; text-wrap:balance; }
+  #rs-{{ sid }} .rs-help { margin:0 0 16px; font-size:13px; line-height:1.45; color:var(--mut); }
+  #rs-{{ sid }} .rs-h + .rs-opts, #rs-{{ sid }} .rs-h + .rs-scale, #rs-{{ sid }} .rs-h + .rs-in, #rs-{{ sid }} .rs-h + .rs-mx { margin-top:16px; }
+  #rs-{{ sid }} .rs-lim { display:inline-block; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--acc); color:var(--acc-fg); border:2px solid var(--ink); margin:0 0 12px; }
+
+  /* opções */
+  #rs-{{ sid }} .rs-opts { display:grid; gap:10px; }
+  #rs-{{ sid }} .rs-opt { appearance:none; cursor:pointer; width:100%; display:flex; align-items:center; gap:12px; text-align:left; font-size:15px; font-weight:500; line-height:1.25; min-height:54px; padding:11px 14px; border-radius:18px; border:2px solid var(--ink); background:transparent; color:inherit; transition:transform .12s, box-shadow .12s, background .15s; -webkit-tap-highlight-color:transparent; }
+  #rs-{{ sid }}.rs--ink .rs-opt, #rs-{{ sid }}.rs--natal .rs-opt { border-color:var(--line); }
+  #rs-{{ sid }} .rs-ck { flex:none; width:24px; height:24px; border-radius:50%; border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; background:var(--card); transition:background .15s; }
+  #rs-{{ sid }}.rs--ink .rs-ck, #rs-{{ sid }}.rs--natal .rs-ck { border-color:var(--line); }
+  #rs-{{ sid }} .rs-ck svg { width:14px; height:14px; stroke:var(--acc-fg); stroke-width:3.4; fill:none; stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.4); transition:.15s; }
+  #rs-{{ sid }} .rs-multi .rs-ck { border-radius:8px; }
+  #rs-{{ sid }} .rs-opt.on { background:var(--acc); color:var(--acc-fg); border-color:var(--ink); font-weight:600; box-shadow:2px 3px 0 var(--ink); transform:translate(-1px,-1px); }
+  #rs-{{ sid }} .rs-opt.on .rs-ck { background:var(--card); border-color:var(--ink); }
+  #rs-{{ sid }} .rs-opt.on .rs-ck svg { opacity:1; transform:none; stroke:var(--ink); }
+  #rs-{{ sid }} .rs-opt.is-dim { opacity:.38; cursor:not-allowed; }
+  #rs-{{ sid }} .rs-opt:not(.on):not(.is-dim):hover { transform:translate(-1px,-1px); box-shadow:2px 2px 0 var(--ink); }
+  #rs-{{ sid }} .rs-other { display:none; margin-top:10px; }
+  #rs-{{ sid }} .rs-other.show { display:block; animation:rs-in .25s both; }
+
+  /* campo de texto */
+  #rs-{{ sid }} .rs-in { width:100%; font:inherit; font-size:16px; color:inherit; background:transparent; border:2px solid var(--ink); border-radius:16px; padding:13px 14px; outline:none; line-height:1.45; }
+  #rs-{{ sid }}.rs--ink .rs-in, #rs-{{ sid }}.rs--natal .rs-in { border-color:var(--line); }
+  #rs-{{ sid }} .rs-in:focus { box-shadow:0 0 0 3px var(--acc); }
+  #rs-{{ sid }} textarea.rs-in { min-height:118px; resize:vertical; }
+  #rs-{{ sid }} .rs-in::placeholder { color:var(--mut); }
+
+  /* escala 0–10 */
+  #rs-{{ sid }} .rs-scale { display:grid; grid-template-columns:repeat(6, 1fr); gap:9px; }
+  #rs-{{ sid }} .rs-n { appearance:none; cursor:pointer; font-size:17px; font-weight:700; aspect-ratio:1; border-radius:50%; border:2px solid var(--ink); background:transparent; color:inherit; transition:transform .12s, box-shadow .12s; -webkit-tap-highlight-color:transparent; }
+  #rs-{{ sid }}.rs--ink .rs-n, #rs-{{ sid }}.rs--natal .rs-n, #rs-{{ sid }}.rs--ink .rs-m, #rs-{{ sid }}.rs--natal .rs-m { border-color:var(--line); }
+  #rs-{{ sid }} .rs-n.on, #rs-{{ sid }} .rs-m.on { background:var(--acc); color:var(--acc-fg); border-color:var(--ink); box-shadow:2px 3px 0 var(--ink); transform:translate(-1px,-1px) scale(1.06); }
+  #rs-{{ sid }} .rs-ends { display:flex; justify-content:space-between; gap:12px; font-size:11.5px; font-weight:600; color:var(--mut); margin-top:12px; }
+
+  /* nota por item */
+  #rs-{{ sid }} .rs-mx { display:grid; gap:14px; }
+  #rs-{{ sid }} .rs-mrow { padding:12px 12px 13px; border:2px solid var(--line); border-radius:18px; }
+  #rs-{{ sid }} .rs-mrow.is-ok { border-color:var(--ink); }
+  #rs-{{ sid }} .rs-mn { display:block; font-size:14.5px; font-weight:600; margin-bottom:9px; }
+  #rs-{{ sid }} .rs-mb { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; }
+  #rs-{{ sid }} .rs-m { appearance:none; cursor:pointer; height:42px; font-size:15px; font-weight:700; border-radius:999px; border:2px solid var(--ink); background:transparent; color:inherit; transition:transform .12s; -webkit-tap-highlight-color:transparent; }
+
+  /* navegação */
+  #rs-{{ sid }} .rs-msg { min-height:20px; margin:4px 0 0; text-align:center; font-size:13px; font-weight:600; color:#C8102E; }
+  #rs-{{ sid }}.rs--ink .rs-msg, #rs-{{ sid }}.rs--natal .rs-msg { color:#FFB4A8; }
+  #rs-{{ sid }} .rs-nav { position:sticky; bottom:0; z-index:5; display:flex; gap:10px; padding:10px 0 calc(4px + env(safe-area-inset-bottom)); margin:0 -18px; padding-left:18px; padding-right:18px; background:linear-gradient(transparent, var(--bg) 30%); }
+  #rs-{{ sid }} .rs-back { appearance:none; cursor:pointer; flex:none; font-size:14.5px; font-weight:600; padding:0 18px; height:54px; border-radius:999px; border:2px solid var(--ink); background:var(--card); color:var(--card-fg); -webkit-tap-highlight-color:transparent; }
+  #rs-{{ sid }} .rs-next { appearance:none; cursor:pointer; flex:1; font-size:16px; font-weight:700; height:54px; padding:0 20px; border-radius:999px; border:2px solid var(--ink); background:var(--acc); color:var(--acc-fg); box-shadow:3px 4px 0 var(--ink); transition:transform .12s, box-shadow .12s; -webkit-tap-highlight-color:transparent; }
+  #rs-{{ sid }} .rs-next:active { transform:translate(2px,3px); box-shadow:1px 1px 0 var(--ink); }
+  #rs-{{ sid }} .rs-next:disabled { opacity:.7; cursor:wait; }
+
+  /* obrigado (se não houver redirecionamento) */
+  #rs-{{ sid }} .rs-thanks { display:none; margin:auto 0; text-align:center; background:var(--card); color:var(--card-fg); border:2px solid var(--ink); border-radius:28px; padding:36px 22px 32px; box-shadow:4px 5px 0 var(--ink); }
+  #rs-{{ sid }}.is-done .rs-thanks { display:block; animation:rs-in .5s both; }
+  #rs-{{ sid }}.is-done .rs-form, #rs-{{ sid }}.is-done .rs-intro { display:none !important; }
+  #rs-{{ sid }} .rs-thanks h2 { font-family:'Gloock',Georgia,serif; font-weight:400; font-size:36px; line-height:1.05; margin:0 0 10px; }
+  #rs-{{ sid }} .rs-thanks p { margin:0 auto 20px; max-width:32ch; font-size:15px; line-height:1.5; }
+  #rs-{{ sid }} .rs-thanks a { display:inline-block; font-weight:700; font-size:15px; padding:13px 26px; border-radius:999px; border:2px solid var(--ink); background:var(--acc); color:var(--acc-fg); text-decoration:none; box-shadow:2px 3px 0 var(--ink); }
+
+  @media (min-width:720px) {
+    #rs-{{ sid }} .rs-wrap { padding-top:34px; }
+    #rs-{{ sid }} .rs-q { padding:30px 30px 28px; }
+    #rs-{{ sid }} .rs-opts.rs-2col { grid-template-columns:1fr 1fr; }
+    #rs-{{ sid }} .rs-scale { grid-template-columns:repeat(11, 1fr); gap:8px; }
+    #rs-{{ sid }} .rs-lead { font-size:17px; }
+    #rs-{{ sid }} .rs-h { font-size:34px; }
+    #rs-{{ sid }} .rs-mx { grid-template-columns:1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { #rs-{{ sid }} * { animation:none !important; transition:none !important; } }
+</style>
+
+<section id="rs-{{ sid }}" class="rs rs--{{ th }}" data-endpoint="{{ section.settings.endpoint | escape }}" data-page="{{ request.path | escape }}" data-redirect="{{ section.settings.redirect }}" data-done="{{ section.settings.done_key | default: 'rite_survey_done' | escape }}" data-sending="{{ section.settings.sending_label | escape }}" data-send="{{ section.settings.send_label | escape }}" data-next="{{ section.settings.next_label | escape }}">
+  <div class="rs-wrap">
+
+    <div class="rs-intro">
+      <span class="rs-spark s1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span>
+      <span class="rs-spark s2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span>
+      <span class="rs-spark s3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span>
+      <span class="rs-spark s4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span>
+      {%- if section.settings.logo != blank -%}
+        <img width="400" height="{{ 400 | divided_by: section.settings.logo.aspect_ratio | round }}" loading="lazy" class="rs-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">
+      {%- endif -%}
+      {%- if section.settings.intro_kicker != blank -%}<span class="rs-kicker">{{ section.settings.intro_kicker | escape }}</span>{%- endif -%}
+      <h1 class="rs-title">{{ section.settings.intro_title | escape }}</h1>
+      <p class="rs-lead">{{ section.settings.intro_text | escape }}</p>
+      {%- if section.settings.badge != blank -%}
+        <div class="rs-badge"><b>{{ section.settings.badge | escape }}</b><span>{{ section.settings.badge_sub | escape }}</span></div>
+      {%- endif -%}
+      <div class="rs-chips">
+        {%- if section.settings.chip1 != blank -%}<span>{{ section.settings.chip1 | escape }}</span>{%- endif -%}
+        {%- if section.settings.chip2 != blank -%}<span>{{ section.settings.chip2 | escape }}</span>{%- endif -%}
+        {%- if section.settings.chip3 != blank -%}<span>{{ section.settings.chip3 | escape }}</span>{%- endif -%}
+      </div>
+      <button type="button" class="rs-go">{{ section.settings.intro_button | escape }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+
+    <form class="rs-form" novalidate hidden>
+      <input class="rs-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="rs-top">
+        <div class="rs-meta"><span class="rs-chip"></span><span class="rs-count"></span></div>
+        <div class="rs-bar"><span class="rs-fill is-zero"></span></div>
+        <p class="rs-cheer" aria-live="polite"></p>
+      </div>
+
+      <div class="rs-stage">
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          {%- assign req = '' -%}{%- if b.required -%}{%- assign req = ' data-req="1"' -%}{%- endif -%}
+          {%- assign prod = '' -%}{%- if b.products -%}{%- assign prod = ' data-products="1"' -%}{%- endif -%}
+          {%- assign mx = b.max | default: 0 -%}
+          <section class="rs-q" data-n="{{ forloop.index }}" data-kind="{{ b.kind }}" data-group="{{ b.group | escape }}" data-label="{{ b.label | escape }}" data-max="{{ mx }}" data-showif="{{ b.show_if | escape }}"{{ req }}{{ prod }} {{ block.shopify_attributes }}>
+            <span class="rs-num" aria-hidden="true"></span>
+            <h2 class="rs-h">{{ b.label | escape }}</h2>
+            {%- if b.help != blank -%}<p class="rs-help">{{ b.help | escape }}</p>{%- endif -%}
+
+            {%- case b.kind -%}
+              {%- when 'single', 'multi' -%}
+                {%- if b.kind == 'multi' and mx > 0 -%}<span class="rs-lim">escolha até {{ mx }} <span class="rs-limc"></span></span>{%- endif -%}
+                {%- assign opts = b.options | newline_to_br | split: '<br />' -%}
+                <div class="rs-opts{% if b.kind == 'multi' %} rs-multi{% endif %}{% if opts.size > 5 %} rs-2col{% endif %}">
+                  {%- for o in opts -%}{%- assign ot = o | strip -%}{%- if ot != blank -%}
+                    <button type="button" class="rs-opt" aria-pressed="false" data-v="{{ ot | escape }}"><span class="rs-ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>{{ ot | escape }}</span></button>
+                  {%- endif -%}{%- endfor -%}
+                  {%- if b.other -%}
+                    <button type="button" class="rs-opt" aria-pressed="false" data-other="1" data-v="Outro"><span class="rs-ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Outro</span></button>
+                  {%- endif -%}
+                </div>
+                {%- if b.other -%}<div class="rs-other"><input class="rs-in" type="text" maxlength="160" placeholder="conta pra gente qual"></div>{%- endif -%}
+
+              {%- when 'text' -%}
+                <textarea class="rs-in" rows="3" maxlength="500" placeholder="{{ b.placeholder | escape }}"></textarea>
+
+              {%- when 'scale' -%}
+                <div class="rs-scale" role="group" aria-label="{{ b.label | escape }}">
+                  {%- for i in (0..10) -%}<button type="button" class="rs-n" aria-pressed="false" data-v="{{ i }}">{{ i }}</button>{%- endfor -%}
+                </div>
+                <div class="rs-ends"><span>{{ b.low | escape }}</span><span>{{ b.high | escape }}</span></div>
+
+              {%- when 'matrix' -%}
+                {%- if b.low != blank or b.high != blank -%}<p class="rs-ends" style="margin:0 0 12px"><span>1 = {{ b.low | escape }}</span><span>5 = {{ b.high | escape }}</span></p>{%- endif -%}
+                {%- assign items = b.options | newline_to_br | split: '<br />' -%}
+                <div class="rs-mx">
+                  {%- for o in items -%}{%- assign it = o | strip -%}{%- if it != blank -%}
+                    <div class="rs-mrow" data-item="{{ it | escape }}">
+                      <span class="rs-mn">{{ it | escape }}</span>
+                      <div class="rs-mb">{%- for i in (1..5) -%}<button type="button" class="rs-m" aria-pressed="false" data-v="{{ i }}">{{ i }}</button>{%- endfor -%}</div>
+                    </div>
+                  {%- endif -%}{%- endfor -%}
+                </div>
+            {%- endcase -%}
+          </section>
+        {%- endfor -%}
+      </div>
+
+      <p class="rs-msg" role="alert"></p>
+      <div class="rs-nav">
+        <button type="button" class="rs-back">{{ section.settings.back_label | escape }}</button>
+        <button type="button" class="rs-next">{{ section.settings.next_label | escape }}</button>
+      </div>
+    </form>
+
+    <div class="rs-thanks" role="status">
+      <h2>{{ section.settings.thanks_title | escape }}</h2>
+      <p>{{ section.settings.thanks_text | escape }}</p>
+      {%- if section.settings.thanks_link != blank -%}<a href="{{ section.settings.thanks_link }}">{{ section.settings.thanks_label | escape }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var root = document.getElementById('rs-{{ sid }}'); if(!root) return;
+  var intro = root.querySelector('.rs-intro'), form = root.querySelector('.rs-form'), msg = root.querySelector('.rs-msg');
+  var nextBtn = root.querySelector('.rs-next'), backBtn = root.querySelector('.rs-back');
+  var chip = root.querySelector('.rs-chip'), cnt = root.querySelector('.rs-count'), fill = root.querySelector('.rs-fill'), cheer = root.querySelector('.rs-cheer');
+  var endpoint = root.getAttribute('data-endpoint');
+  function $$(el, s){ return Array.prototype.slice.call(el.querySelectorAll(s)); }
+  var all = $$(root, '.rs-q'), groups = [], cur = null, busy = false;
+  all.forEach(function(q){
+    var g = q.getAttribute('data-group') || ''; if(groups.indexOf(g) < 0) groups.push(g);
+    var k = q.getAttribute('data-kind'); q._v = (k === 'multi') ? [] : (k === 'matrix' ? {} : '');
+  });
+  function prodQ(){ return all.filter(function(q){ return q.hasAttribute('data-products'); })[0]; }
+  function active(q){
+    var si = (q.getAttribute('data-showif') || '').trim(); if(!si) return true;
+    var pq = prodQ(); if(!pq) return true;
+    var sel = pq._v.map(function(x){ return String(x).toLowerCase(); });
+    return si.split('|').some(function(w){ w = w.trim().toLowerCase(); return w && sel.indexOf(w) >= 0; });
+  }
+  function list(){ return all.filter(active); }
+  function otherTxt(q){ var i = q.querySelector('.rs-other .rs-in'); return i ? i.value.trim() : ''; }
+  function valueOf(q){
+    var k = q.getAttribute('data-kind'), v = q._v;
+    if(k === 'text') return (q.querySelector('.rs-in').value || '').trim();
+    if(k === 'single'){ if(v === 'Outro' && otherTxt(q)) return 'Outro: ' + otherTxt(q); return v; }
+    if(k === 'multi'){ var t = otherTxt(q); return v.map(function(x){ return (x === 'Outro' && t) ? 'Outro: ' + t : x; }).join(', '); }
+    if(k === 'scale') return v;
+    if(k === 'matrix'){ return $$(q,'.rs-mrow').map(function(r){ var n = r.getAttribute('data-item'); return v[n] ? (n + ': ' + v[n]) : ''; }).filter(Boolean).join('\n'); }
+    return '';
+  }
+  function valid(q){
+    if(!q.hasAttribute('data-req')) return true;
+    var k = q.getAttribute('data-kind');
+    if(k === 'matrix') return $$(q,'.rs-mrow').every(function(r){ return q._v[r.getAttribute('data-item')]; });
+    if(k === 'multi') return q._v.length > 0;
+    return !!valueOf(q);
+  }
+  var ERR = { single:'escolha uma opção pra continuar', multi:'escolha pelo menos uma opção', text:'conta pra gente rapidinho', scale:'escolha uma nota de 0 a 10', matrix:'dê uma nota pra todos os itens' };
+  function limUpdate(q){
+    var mx = +q.getAttribute('data-max') || 0, k = q.getAttribute('data-kind'); if(k !== 'multi') return;
+    var c = q.querySelector('.rs-limc'); if(c) c.textContent = '· ' + q._v.length + '/' + mx;
+    if(mx > 0){ $$(q,'.rs-opt').forEach(function(b){ b.classList.toggle('is-dim', q._v.length >= mx && q._v.indexOf(b.getAttribute('data-v')) < 0); }); }
+  }
+  var CHEER = function(p, last){ if(last) return 'última! 🖤'; if(p >= .8) return 'quase lá!'; if(p >= .5) return 'metade do caminho ✨'; if(p >= .25) return 'tá indo muito bem'; return ''; };
+  function show(q, dir){
+    all.forEach(function(x){ x.classList.remove('is-cur','back'); });
+    cur = q; q.classList.add('is-cur'); if(dir === 'back') q.classList.add('back');
+    var l = list(), pos = l.indexOf(q) + 1, tot = l.length, last = pos === tot;
+    q.querySelector('.rs-num').textContent = pos;
+    var gi = groups.indexOf(q.getAttribute('data-group') || '') + 1, gn = q.getAttribute('data-group');
+    chip.textContent = 'bloco ' + gi + ' de ' + groups.length + (gn ? ' · ' + gn : '');
+    cnt.textContent = pos + ' de ' + tot;
+    var pct = (pos - 1) / tot * 100; fill.style.width = pct + '%'; fill.classList.toggle('is-zero', pct === 0);
+    cheer.textContent = CHEER((pos - 1) / tot, last);
+    nextBtn.textContent = last ? root.getAttribute('data-send') : root.getAttribute('data-next');
+    msg.textContent = '';
+    limUpdate(q);
+    var top = root.getBoundingClientRect().top + window.pageYOffset; if(window.pageYOffset > top + 40){ window.scrollTo({ top: top, behavior: 'smooth' }); }
+  }
+  function go(dir){
+    var l = list(), i = l.indexOf(cur);
+    if(dir === 'next'){
+      if(!valid(cur)){ msg.textContent = ERR[cur.getAttribute('data-kind')] || 'responda pra continuar'; cur.classList.remove('is-err'); void cur.offsetWidth; cur.classList.add('is-err'); return; }
+      if(i === l.length - 1){ submit(); return; }
+      show(l[i + 1], 'fwd');
+    } else {
+      if(i <= 0){ form.hidden = true; intro.hidden = false; return; }
+      show(l[i - 1], 'back');
+    }
+  }
+  function auto(q){ var l = list(); if(l.indexOf(q) === l.length - 1) return; setTimeout(function(){ if(cur === q && valid(q)) go('next'); }, 320); }
+
+  root.querySelector('.rs-go').addEventListener('click', function(){ intro.hidden = true; form.hidden = false; show(list()[0], 'fwd'); });
+  nextBtn.addEventListener('click', function(){ if(!busy) go('next'); });
+  backBtn.addEventListener('click', function(){ if(!busy) go('back'); });
+  form.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && !busy){ e.preventDefault(); go('next'); } });
+
+  root.querySelector('.rs-stage').addEventListener('click', function(e){
+    var q = e.target.closest('.rs-q'); if(!q || q !== cur) return;
+    var k = q.getAttribute('data-kind'), mx = +q.getAttribute('data-max') || 0;
+    var o = e.target.closest('.rs-opt');
+    if(o){
+      var v = o.getAttribute('data-v'), isOther = o.hasAttribute('data-other');
+      if(k === 'single'){
+        q._v = v; $$(q,'.rs-opt').forEach(function(x){ var on = x === o; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+        var ot = q.querySelector('.rs-other'); if(ot){ ot.classList.toggle('show', isOther); if(isOther){ ot.querySelector('.rs-in').focus(); } }
+        if(!isOther) auto(q);
+      } else {
+        var i = q._v.indexOf(v);
+        if(i < 0){ if(mx > 0 && q._v.length >= mx) return; q._v.push(v); o.classList.add('on'); o.setAttribute('aria-pressed', true); }
+        else { q._v.splice(i, 1); o.classList.remove('on'); o.setAttribute('aria-pressed', false); }
+        var ot2 = q.querySelector('.rs-other'); if(ot2){ var has = q._v.indexOf('Outro') >= 0; ot2.classList.toggle('show', has); if(isOther && has){ ot2.querySelector('.rs-in').focus(); } }
+        limUpdate(q);
+        if(q.hasAttribute('data-products')){ var l = list(); cnt.textContent = (l.indexOf(q) + 1) + ' de ' + l.length; }
+      }
+      msg.textContent = ''; return;
+    }
+    var n = e.target.closest('.rs-n');
+    if(n){ q._v = n.getAttribute('data-v'); $$(q,'.rs-n').forEach(function(x){ var on = x === n; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); msg.textContent = ''; auto(q); return; }
+    var m = e.target.closest('.rs-m');
+    if(m){ var row = m.closest('.rs-mrow'); q._v[row.getAttribute('data-item')] = m.getAttribute('data-v');
+      $$(row,'.rs-m').forEach(function(x){ var on = x === m; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); row.classList.add('is-ok'); msg.textContent = ''; }
+  });
+  form.addEventListener('input', function(){ msg.textContent = ''; });
+
+  function submit(){
+    if(form.website && form.website.value) return;
+    var answers = {};
+    list().forEach(function(q){ var v = valueOf(q); if(v) answers[q.getAttribute('data-n') + '. ' + q.getAttribute('data-label')] = v; });
+    if(!Object.keys(answers).length){ msg.textContent = 'responda pelo menos uma pergunta'; return; }
+    if(!endpoint){ msg.textContent = 'A pesquisa ainda não está conectada ao e-mail.'; return; }
+    busy = true; nextBtn.disabled = true; var old = nextBtn.textContent; nextBtn.textContent = root.getAttribute('data-sending') || 'enviando…';
+    fill.style.width = '100%'; fill.classList.remove('is-zero');
+    var redirect = root.getAttribute('data-redirect');
+    var done = function(){
+      try { localStorage.setItem(root.getAttribute('data-done') || 'rite_survey_done', String(Date.now())); } catch(_) {}
+      if(redirect){ window.location.href = redirect; return; }
+      root.classList.add('is-done'); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    fetch(endpoint, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ page: root.getAttribute('data-page'), answers: answers }) })
+      .then(done)
+      .catch(function(){ busy = false; nextBtn.disabled = false; nextBtn.textContent = old; msg.textContent = 'Não foi possível enviar agora. Tente de novo em instantes.'; });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Rite · Pesquisa",
+  "tag": "div",
+  "class": "rite-survey",
+  "settings": [
+    { "type": "header", "content": "Conexão e cupom" },
+    { "type": "url", "id": "endpoint", "label": "Link do Apps Script (e-mail)", "info": "O mesmo link /exec usado no feedback." },
+    { "type": "text", "id": "redirect", "label": "Página do cupom (depois de enviar)", "info": "Vazio = mostra a tela de agradecimento na própria página.", "default": "/pages/cupom-pesquisa" },
+    { "type": "text", "id": "done_key", "label": "Chave de liberação (avançado)", "info": "Tem que ser igual à da página do cupom.", "default": "rite_survey_done" },
+    { "type": "header", "content": "Aparência" },
+    { "type": "select", "id": "theme", "label": "Tema de cor", "default": "butter", "options": [
+      { "value": "butter", "label": "Amarelo manteiga" }, { "value": "sun", "label": "Amarelo Rite" }, { "value": "cream", "label": "Off white" }, { "value": "ink", "label": "Cinza/preto Rite" }, { "value": "natal", "label": "Natal (vinho)" } ] },
+    { "type": "checkbox", "id": "show_dots", "label": "Mostrar padrão de bolinhas no fundo", "default": true },
+    { "type": "image_picker", "id": "logo", "label": "Logo (opcional)" },
+    { "type": "header", "content": "Tela de abertura" },
+    { "type": "text", "id": "intro_kicker", "label": "Etiqueta", "default": "pesquisa rite" },
+    { "type": "text", "id": "intro_title", "label": "Título", "default": "queremos te conhecer melhor" },
+    { "type": "textarea", "id": "intro_text", "label": "Texto", "default": "A gente quer te conhecer melhor e entender o que faz a rite ter um lugar na sua rotina. Leva uns 5 minutinhos e, no final, tem 10% off pro seu próximo pedido." },
+    { "type": "text", "id": "badge", "label": "Selo (destaque)", "default": "10% off" },
+    { "type": "text", "id": "badge_sub", "label": "Texto do selo", "default": "no seu próximo pedido" },
+    { "type": "text", "id": "chip1", "label": "Etiqueta 1", "default": "18 perguntas rápidas" },
+    { "type": "text", "id": "chip2", "label": "Etiqueta 2", "default": "uns 5 minutinhos" },
+    { "type": "text", "id": "chip3", "label": "Etiqueta 3", "default": "cupom no final" },
+    { "type": "text", "id": "intro_button", "label": "Texto do botão", "default": "vamos lá" },
+    { "type": "header", "content": "Botões" },
+    { "type": "text", "id": "next_label", "label": "Continuar", "default": "continuar" },
+    { "type": "text", "id": "back_label", "label": "Voltar", "default": "voltar" },
+    { "type": "text", "id": "send_label", "label": "Enviar (última pergunta)", "default": "enviar e pegar meu cupom" },
+    { "type": "text", "id": "sending_label", "label": "Enviando", "default": "enviando…" },
+    { "type": "header", "content": "Agradecimento (sem redirecionar)" },
+    { "type": "text", "id": "thanks_title", "label": "Título", "default": "obrigada!" },
+    { "type": "textarea", "id": "thanks_text", "label": "Texto", "default": "Obrigada por dividir isso com a gente. Suas respostas ajudam a rite a crescer do jeito certo." },
+    { "type": "text", "id": "thanks_label", "label": "Texto do botão", "default": "voltar para a loja" },
+    { "type": "url", "id": "thanks_link", "label": "Link do botão", "default": "/collections/all" }
+  ],
+  "blocks": [
+    { "type": "q", "name": "Pergunta", "settings": [
+      { "type": "select", "id": "kind", "label": "Tipo de pergunta", "default": "single", "options": [
+        { "value": "single", "label": "Escolha uma opção" },
+        { "value": "multi", "label": "Escolha várias opções" },
+        { "value": "text", "label": "Resposta curta (escrita)" },
+        { "value": "scale", "label": "Escala de 0 a 10" },
+        { "value": "matrix", "label": "Nota de 1 a 5 para cada item" } ] },
+      { "type": "text", "id": "group", "label": "Nome do bloco", "info": "Perguntas seguidas com o mesmo nome formam um bloco." },
+      { "type": "text", "id": "label", "label": "Pergunta", "default": "Sua pergunta aqui" },
+      { "type": "text", "id": "help", "label": "Explicação (opcional)" },
+      { "type": "textarea", "id": "options", "label": "Opções ou itens (um por linha)" },
+      { "type": "checkbox", "id": "other", "label": "Incluir \"Outro\" com campo para escrever", "default": false },
+      { "type": "number", "id": "max", "label": "Máximo de opções marcáveis (0 = sem limite)", "default": 0 },
+      { "type": "text", "id": "placeholder", "label": "Texto de exemplo (resposta curta)" },
+      { "type": "text", "id": "low", "label": "Texto do menor valor (escalas)" },
+      { "type": "text", "id": "high", "label": "Texto do maior valor (escalas)" },
+      { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": true },
+      { "type": "checkbox", "id": "products", "label": "Esta pergunta lista os produtos", "info": "Marque só na pergunta de quais produtos a pessoa já usou.", "default": false },
+      { "type": "text", "id": "show_if", "label": "Só aparece se marcou o produto", "info": "Nome exato do produto. Para mais de um, separe com |." }
+    ] }
+  ],
+  "presets": [ { "name": "Rite · Pesquisa" } ]
+}
+{% endschema %}
