@@ -73,7 +73,7 @@
   /* hero com polaroid */
   #rf-{{ sid }} .rf-pol { position:relative; width:min(54%, 210px); margin:2px auto 10px; transform:rotate({{ section.settings.hero_tilt }}deg); animation:rf-up .6s both; }
   #rf-{{ sid }} .rf-pol__f { background:#fff; padding:7px 7px 8px; border-radius:10px; box-shadow:0 14px 22px -12px rgba(0,0,0,.4); border:2px solid var(--ink); }
-  #rf-{{ sid }} .rf-pol__f img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:6px; }
+  #rf-{{ sid }} .rf-pol__f img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:6px; }
   #rf-{{ sid }} .rf-pol__c { display:block; margin-top:7px; text-align:center; font-family:'Gloock',Georgia,serif; font-size:11px; color:#2D2A26; line-height:1.15; }
   #rf-{{ sid }} .rf-stk { position:absolute; right:-18px; top:-12px; width:60px; height:60px; border-radius:50%; background:var(--acc); color:var(--acc-fg); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Gloock',Georgia,serif; font-size:12px; line-height:1.05; padding:6px; transform:rotate(14deg); box-shadow:2px 3px 0 var(--ink); }
   /* progresso */
@@ -144,10 +144,10 @@
   <div class="rf-wrap">
     <header class="rf-hero">
       {%- if section.settings.hero_image != blank -%}
-        <div class="rf-pol"><div class="rf-pol__f"><img src="{{ section.settings.hero_image | image_url: width: 700 }}" alt="{{ section.settings.hero_image.alt | escape }}">{%- if section.settings.hero_caption != blank -%}<span class="rf-pol__c">{{ section.settings.hero_caption | escape }}</span>{%- endif -%}</div>{%- if section.settings.sticker != blank -%}<span class="rf-stk">{{ section.settings.sticker | escape }}</span>{%- endif -%}</div>
+        <div class="rf-pol"><div class="rf-pol__f"><img width="700" height="{{ 700 | divided_by: section.settings.hero_image.aspect_ratio | round }}" loading="lazy" src="{{ section.settings.hero_image | image_url: width: 700 }}" alt="{{ section.settings.hero_image.alt | escape }}">{%- if section.settings.hero_caption != blank -%}<span class="rf-pol__c">{{ section.settings.hero_caption | escape }}</span>{%- endif -%}</div>{%- if section.settings.sticker != blank -%}<span class="rf-stk">{{ section.settings.sticker | escape }}</span>{%- endif -%}</div>
       {%- endif -%}
       {%- if section.settings.logo != blank -%}
-        <img class="rf-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">
+        <img width="400" height="{{ 400 | divided_by: section.settings.logo.aspect_ratio | round }}" loading="lazy" class="rf-logo" src="{{ section.settings.logo | image_url: width: 400 }}" alt="Rite">
       {%- elsif section.settings.kicker != blank -%}
         <span class="rf-kicker">{{ section.settings.kicker | escape }}</span>
       {%- endif -%}
