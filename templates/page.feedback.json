@@ -26,8 +26,16 @@
         "q2": {
           "type": "perproduct",
           "settings": {
-            "required": true,
-            "zero": true
+            "text": "agora, uma nota para cada um",
+            "sub": "avalie cada produto que você marcou",
+            "empty": "marque o produto acima para avaliá-lo aqui",
+            "stars_label": "Quantas estrelas ele merece?",
+            "rec_label": "Você indicaria para alguém?",
+            "again_label": "Você compraria de novo?",
+            "zero": true,
+            "low": "nada bom",
+            "high": "perfeito!",
+            "required": true
           }
         },
         "q5": {
@@ -36,8 +44,8 @@
             "label": "Conta pra gente como foi",
             "help": "o que você amou e o que podemos melhorar (mínimo de 150 caracteres)",
             "placeholder": "escreva aqui…",
-            "required": true,
-            "min_chars": 150
+            "min_chars": 150,
+            "required": true
           }
         }
       },
@@ -46,7 +54,26 @@
         "q2",
         "q5"
       ],
-      "settings": {}
+      "settings": {
+        "endpoint": "https://script.google.com/macros/s/AKfycbyOwttN-Y6VK_T_u4OYWDo8lLpb-vJlNeVEH8kWgDoOtQKlk8DphqKcfy_a1U0YNmZ8/exec",
+        "theme": "butter",
+        "show_dots": true,
+        "hero_caption": "feedback rite",
+        "sticker": "ganhe cupom!",
+        "hero_tilt": -4,
+        "kicker": "sua opinião",
+        "title": "estamos aqui para te ouvir",
+        "subtitle": "responda rapidinho e ganhe um cupom para a sua próxima compra.",
+        "button": "enviar feedback",
+        "teaser": "seu cupom te espera",
+        "teaser_sub": "ele é liberado assim que você enviar o feedback.",
+        "note": "leva menos de 1 minuto.",
+        "redirect": "/pages/cupom",
+        "thanks_title": "obrigada!",
+        "thanks_text": "recebemos o seu feedback e ele vai ajudar a rite a ficar cada vez melhor.",
+        "thanks_label": "voltar para a loja",
+        "thanks_link": "shopify://collections/all"
+      }
     }
   },
   "order": [
