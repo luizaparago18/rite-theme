@@ -92,6 +92,12 @@
   #rs-{{ sid }} textarea.rs-in { min-height:118px; resize:vertical; }
   #rs-{{ sid }} .rs-in::placeholder { color:var(--mut); }
 
+  #rs-{{ sid }} .rs-cc { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:12px; font-weight:600; color:var(--mut); }
+  #rs-{{ sid }} .rs-cct { flex:none; }
+  #rs-{{ sid }} .rs-ccb { flex:1; height:8px; border-radius:999px; background:color-mix(in srgb, var(--ink) 14%, transparent); overflow:hidden; }
+  #rs-{{ sid }} .rs-ccf { display:block; height:100%; width:0; background:var(--acc); border-radius:999px; transition:width .2s; }
+  #rs-{{ sid }} .rs-cc.is-ok { color:var(--card-fg); }
+  #rs-{{ sid }} .rs-cc.is-ok .rs-ccf { background:#2E9E5B; }
   /* escala 0–10 */
   #rs-{{ sid }} .rs-scale { display:grid; grid-template-columns:repeat(6, 1fr); gap:9px; }
   #rs-{{ sid }} .rs-n { appearance:none; cursor:pointer; font-size:17px; font-weight:700; aspect-ratio:1; border-radius:50%; border:2px solid var(--ink); background:transparent; color:inherit; transition:transform .12s, box-shadow .12s; -webkit-tap-highlight-color:transparent; }
@@ -171,7 +177,7 @@
           {%- assign req = '' -%}{%- if b.required -%}{%- assign req = ' data-req="1"' -%}{%- endif -%}
           {%- assign prod = '' -%}{%- if b.products -%}{%- assign prod = ' data-products="1"' -%}{%- endif -%}
           {%- assign mx = b.max | default: 0 -%}
-          <section class="rs-q" data-n="{{ forloop.index }}" data-kind="{{ b.kind }}" data-group="{{ b.group | escape }}" data-label="{{ b.label | escape }}" data-max="{{ mx }}" data-showif="{{ b.show_if | escape }}"{{ req }}{{ prod }} {{ block.shopify_attributes }}>
+          <section class="rs-q" data-n="{{ forloop.index }}" data-kind="{{ b.kind }}" data-group="{{ b.group | escape }}" data-label="{{ b.label | escape }}" data-max="{{ mx }}" data-min="{{ b.min_chars | default: 0 }}" data-showif="{{ b.show_if | escape }}"{{ req }}{{ prod }} {{ block.shopify_attributes }}>
             <span class="rs-num" aria-hidden="true"></span>
             <h2 class="rs-h">{{ b.label | escape }}</h2>
             {%- if b.help != blank -%}<p class="rs-help">{{ b.help | escape }}</p>{%- endif -%}
@@ -192,6 +198,7 @@
 
               {%- when 'text' -%}
                 <textarea class="rs-in" rows="3" maxlength="500" placeholder="{{ b.placeholder | escape }}"></textarea>
+                {%- if b.min_chars > 0 -%}<div class="rs-cc"><span class="rs-cct"></span><span class="rs-ccb"><span class="rs-ccf"></span></span></div>{%- endif -%}
 
               {%- when 'scale' -%}
                 <div class="rs-scale" role="group" aria-label="{{ b.label | escape }}">
@@ -266,7 +273,15 @@
     var k = q.getAttribute('data-kind');
     if(k === 'matrix') return $$(q,'.rs-mrow').every(function(r){ return q._v[r.getAttribute('data-item')]; });
     if(k === 'multi') return q._v.length > 0;
+    if(k === 'text'){ var mn = +q.getAttribute('data-min') || 0; return valueOf(q).length >= Math.max(mn, 1); }
     return !!valueOf(q);
+  }
+  function ccUpdate(q){
+    var c = q.querySelector('.rs-cc'); if(!c) return;
+    var mn = +q.getAttribute('data-min') || 0, L = (q.querySelector('.rs-in').value || '').trim().length;
+    c.classList.toggle('is-ok', L >= mn);
+    c.querySelector('.rs-cct').textContent = L >= mn ? '✓ perfeito!' : (L + ' / ' + mn + ' letrinhas no mínimo');
+    c.querySelector('.rs-ccf').style.width = Math.min(100, L / mn * 100) + '%';
   }
   var ERR = { single:'escolha uma opção pra continuar', multi:'escolha pelo menos uma opção', text:'conta pra gente rapidinho', scale:'escolha uma nota de 0 a 10', matrix:'dê uma nota pra todos os itens' };
   function limUpdate(q){
@@ -287,13 +302,13 @@
     cheer.textContent = CHEER((pos - 1) / tot, last);
     nextBtn.textContent = last ? root.getAttribute('data-send') : root.getAttribute('data-next');
     msg.textContent = '';
-    limUpdate(q);
+    limUpdate(q); ccUpdate(q);
     var top = root.getBoundingClientRect().top + window.pageYOffset; if(window.pageYOffset > top + 40){ window.scrollTo({ top: top, behavior: 'smooth' }); }
   }
   function go(dir){
     var l = list(), i = l.indexOf(cur);
     if(dir === 'next'){
-      if(!valid(cur)){ msg.textContent = ERR[cur.getAttribute('data-kind')] || 'responda pra continuar'; cur.classList.remove('is-err'); void cur.offsetWidth; cur.classList.add('is-err'); return; }
+      if(!valid(cur)){ var ek = cur.getAttribute('data-kind'), emn = +cur.getAttribute('data-min') || 0; msg.textContent = (ek === 'text' && emn) ? ('conta um pouquinho mais: faltam ' + (emn - (cur.querySelector('.rs-in').value || '').trim().length) + ' caracteres') : (ERR[ek] || 'responda pra continuar'); cur.classList.remove('is-err'); void cur.offsetWidth; cur.classList.add('is-err'); return; }
       if(i === l.length - 1){ submit(); return; }
       show(l[i + 1], 'fwd');
     } else {
@@ -347,7 +362,7 @@
     if(m){ var row = m.closest('.rs-mrow'); q._v[row.getAttribute('data-item')] = m.getAttribute('data-v');
       $$(row,'.rs-m').forEach(function(x){ var on = x === m; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); row.classList.add('is-ok'); msg.textContent = ''; }
   });
-  form.addEventListener('input', function(){ msg.textContent = ''; });
+  form.addEventListener('input', function(e){ msg.textContent = ''; var q = e.target.closest && e.target.closest('.rs-q'); if(q) ccUpdate(q); });
 
   function submit(){
     if(form.website && form.website.value) return;
@@ -422,6 +437,7 @@
       { "type": "checkbox", "id": "other", "label": "Incluir \"Outro\" com campo para escrever", "default": false },
       { "type": "number", "id": "max", "label": "Máximo de opções marcáveis (0 = sem limite)", "default": 0 },
       { "type": "text", "id": "placeholder", "label": "Texto de exemplo (resposta curta)" },
+      { "type": "number", "id": "min_chars", "label": "Mínimo de caracteres (resposta curta)", "info": "0 = sem mínimo. Vale só se a pergunta for obrigatória.", "default": 0 },
       { "type": "text", "id": "low", "label": "Texto do menor valor (escalas)" },
       { "type": "text", "id": "high", "label": "Texto do maior valor (escalas)" },
       { "type": "checkbox", "id": "required", "label": "Resposta obrigatória", "default": true },
