@@ -8,33 +8,384 @@
  * ------------------------------------------------------------
  */
 {
- "layout": "feedback",
- "sections": {
-  "main": {
-   "type": "rite-survey",
-   "blocks": {
-    "q1": {"type": "q", "settings": {"kind": "single", "group": "como você chegou até a rite", "label": "Como você conheceu a rite?", "options": "Instagram da rite\nVídeo de criador de conteúdo\nAnúncio\nIndicação de amigo(a)\nNa academia, no esporte ou num evento", "other": true}},
-    "q2": {"type": "q", "settings": {"kind": "multi", "group": "como você chegou até a rite", "label": "Quais produtos rite você já usou?", "options": "Protetor em bastão\nBastão multifuncional 3-em-1\nÓleo Vitality\nÓleo Luminous Energy\nBeauty Gummies", "help": "pode marcar mais de um", "products": true}},
-    "q3": {"type": "q", "settings": {"kind": "single", "group": "como você chegou até a rite", "label": "Quantas vezes você já comprou da rite?", "options": "1 vez\n2 vezes\n3 a 5 vezes\nMais de 5 vezes"}},
-    "q4": {"type": "q", "settings": {"kind": "multi", "group": "por que você compra", "label": "O que fez você comprar da rite pela primeira vez?", "options": "Precisava de um produto pra usar no treino\nO produto parecia diferente do que existe por aí\nOs ativos e o tratamento\nIndicação de alguém em quem confio\nUm vídeo ou post me convenceu\nPreço ou promoção\nCuriosidade", "other": true, "max": 2}},
-    "q5": {"type": "q", "settings": {"kind": "text", "group": "por que você compra", "label": "Antes da rite, o que você usava no lugar?", "placeholder": "ex.: outro protetor, base, outro óleo, nada", "required": false}},
-    "q6": {"type": "q", "settings": {"kind": "text", "group": "por que você compra", "label": "O que a rite tem que as outras marcas que você já usou não têm?", "placeholder": "pode escrever à vontade", "required": false}},
-    "q7": {"type": "q", "settings": {"kind": "multi", "group": "por que você volta", "label": "Por que você comprou de novo, ou compraria?", "options": "O resultado na pele ou no cabelo\nAguenta o treino, o suor e o sol\nA textura e o acabamento\nO cheiro\nA praticidade\nO custo-benefício\nConfio na marca\nGosto do jeito que a rite se comunica", "other": true, "max": 3}},
-    "q8": {"type": "q", "settings": {"kind": "text", "group": "por que você volta", "label": "Se a rite deixasse de existir amanhã, o que você mais sentiria falta?", "placeholder": "pode escrever à vontade", "required": false}},
-    "q9": {"type": "q", "settings": {"kind": "scale", "group": "por que você volta", "label": "O quanto você indicaria a rite pra um(a) amigo(a)?", "help": "de 0 a 10", "low": "nem pensar", "high": "com certeza"}},
-    "q10": {"type": "q", "settings": {"kind": "multi", "group": "cada produto, de perto", "label": "Protetor em bastão: o que mais te chama atenção?", "options": "Não parece base, fica com cara de pele\nNão craquela nem acumula\nNão arde os olhos\nGlow e hidratação\nNão obstrui os poros\nProteção alta (FPS 80)\nO tom se adapta à minha pele\nO cheiro", "max": 3, "show_if": "Protetor em bastão"}},
-    "q11": {"type": "q", "settings": {"kind": "multi", "group": "cada produto, de perto", "label": "Óleos (Vitality ou Luminous): o que mais te chama atenção?", "options": "Usar como pré-treino\nNão pesa no cabelo\nProtege do calor da chapinha, do secador e do babyliss\nBrilho e maciez\nControla o frizz\nO cheiro, que funciona como perfume capilar\nSubstitui vários produtos", "max": 3, "show_if": "Óleo Vitality|Óleo Luminous Energy"}},
-    "q12": {"type": "q", "settings": {"kind": "multi", "group": "cada produto, de perto", "label": "Bastão multifuncional 3-em-1: como você mais usa?", "options": "Blush\nSombra\nBatom\nIluminador\nContorno", "help": "pode marcar mais de um", "show_if": "Bastão multifuncional 3-em-1"}},
-    "q13": {"type": "q", "settings": {"kind": "multi", "group": "cada produto, de perto", "label": "Beauty Gummies: o que te fez comprar?", "options": "Complementar o cuidado com cabelo, pele e unhas\nPraticidade de 1 por dia\nO sabor\nO custo-benefício\nConfiança na marca", "max": 2, "show_if": "Beauty Gummies"}},
-    "q14": {"type": "q", "settings": {"kind": "matrix", "group": "o que você valoriza", "label": "Dê uma nota de 1 a 5 pra importância de cada item na sua compra", "options": "Resultado\nAtivos e fórmula\nPreço\nCheiro\nPraticidade\nSer vegana e cruelty free\nMarca próxima e carinhosa\nIndicação de quem já usa", "low": "pouco importante", "high": "muito importante"}},
-    "q15": {"type": "q", "settings": {"kind": "text", "group": "o que você valoriza", "label": "Se você tivesse que descrever a rite em uma palavra, qual seria?", "placeholder": "uma palavrinha só", "required": false}},
-    "q16": {"type": "q", "settings": {"kind": "multi", "group": "o que você valoriza", "label": "O que faria você comprar ainda mais da rite?", "options": "Novos produtos\nKits com desconto\nPrograma de pontos\nBrindes\nConteúdo de como usar\nFrete mais rápido", "other": true}},
-    "q17": {"type": "q", "settings": {"kind": "single", "group": "sobre você", "label": "Qual atividade física você pratica com mais frequência?", "options": "Musculação\nCorrida\nBeach tennis\nPilates ou yoga\nFuncional ou crossfit\nCaminhada\nNão pratico", "other": true}},
-    "q18": {"type": "q", "settings": {"kind": "single", "group": "sobre você", "label": "Qual é a sua faixa de idade?", "options": "18–24\n25–34\n35–44\n45–54\n55+"}}
-   },
-   "block_order": ["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12","q13","q14","q15","q16","q17","q18"],
-   "settings": {}
-  }
- },
- "order": ["main"]
+  "layout": "feedback",
+  "sections": {
+    "main": {
+      "type": "rite-survey",
+      "blocks": {
+        "q1": {
+          "type": "q",
+          "settings": {
+            "kind": "single",
+            "group": "como você chegou até a rite",
+            "label": "Como você conheceu a rite?",
+            "help": "",
+            "options": "Instagram da rite\nVídeo de criador de conteúdo\nAnúncio\nIndicação de amigo(a)\nNa academia, no esporte ou num evento",
+            "other": true,
+            "max": 0,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q2": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "como você chegou até a rite",
+            "label": "Quais produtos rite você já usou?",
+            "help": "pode marcar mais de um",
+            "options": "Protetor em bastão\nBastão multifuncional 3-em-1\nÓleo Vitality\nÓleo Luminous Energy\nBeauty Gummies",
+            "other": false,
+            "max": 0,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": true,
+            "show_if": ""
+          }
+        },
+        "q3": {
+          "type": "q",
+          "settings": {
+            "kind": "single",
+            "group": "como você chegou até a rite",
+            "label": "Quantas vezes você já comprou da rite?",
+            "help": "",
+            "options": "1 vez\n2 vezes\n3 a 5 vezes\nMais de 5 vezes",
+            "other": false,
+            "max": 0,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q4": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "por que você compra",
+            "label": "O que fez você comprar da rite pela primeira vez?",
+            "help": "",
+            "options": "Precisava de um produto pra usar no treino\nO produto parecia diferente do que existe por aí\nOs ativos e o tratamento\nIndicação de alguém em quem confio\nUm vídeo ou post me convenceu\nPreço ou promoção\nCuriosidade",
+            "other": true,
+            "max": 2,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q5": {
+          "type": "q",
+          "settings": {
+            "kind": "text",
+            "group": "por que você compra",
+            "label": "Antes da rite, o que você usava no lugar?",
+            "help": "",
+            "options": "",
+            "other": false,
+            "max": 0,
+            "placeholder": "ex.: outro protetor, base, outro óleo, nada",
+            "low": "",
+            "high": "",
+            "required": false,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q6": {
+          "type": "q",
+          "settings": {
+            "kind": "text",
+            "group": "por que você compra",
+            "label": "O que a rite tem que as outras marcas que você já usou não têm?",
+            "help": "",
+            "options": "",
+            "other": false,
+            "max": 0,
+            "placeholder": "pode escrever à vontade",
+            "low": "",
+            "high": "",
+            "required": false,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q7": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "por que você volta",
+            "label": "Por que você comprou de novo, ou compraria?",
+            "help": "",
+            "options": "O resultado na pele ou no cabelo\nAguenta o treino, o suor e o sol\nA textura e o acabamento\nO cheiro\nA praticidade\nO custo-benefício\nConfio na marca\nGosto do jeito que a rite se comunica",
+            "other": true,
+            "max": 3,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q8": {
+          "type": "q",
+          "settings": {
+            "kind": "text",
+            "group": "por que você volta",
+            "label": "Se a rite deixasse de existir amanhã, o que você mais sentiria falta?",
+            "help": "",
+            "options": "",
+            "other": false,
+            "max": 0,
+            "placeholder": "pode escrever à vontade",
+            "low": "",
+            "high": "",
+            "required": false,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q9": {
+          "type": "q",
+          "settings": {
+            "kind": "scale",
+            "group": "por que você volta",
+            "label": "O quanto você indicaria a rite pra um(a) amigo(a)?",
+            "help": "de 0 a 10",
+            "options": "",
+            "other": false,
+            "max": 0,
+            "placeholder": "",
+            "low": "nem pensar",
+            "high": "com certeza",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q10": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "cada produto, de perto",
+            "label": "Protetor em bastão: o que mais te chama atenção?",
+            "help": "",
+            "options": "Não parece base, fica com cara de pele\nNão craquela nem acumula\nNão arde os olhos\nGlow e hidratação\nNão obstrui os poros\nProteção alta (FPS 80)\nO tom se adapta à minha pele\nO cheiro",
+            "other": false,
+            "max": 3,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": "Protetor em bastão"
+          }
+        },
+        "q11": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "cada produto, de perto",
+            "label": "Óleos (Vitality ou Luminous): o que mais te chama atenção?",
+            "help": "",
+            "options": "Usar como pré-treino\nNão pesa no cabelo\nProtege do calor da chapinha, do secador e do babyliss\nBrilho e maciez\nControla o frizz\nO cheiro, que funciona como perfume capilar\nSubstitui vários produtos",
+            "other": false,
+            "max": 3,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": "Óleo Vitality|Óleo Luminous Energy"
+          }
+        },
+        "q12": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "cada produto, de perto",
+            "label": "Bastão multifuncional 3-em-1: como você mais usa?",
+            "help": "pode marcar mais de um",
+            "options": "Blush\nSombra\nBatom\nIluminador\nContorno",
+            "other": false,
+            "max": 0,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": "Bastão multifuncional 3-em-1"
+          }
+        },
+        "q13": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "cada produto, de perto",
+            "label": "Beauty Gummies: o que te fez comprar?",
+            "help": "",
+            "options": "Complementar o cuidado com cabelo, pele e unhas\nPraticidade de 1 por dia\nO sabor\nO custo-benefício\nConfiança na marca",
+            "other": false,
+            "max": 2,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": "Beauty Gummies"
+          }
+        },
+        "q14": {
+          "type": "q",
+          "settings": {
+            "kind": "matrix",
+            "group": "o que você valoriza",
+            "label": "Dê uma nota de 1 a 5 pra importância de cada item na sua compra",
+            "help": "",
+            "options": "Resultado\nAtivos e fórmula\nPreço\nCheiro\nPraticidade\nSer vegana e cruelty free\nMarca próxima e carinhosa\nIndicação de quem já usa",
+            "other": false,
+            "max": 0,
+            "placeholder": "",
+            "low": "pouco importante",
+            "high": "muito importante",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q15": {
+          "type": "q",
+          "settings": {
+            "kind": "text",
+            "group": "o que você valoriza",
+            "label": "Se você tivesse que descrever a rite em uma palavra, qual seria?",
+            "help": "",
+            "options": "",
+            "other": false,
+            "max": 0,
+            "placeholder": "uma palavrinha só",
+            "low": "",
+            "high": "",
+            "required": false,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q16": {
+          "type": "q",
+          "settings": {
+            "kind": "multi",
+            "group": "o que você valoriza",
+            "label": "O que faria você comprar ainda mais da rite?",
+            "help": "",
+            "options": "Novos produtos\nKits com desconto\nPrograma de pontos\nBrindes\nConteúdo de como usar\nFrete mais rápido",
+            "other": true,
+            "max": 0,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q17": {
+          "type": "q",
+          "settings": {
+            "kind": "single",
+            "group": "sobre você",
+            "label": "Qual atividade física você pratica com mais frequência?",
+            "help": "",
+            "options": "Musculação\nCorrida\nBeach tennis\nPilates ou yoga\nFuncional ou crossfit\nCaminhada\nNão pratico",
+            "other": true,
+            "max": 0,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        },
+        "q18": {
+          "type": "q",
+          "settings": {
+            "kind": "single",
+            "group": "sobre você",
+            "label": "Qual é a sua faixa de idade?",
+            "help": "",
+            "options": "18–24\n25–34\n35–44\n45–54\n55+",
+            "other": false,
+            "max": 0,
+            "placeholder": "",
+            "low": "",
+            "high": "",
+            "required": true,
+            "products": false,
+            "show_if": ""
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10",
+        "q11",
+        "q12",
+        "q13",
+        "q14",
+        "q15",
+        "q16",
+        "q17",
+        "q18"
+      ],
+      "settings": {
+        "endpoint": "",
+        "redirect": "/pages/cupom-pesquisa",
+        "done_key": "rite_survey_done",
+        "theme": "butter",
+        "show_dots": true,
+        "intro_kicker": "pesquisa rite",
+        "intro_title": "queremos te conhecer melhor",
+        "intro_text": "conta pra gente o que faz a rite ter um lugar na sua rotina",
+        "badge_top": "vale um cupom de",
+        "badge": "10% off",
+        "badge_sub": "no seu próximo pedido",
+        "chip1": "18 perguntas",
+        "chip2": "5 minutinhos",
+        "chip3": "cupom no final",
+        "intro_button": "vamos lá",
+        "next_label": "continuar",
+        "back_label": "voltar",
+        "send_label": "enviar e pegar meu cupom",
+        "sending_label": "enviando…",
+        "thanks_title": "obrigada!",
+        "thanks_text": "Obrigada por dividir isso com a gente. Suas respostas ajudam a rite a crescer do jeito certo.",
+        "thanks_label": "voltar para a loja",
+        "thanks_link": "shopify://collections/all"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
 }
