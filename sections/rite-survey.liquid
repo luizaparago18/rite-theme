@@ -11,7 +11,6 @@
   html, body { background:{% case th %}{% when 'cream' %}#FBFAF8{% when 'sun' %}#FFC600{% when 'ink' %}#2D2A26{% when 'natal' %}#581221{% else %}#FFEAA1{% endcase %}; }
   #rs-{{ sid }} { --bg:#FFEAA1; --ink:#2D2A26; --card:#FFFDF6; --card-fg:#2D2A26; --acc:#FFC600; --acc-fg:#2D2A26; --dot:#FFC600; --mut:rgba(45,42,38,.66); --line:rgba(45,42,38,.2);
     position:relative; min-height:100vh; min-height:100svh; background:var(--bg); color:var(--ink); font-family:'Poppins',-apple-system,sans-serif; }
-  @supports (overflow:clip) { #rs-{{ sid }} { overflow-x:clip; } }
   #rs-{{ sid }}, #rs-{{ sid }} * { touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   #rs-{{ sid }}.rs--sun   { --bg:#FFC600; --dot:#FFEAA1; --card:#FBFAF8; }
   #rs-{{ sid }}.rs--cream { --bg:#FBFAF8; --card:#FFFFFF; --dot:#FFEAA1; }
@@ -108,6 +107,8 @@
   #rs-{{ sid }} .rs-n.on, #rs-{{ sid }} .rs-m.on { background:var(--acc); color:var(--acc-fg); border-color:var(--ink); box-shadow:2px 3px 0 var(--ink); transform:translate(-1px,-1px) scale(1.06); }
   #rs-{{ sid }} .rs-ends { display:flex; justify-content:space-between; gap:12px; font-size:11.5px; font-weight:600; color:var(--mut); margin-top:12px; }
 
+  #rs-{{ sid }}.rs-kb, #rs-{{ sid }}.rs-kb .rs-wrap { min-height:0; }
+  #rs-{{ sid }}.rs-kb .rs-top, #rs-{{ sid }}.rs-kb .rs-nav { position:static; }
   @supports not (aspect-ratio:1) { #rs-{{ sid }} .rs-n { height:44px; } }
 
   /* nota por item */
@@ -420,6 +421,9 @@
       $$(row,'.rs-m').forEach(function(x){ var on = x === m; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); row.classList.add('is-ok'); msg.textContent = ''; }
   });
   root.querySelector('.rs-stage').addEventListener('click', function(){ setTimeout(saveProg, 0); });
+  function isField(t){ return !!t && /^(TEXTAREA|INPUT)$/.test(t.tagName); }
+  form.addEventListener('focusin', function(e){ if(isField(e.target)) root.classList.add('rs-kb'); });
+  form.addEventListener('focusout', function(){ setTimeout(function(){ if(!isField(document.activeElement)){ root.classList.remove('rs-kb'); try { window.scrollTo(window.pageXOffset || 0, window.pageYOffset || 0); } catch(_) {} } }, 250); });
   form.addEventListener('input', function(e){ saveProg(); msg.textContent = ''; var q = e.target.closest && e.target.closest('.rs-q'); if(q) ccUpdate(q); });
 
   function submit(){
