@@ -253,6 +253,56 @@
     var g = q.getAttribute('data-group') || ''; if(groups.indexOf(g) < 0) groups.push(g);
     var k = q.getAttribute('data-kind'); q._v = (k === 'multi') ? [] : (k === 'matrix' ? {} : '');
   });
+  /* ---- aviso de erro por e-mail (1 por visita) ---- */
+  var reported = false;
+  function report(msg, src, line){
+    if(reported || !endpoint) return; reported = true;
+    try {
+      var a = { 'ERRO': String(msg).slice(0, 300) + (src ? ' @ ' + String(src).split('/').pop() + ':' + line : ''), 'Pergunta atual': cur ? cur.getAttribute('data-n') : '(abertura)', 'Aparelho': navigator.userAgent, 'Tela': screen.width + 'x' + screen.height + ' / janela ' + innerWidth + 'x' + innerHeight };
+      var body = JSON.stringify({ page: (root.getAttribute('data-page') || '') + '-erro', answers: a });
+      if(navigator.sendBeacon){ navigator.sendBeacon(endpoint, new Blob([body], { type: 'text/plain;charset=utf-8' })); }
+      else if(window.fetch){ fetch(endpoint, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: body }); }
+    } catch(_) {}
+  }
+  window.addEventListener('error', function(e){ if(e && e.message !== 'Script error.' && (!e.filename || e.filename.indexOf(location.host) >= 0)) report(e.message, e.filename, e.lineno); });
+  window.addEventListener('unhandledrejection', function(e){ var r = e && e.reason; report('promise: ' + ((r && r.message) || r)); });
+
+  /* ---- salva o progresso (se a página recarregar, a pessoa volta de onde parou) ---- */
+  var PKEY = 'rite_survey_prog_{{ sid }}';
+  function store(fn){ try { return fn(window.sessionStorage); } catch(_) { return null; } }
+  function saveProg(){
+    if(!cur || busy) return;
+    var d = { cur: cur.getAttribute('data-n'), v: {} };
+    all.forEach(function(q){
+      var n = q.getAttribute('data-n'), k = q.getAttribute('data-kind'), o = q.querySelector('.rs-other .rs-in'), t = q.querySelector('textarea.rs-in');
+      d.v[n] = { v: q._v, t: (k === 'text' && t) ? t.value : '', o: o ? o.value : '' };
+    });
+    store(function(ss){ ss.setItem(PKEY, JSON.stringify(d)); });
+  }
+  function clearProg(){ store(function(ss){ ss.removeItem(PKEY); }); }
+  function restoreProg(){
+    var raw = store(function(ss){ return ss.getItem(PKEY); }); if(!raw) return false;
+    var d; try { d = JSON.parse(raw); } catch(_) { clearProg(); return false; }
+    var target = null;
+    all.forEach(function(q){
+      var n = q.getAttribute('data-n'), k = q.getAttribute('data-kind'), x = d.v && d.v[n]; if(n === String(d.cur)) target = q; if(!x) return;
+      q._v = x.v != null ? x.v : q._v;
+      var o = q.querySelector('.rs-other .rs-in'); if(o && x.o) o.value = x.o;
+      if(k === 'text'){ var t = q.querySelector('textarea.rs-in'); if(t) t.value = x.t || ''; }
+      else if(k === 'single' || k === 'multi'){
+        var sel = (k === 'multi') ? q._v : [q._v];
+        $$(q, '.rs-opt').forEach(function(b){ var on = sel.indexOf(b.getAttribute('data-v')) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        var ot = q.querySelector('.rs-other'); if(ot) ot.classList.toggle('show', sel.indexOf('Outro') >= 0);
+      } else if(k === 'scale'){
+        $$(q, '.rs-n').forEach(function(b){ var on = b.getAttribute('data-v') === String(q._v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      } else if(k === 'matrix'){
+        $$(q, '.rs-mrow').forEach(function(r){ var val = q._v[r.getAttribute('data-item')]; $$(r, '.rs-m').forEach(function(b){ var on = b.getAttribute('data-v') === String(val); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); if(val) r.classList.add('is-ok'); });
+      }
+    });
+    if(!target || list().indexOf(target) < 0) return false;
+    intro.hidden = true; form.hidden = false; show(target, 'fwd'); return true;
+  }
+
   function prodQ(){ return all.filter(function(q){ return q.hasAttribute('data-products'); })[0]; }
   function active(q){
     var si = (q.getAttribute('data-showif') || '').trim(); if(!si) return true;
@@ -305,7 +355,7 @@
     cheer.textContent = CHEER((pos - 1) / tot, last);
     nextBtn.textContent = last ? root.getAttribute('data-send') : root.getAttribute('data-next');
     msg.textContent = '';
-    limUpdate(q); ccUpdate(q);
+    limUpdate(q); ccUpdate(q); saveProg();
     var top = root.getBoundingClientRect().top + window.pageYOffset; if(window.pageYOffset > top + 40){ try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch(_) { window.scrollTo(0, top); } }
   }
   function go(dir){
@@ -334,6 +384,7 @@
   function fitIntro(){ fitTitle(); fitLead(); }
   fitIntro(); window.addEventListener('resize', fitIntro); window.addEventListener('load', fitIntro);
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fitIntro); }
+  restoreProg();
   root.querySelector('.rs-go').addEventListener('click', function(){ intro.hidden = true; form.hidden = false; show(list()[0], 'fwd'); });
   nextBtn.addEventListener('click', function(){ if(!busy) go('next'); });
   backBtn.addEventListener('click', function(){ if(!busy) go('back'); });
@@ -366,7 +417,8 @@
     if(m){ var row = m.closest('.rs-mrow'); q._v[row.getAttribute('data-item')] = m.getAttribute('data-v');
       $$(row,'.rs-m').forEach(function(x){ var on = x === m; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); row.classList.add('is-ok'); msg.textContent = ''; }
   });
-  form.addEventListener('input', function(e){ msg.textContent = ''; var q = e.target.closest && e.target.closest('.rs-q'); if(q) ccUpdate(q); });
+  root.querySelector('.rs-stage').addEventListener('click', function(){ setTimeout(saveProg, 0); });
+  form.addEventListener('input', function(e){ saveProg(); msg.textContent = ''; var q = e.target.closest && e.target.closest('.rs-q'); if(q) ccUpdate(q); });
 
   function submit(){
     if(form.website && form.website.value) return;
@@ -378,6 +430,7 @@
     fill.style.width = '100%'; fill.classList.remove('is-zero');
     var redirect = root.getAttribute('data-redirect');
     var done = function(){
+      clearProg();
       try { localStorage.setItem(root.getAttribute('data-done') || 'rite_survey_done', String(Date.now())); } catch(_) {}
       if(redirect){ window.location.href = redirect; return; }
       root.classList.add('is-done'); try { window.scrollTo(0, 0); } catch(_) {}
