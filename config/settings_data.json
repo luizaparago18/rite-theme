@@ -34,17 +34,8 @@
       "hero-banner": {
         "type": "hero-banner",
         "blocks": {
-          "slide_Ttf3Fx": {
-            "type": "slide",
-            "settings": {
-              "image": "shopify://shop_images/banner-natal-desk_8848bbdd-d42f-4d8e-92ba-23cc36146339.png",
-              "mobile_image": "shopify://shop_images/banner-natal-mob.png",
-              "link": "https://ritecosmetics.com/collections/all/natal"
-            }
-          },
           "slide_xNgaLU": {
             "type": "slide",
-            "disabled": true,
             "settings": {
               "image": "shopify://shop_images/banne_1_desktop.png",
               "mobile_image": "shopify://shop_images/banne_1_mobile_e153daa1-3606-4d6d-b12c-738a2c285bd4.png",
@@ -69,7 +60,6 @@
           }
         },
         "block_order": [
-          "slide_Ttf3Fx",
           "slide_xNgaLU",
           "slide_AkPrga",
           "slide_yUVLzi"
@@ -79,7 +69,7 @@
       "press-bar": {
         "type": "press-bar",
         "settings": {
-          "scheme": "natal",
+          "scheme": "default",
           "phrases": "desenvolvida por farmacêuticos · alta performance · ativos de tratamento · multifuncional · fórmulas veganas · tecnologia · proteção fps · testada dermatologicamente"
         }
       },
@@ -295,12 +285,12 @@
           "item1_coupon": "",
           "item1_after": "",
           "item1_note": "",
-          "item2_icon": "coupon",
+          "item2_icon": "none",
           "item2_style": "normal",
-          "item2_body": "<p><strong>15% off* </strong>com o cupom</p>",
-          "item2_coupon": "NATALRITE",
-          "item2_after": "para usar nas suas compras de Natal",
-          "item2_note": "*os cupons são não cumulativos, com exceção de kits que já apresentam descontos",
+          "item2_body": "",
+          "item2_coupon": "",
+          "item2_after": "",
+          "item2_note": "",
           "item3_icon": "card",
           "item3_style": "normal",
           "item3_body": "<p>parcele em até <strong>6x sem juros</strong> no cartão</p>",
