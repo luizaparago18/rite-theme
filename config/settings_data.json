@@ -34,6 +34,14 @@
       "hero-banner": {
         "type": "hero-banner",
         "blocks": {
+          "slide_bFcHkC": {
+            "type": "slide",
+            "settings": {
+              "image": "shopify://shop_images/bannerverao1.png",
+              "mobile_image": "shopify://shop_images/bannerverao2.png",
+              "link": ""
+            }
+          },
           "slide_xNgaLU": {
             "type": "slide",
             "settings": {
@@ -60,6 +68,7 @@
           }
         },
         "block_order": [
+          "slide_bFcHkC",
           "slide_xNgaLU",
           "slide_AkPrga",
           "slide_yUVLzi"
