@@ -37,8 +37,8 @@
           "slide_bFcHkC": {
             "type": "slide",
             "settings": {
-              "image": "shopify://shop_images/bannerverao1.png",
-              "mobile_image": "shopify://shop_images/bannerverao2.png",
+              "image": "shopify://shop_images/banner_desktop_sem_botao.png",
+              "mobile_image": "shopify://shop_images/banner_mobile_sem_botao.png",
               "link": ""
             }
           },
